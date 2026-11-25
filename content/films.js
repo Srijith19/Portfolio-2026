@@ -29,9 +29,9 @@ SITE.films = {
     text: "I carry a camera wherever I go. This is where the films end up: a series on the towns of Rajasthan, trailers for the games and VR worlds I've built, films for courses, and a few made for friends.",
     what: [ ["The road", "A series on Rajasthan, town by town"], ["Trailers", "For my games and VR worlds"], ["Coursework", "Films for courses at IIT Jodhpur"], ["Other films", "Ads, farewells and stop motion"] ],
     cols: [
-      [ ["hawa-mahal", "Jaipur"], ["pushkar-wheel", "Pushkar"], ["dunes", "Jaisalmer"], ["udaipur-palace", "Udaipur"], ["camel-art", "Bikaner"], ["haveli", "Jaisalmer"] ],
-      [ ["road-bike", "On the road"], ["jal-mahal", "Jaipur"], ["mehrangarh", "Jodhpur"], ["pushkar-fair", "Pushkar"], ["ripples", "Thar"], ["musicians", "Amer"] ],
-      [ ["jodhpur-rooftop", "Jodhpur"], ["pushkar-camels", "Pushkar"], ["amer", "Amer"], ["dunes-bw", "Jaisalmer"], ["pushkar-ropeway", "Pushkar"], ["bulls", "Bikaner"], ["silhouettes", "Pushkar"] ]
+      [ ["hawa-mahal", "Jaipur"], ["pushkar-wheel", "Pushkar"], ["dunes", "Jaisalmer"], ["udaipur-palace", "Udaipur"], ["camel-art", "Bikaner"] ],
+      [ ["road-bike", "On the road"], ["jal-mahal", "Jaipur"], ["mehrangarh", "Jodhpur"], ["pushkar-fair", "Pushkar"], ["ripples", "Thar"] ],
+      [ ["jodhpur-rooftop", "Jodhpur"], ["pushkar-camels", "Pushkar"], ["amer", "Amer"], ["dunes-bw", "Jaisalmer"], ["pushkar-ropeway", "Pushkar"] ]
     ]
   },
   // The Rajasthan series, in the order the films were made. status: "Documented", "In progress" or "Planned".

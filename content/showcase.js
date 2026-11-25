@@ -88,8 +88,90 @@ SITE.showcase = {
   ],
 
   "namma-metro": [
-    { type: "cbsim", title: "See the map the way a colour-blind rider does", src: "assets/img/projects/namma-metro/cover.webp", ar: "600 / 338",
-      caption: "Move the lens over the map, or switch to the whole frame. The filters simulate each kind of colour vision." }
+    { type: "words", kicker: "The brief", text: "A metro map is read in seconds, on a crowded platform. *Colour is the first thing it asks you to read.*" },
+    { type: "cbwheels", title: "What colour blindness does", text: "Colour blindness, or colour deficiency, is when someone can't tell certain colours apart. It is usually greens and reds, and occasionally blues. On a map where each line is only a colour, that is the whole map.", items: [
+      { k: "", t: "Normal vision", d: "Every hue reads as itself." },
+      { k: "deut", t: "Deuteranopia", d: "Greens and reds drift into the same muddy yellow." },
+      { k: "prot", t: "Protanopia", d: "Reds darken and fold into greens and browns." },
+      { k: "trit", t: "Tritanopia", d: "Blues and yellows are the ones that get confused." }
+    ] },
+    { type: "nmview", title: "The map, through someone else's eyes", ar: "2400 / 2357",
+      caption: "Switch between the existing map and ours, and pick a kind of colour vision. Zoom in (or double-click) and drag to read the stations.",
+      maps: [
+        { label: "Existing map", src: "assets/img/projects/namma-metro/map-before.webp", alt: "The existing Namma Metro Phase 2A map: green, purple, yellow, pink and blue lines" },
+        { label: "First pass", src: "assets/img/projects/namma-metro/map-mid.webp", alt: "Our first pass: the new line colours, before the type changes" },
+        { label: "Redesigned map", src: "assets/img/projects/namma-metro/cover.webp", alt: "The redesigned Namma Metro map: blue, amber, red, dark purple and green lines, thicker, with bold terminal names" }
+      ] },
+    { type: "nmlines", title: "Five lines, before and after", caption: "Each swatch is the line's colour through each kind of vision. On the existing map, under protanopia, the pink Line 4 and the blue Line 5 become almost the same colour. After the change, every pair stays clearly apart under each filter.", lines: [
+      { n: "Line 1", r: "Madavara – Anjanapura", a: "#00873F", b: "#1E6FC8" },
+      { n: "Line 2", r: "Whitefield – Challaghatta", a: "#5A1F87", b: "#F8BE10" },
+      { n: "Line 3", r: "RV Road – Bommasandra", a: "#FCD80C", b: "#D3382A" },
+      { n: "Line 4", r: "Nagawara – Kalena Agrahara", a: "#A64CA6", b: "#4E2E8C" },
+      { n: "Line 5", r: "Central Silk Board – KIA Terminals", a: "#0C6CB4", b: "#19B61C" }
+    ] },
+    { type: "nmchanges", title: "What we changed", before: "assets/img/projects/namma-metro/map-before.webp", after: "assets/img/projects/namma-metro/cover.webp", w: 2400, h: 2357, items: [
+      { t: "Colours chosen for every eye", d: "We checked each line's colour against colour-blind vision and swapped the ones that failed: purple became yellow, violet became a dark purple, and green became blue.", c: [984, 1560, 516, 150] },
+      { t: "Thicker lines", d: "Every track is thicker, so the line itself is easier to follow even where the colour is hard to name.", c: [780, 960, 600, 240] },
+      { t: "Type by importance", d: "Start and end stations are set in bold so each line's direction reads at a glance, and every station name is larger.", c: [216, 348, 456, 204] },
+      { t: "Places you can tell apart", d: "Parks and water got their own distinct colour, and important spots like the airport and railway stations are marked with symbols, not colour alone.", c: [1050, 1050, 330, 230] },
+      { t: "A legend that matches", d: "The legend was redrawn in the new colours and line weights, so the key reads the same way the map does.", c: [132, 1590, 642, 318] }
+    ] },
+    { type: "concl", why: "On the existing map, several lines that are easy to tell apart with normal vision become hard to separate for colour-blind riders, and the map gives them nothing else to go on.", how: "We tested every line through colour-blindness filters, swapped the colours that collapsed, made the lines thicker, gave the terminals bold type, and marked important places with symbols as well as colour.", ended: "We ran the redesigned map back through the same filters. The lines that had merged now read as separate lines, and the thicker strokes and bold terminals still carry the map where colour can't." }
+  ],
+
+  "3d-visualization": [
+    { type: "slide", side: "Duration : 3 Weeks", title: "Course Details", cols: "1.15fr .85fr", areas: "'a a' 'b c'", items: [
+      { a: "a", k: "Brief", big: true, t: "Form explorations with higher degrees of freedom to understand the various dimensions of volume and space and come up with visualizations on paper and in 3D space to develop an ability to observe surroundings, understanding composition and appreciation of appearance." },
+      { a: "b", img: "assets/img/projects/3d-visualization/studio-wall.webp", alt: "The studio wall, pinned with every student's shape sheets" },
+      { a: "c", k: "Methods", t: "This module covered methods for creating hands-on prototypes using thermocol, acrylic sheets, and 3D software. It combined physical model-making techniques with digital tools, allowing for a comprehensive approach to design, from initial concepts to final tangible prototypes." } ] },
+    { type: "slide", side: "3D Visualization", title: "Exploration with 2D Shapes", cols: "1.75fr 1fr", areas: "'a b' 'a c'", items: [
+      { a: "a", img: "assets/img/projects/3d-visualization/shapes.webp", alt: "Fifteen black shapes, each cut from a 60 mm square, on a white sheet" },
+      { a: "b", img: "assets/img/projects/3d-visualization/workshop.webp", alt: "Students cutting shapes at the studio table" },
+      { a: "c", t: "This was the first task and we were asked to cut out 21 different shapes from 60 mm squares." } ] },
+    { type: "slide", side: "3D Visualization", title: "Understanding Transitions", cols: "1.4fr 1fr", areas: "'a b' 'c d'", items: [
+      { a: "a", img: "assets/img/projects/3d-visualization/transition-5.webp", alt: "A shape returning to a square in five steps" },
+      { a: "b", t: "Then the next task was we were asked to select one shape and show the smooth transition from the square to the shape." },
+      { a: "c", img: "assets/img/projects/3d-visualization/transition-21.webp", alt: "The same transition in 21 steps" },
+      { a: "d", t: "Then we were asked to show the same transition in 21 steps which made us think the amount of changes going on in a simple transition." } ] },
+    { type: "slide", side: "3D Visualization", title: "Visualization through Acrylic Model", cols: "1fr 1fr 1fr", areas: "'a b c' 'd d d'", items: [
+      { a: "a", img: "assets/img/projects/3d-visualization/acrylic-1.webp", alt: "The acrylic model lit in the dark studio" },
+      { a: "b", img: "assets/img/projects/3d-visualization/acrylic-2.webp", alt: "The acrylic model seen from below, against the ceiling" },
+      { a: "c", img: "assets/img/projects/3d-visualization/acrylic-3.webp", alt: "The acrylic model against yellow, with its shadow" },
+      { a: "d", t: "Going ahead the final 21 shapes were to be laser-cut from acrylic sheets in the chosen color. This involved selecting the sheets from the studio and having them cut at the central workshop. After receiving the acrylic cutouts, they were arranged through the acrylic pipe with some innovation in the arrangement." } ] },
+    { type: "slide", side: "3D Visualization", title: "3D Visualization through Thermocol Models", cols: "1.1fr 1fr", areas: "'a b' 'c c'", items: [
+      { a: "a", img: "assets/img/projects/3d-visualization/thermocol-sketch.webp", alt: "Pencil sketches of cuboids transitioning into other forms" },
+      { a: "b", img: "assets/img/projects/3d-visualization/thermocol-models.webp", alt: "Three white thermocol forms on black" },
+      { a: "c", t: "For the 3D forms, we were provided with shapes and instructed to join them in a way that creates a seamless 3D form from a cuboid, ensuring a smooth transition between the shapes." } ] },
+    { type: "slide", side: "3D Visualization", title: "Creating Family of Forms", cols: "2fr 1fr", areas: "'a b'", items: [
+      { a: "a", img: "assets/img/projects/3d-visualization/family-sketch.webp", alt: "Side, front and back sketches of forms inspired by supercars" },
+      { a: "b", t: "We were asked to create a family of forms, for which I took inspiration from aerodynamics in supercars." } ] },
+    { type: "slide", side: "3D Visualization", title: "Creating Family of Forms", cols: "2.9fr 1fr", areas: "'a b' 'a c'", items: [
+      { a: "a", img: "assets/img/projects/3d-visualization/family-models.webp", alt: "Six white thermocol car forms on black" },
+      { a: "b", img: "assets/img/projects/3d-visualization/family-making.webp", alt: "Cutting thermocol on the hot-wire cutter" },
+      { a: "c", t: "And we had to make thermocol models out of the sketches." } ] },
+    { type: "slide", side: "3D Visualization", title: "Digital Renders", cols: "1.1fr 1fr", areas: "'a c' 'b c'", items: [
+      { a: "a", t: "These are some digital renders of the models and transition visualization." },
+      { a: "b", img: "assets/img/projects/3d-visualization/render-bend.webp", alt: "A render of a triangle bending into a round tube" },
+      { a: "c", img: "assets/img/projects/3d-visualization/render-stack.webp", alt: "A render of the 21 acrylic shapes stacked on a pipe" } ] },
+    { type: "slide", side: "3D Visualization", title: "Thank you!", cols: "1fr", areas: "'a'", items: [
+      { a: "a", img: "assets/img/projects/3d-visualization/studio-collage.webp", alt: "The studio during the course: cutting, laser cutting, the photo shoot and the final display" } ] }
+  ],
+
+  "reading-room": [
+    { type: "video", title: "A glimpse", src: "assets/video/reading-room.mp4", poster: "assets/img/projects/reading-room/env-lake.webp", ar: "1280 / 618" },
+    { type: "words", kicker: "The idea", text: "Keep the desk, the books and the room. *Change everything around them.*" },
+    { type: "images", items: [
+      { src: "assets/img/projects/reading-room/desk.webp", caption: "The reading room, in your own room: windows for environments and music, a pinboard and widgets, and reading progress on the real books" } ] },
+    { type: "images", items: [
+      { src: "assets/img/projects/reading-room/shelf.webp", caption: "A virtual bookshelf placed on an empty wall" },
+      { src: "assets/img/projects/reading-room/switch.webp", caption: "The light switch by the door, with a control floating above it" } ] },
+    { type: "compare", title: "The room, then the place", ar: "4 / 3", before: { src: "assets/img/projects/reading-room/desk.webp", label: "Your room" }, after: { src: "assets/img/projects/reading-room/env-lake.webp", label: "By a lake" } },
+    { type: "images", items: [
+      { src: "assets/img/projects/reading-room/env-dusk.webp", caption: "Mountains at dusk" },
+      { src: "assets/img/projects/reading-room/env-coast.webp", caption: "A coast at sunset" } ] },
+    { type: "images", items: [
+      { src: "assets/img/projects/reading-room/shelf-lake.webp", caption: "The bookshelf stays, even when the wall is a lake" },
+      { src: "assets/img/projects/reading-room/coast-clear.webp", caption: "Hide the windows, and only the place and the desk remain" } ] }
   ],
 
   /* ---------- XR ---------- */
@@ -288,12 +370,50 @@ SITE.showcase = {
   ],
 
   "shape-chase": [
-    { type: "hscroll", title: "Chalk, shapes and a chase", items: [
-      { src: "assets/img/projects/shape-chase/court.webp", caption: "The chalk court", ar: "4 / 3" },
-      { src: "assets/img/projects/shape-chase/play-1.webp", caption: "Playing", ar: "4 / 3" },
-      { src: "assets/img/projects/shape-chase/play-2.webp", caption: "Playing", ar: "4 / 3" }
+    { type: "note", entry: 0 },
+    { type: "images", items: [ { src: "assets/img/projects/shape-chase/illo.webp", caption: "A playground, a stick of chalk and a class of children: everything the game needs" } ] },
+    { type: "note", entry: 1, side: "right" },
+    { type: "text", title: "Ideation and brainstorming", paras: [ "We began by reviewing NCERT textbooks for Classes 4 and 5 to identify topics that could be effectively gamified. After exploring various mathematical concepts, we finalized “Shapes and Angles” from the Class 5 text, which emphasizes observing and classifying angles in everyday life." ] },
+    { type: "images", items: [ { src: "assets/img/projects/shape-chase/ncert.webp", caption: "“Shapes and Angles”, from the NCERT Class 5 Mathematics textbook" } ] },
+    { type: "causes", title: "Early ideas", items: [
+      { title: "Angle Scavenger Hunt", text: "Students searched for objects around them that matched given angle types. Educational, but it lacked high engagement." },
+      { title: "Shape Gestures", text: "Students made shapes or angles with their hands or body when prompted. Simple, but it risked monotony." },
+      { title: "Zone Tag Game", text: "Players ran to zones labelled with angle types while avoiding catchers. Active and fun, but it taught only angle types, in a limited way." }
     ] },
-    { type: "video", title: "In play", src: "assets/video/shape-chase.mp4", caption: "A short muted loop of the game in play goes here." }
+    { type: "words", kicker: "Evolving the idea", text: "We analyzed what made playground games like Chor Police, Kabaddi and Hide and Seek so engaging: *tension, speed and uncertainty.*" },
+    { type: "images", items: [ { src: "assets/img/projects/shape-chase/sketches.webp", caption: "Sketches from the brainstorm, pinned up as we worked out the court" } ] },
+    { type: "text", title: "The breakthrough", paras: [ "The breakthrough came when we combined the “zone” mechanic with questions about properties of shapes. By creating a single ground layout (a hexagon) that hosted multiple shape zones, the denner (caller) could ask a wide variety of conceptual questions.", "This change shifted the game from mere recall to active reasoning. Thus, Shape Chase was born: a game where quick thinking, understanding of geometric properties, and physical agility all interact dynamically." ] },
+    { type: "shapechase", title: "Try the court", hint: "Pick a command, the way the denner calls it, and see which zones are safe.",
+      caption: "These are the commands we used in testing. We kept only simpler, directly observable commands, and removed any complex variants.",
+      commands: [ { k: "even", t: "Go to the shapes with an even number of sides" }, { k: "odd", t: "Go to the shapes with an odd number of sides" }, { k: "right", t: "Go to the shapes with right angles in them" }, { k: "acute", t: "Go to the shapes with acute angles in them" }, { k: "obtuse", t: "Go to the shapes with obtuse angles in them" } ] },
+    { type: "lists", title: "How it plays", items: [
+      { title: "Setup", points: [ "Players: 7 in total, 6 runners and 1 catcher", "Space: open ground, with a chalk-drawn hexagonal layout", "Zones at the six corners: right-angled triangle, equilateral triangle, square, rhombus, regular pentagon, regular hexagon", "Catcher's zone: the centre circle", "Materials: chalk only", "Duration: about 20–30 minutes, with the explanation, a warm-up and 7 rounds" ] },
+      { title: "Gameplay", points: [ "Six players occupy the six corner zones, one per shape", "The seventh player is the catcher, in the centre circle", "The denner (caller) announces a command", "Runners decide which zones satisfy the command and move there within the time limit", "The catcher can tag runners while they're moving, or runners who stand in an incorrect zone", "Play proceeds for 7 rounds", "The catcher wins by tagging every runner before the 7 rounds end; the runners win if at least one is still untagged" ] }
+    ] },
+    { type: "causes", title: "Educational value", items: [
+      { title: "Properties, not just names", text: "Reinforces recognition of polygon properties: the number of sides, and the presence of right, acute or obtuse angles." },
+      { title: "Reasoning under pressure", text: "Encourages quick classification and reasoning under time pressure." },
+      { title: "From the page to the ground", text: "Makes abstract geometry tangible by linking shapes in the environment to concepts taught in the classroom." },
+      { title: "Learning from each other", text: "Promotes peer discussion and correction. Students often argued about whether a zone matched the command, which reinforced learning." }
+    ] },
+    { type: "text", title: "Play testing", paras: [ "Testing was conducted at Government Primary School, Ghadav (Jodhpur, Rajasthan), with two batches: one of 8 players, adapted to 2 catchers, and one of 7 players with 1 catcher, as per the final rules. We drew the layout with chalk and explained the rules step by step.", "Initially, some students, even from Classes 7 and 8, struggled to recall the types of angles. We improvised by introducing a short teaching mini-game before the main play: the denner would call out an angle type, and players had to form that angle with their hands or arms. Those who made it correctly stayed in the game; others were out. This small pre-session turned out to be an effective reinforcement mechanism, preparing them conceptually for Shape Chase." ] },
+    { type: "images", items: [ { src: "assets/img/projects/shape-chase/huddle.webp", caption: "The warm-up: forming each angle with your arms before the chase begins" } ] },
+    { type: "causes", title: "Observations and feedback", items: [
+      { title: "Quick to pick up", text: "Once the students understood the concepts, they grasped the rules quickly." },
+      { title: "Rising excitement", text: "The excitement built progressively, especially in the final rounds when only one or two runners remained." },
+      { title: "Self-policing", text: "Players began self-policing rule violations (“That's not an acute angle zone!”), indicating genuine conceptual engagement." },
+      { title: "“Very fun”", text: "Though initially polite, a few later approached us voluntarily to say it was “very fun”, confirming authentic enjoyment." }
+    ] },
+    { type: "lists", title: "What was hard, and what we changed", items: [
+      { title: "Challenges faced", points: [ "Conceptual gaps: students' limited recall of basic angle types caused slow starts", "Explaining rules clearly: it took time to convey both the learning aspect and the play mechanic at once", "Balancing catchers and runners: with two catchers the game may have become easier for catchers, but we couldn't confirm it", "Space marking: making zones large enough for two players while keeping the court symmetrical took some adjustment" ] },
+      { title: "Strategies and adaptations", points: [ "Added a concept-teaching warm-up round before the main game", "Simplified verbal commands for younger players", "Allowed flexible player counts by adjusting the number of catchers", "Used peer correction as part of learning, letting students debate which zone fits the condition" ] }
+    ] },
+    { type: "lists", title: "Looking ahead", items: [
+      { title: "Possible improvements", points: [ "Colour-coded zones: mark each shape in a distinct colour to aid quick recognition", "Visual aids: mini flashcards of each shape for easier recall", "Tiered difficulty: start simple (“Go to shapes with 4 sides”) and build up (“Go to shapes with only one right angle”)", "Rotation of roles: let each student be the catcher and the denner", "Scoring system: small rewards or points for motivation and accountability" ] },
+      { title: "Future scope", points: [ "The same format can be adapted to other NCERT maths topics, such as fractions, symmetry, or perimeter and area", "It can serve as a classroom energiser, breaking monotony while reinforcing learning outcomes", "With light design tweaks (cards, colour zones, timers), Shape Chase could become a structured toolkit for teachers in resource-limited schools" ] }
+    ] },
+    { type: "concl", why: "To help primary school children identify and classify the shapes and angles in the NCERT Class 5 Mathematics textbook, with a game that costs nothing to play.", how: "A chalk hexagon with a shape at each corner, a catcher in the middle, and a caller who asks about the shapes' properties, so every move is a decision about geometry.", ended: "Shape Chase demonstrates that effective educational design doesn't require expensive materials, only clarity of intent and empathy for learners. Through laughter, strategy and a bit of running, children discover the meaning of shapes and angles not by memorization, but by motion." },
+    { type: "images", items: [ { src: "assets/img/projects/shape-chase/team.webp", caption: "Thank you!" } ] }
   ],
 
   "native-packaging": [

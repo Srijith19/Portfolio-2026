@@ -7,7 +7,7 @@ window.SITE = {
   owner: {
     name: "Srijith D Raj",
     role: "Interaction designer",
-    base: "Bengaluru, India",
+    base: "",
     email: "srijithkarur@gmail.com",
     links: [
       { label: "YouTube", href: "https://www.youtube.com/@srijithdraj" },
@@ -18,6 +18,7 @@ window.SITE = {
     ],
     // Headline and bio are kept word for word from the old site.
     headline: "A multidisciplinary designer working across UX, XR, Games, and Visual Media",
+    intro: "I'm Srijith, an interaction designer. I design apps people rely on, mixed-reality spaces you can step into, games, and the films and graphics around them.",
     bio: "A multidisciplinary designer working across UX, XR, Games, and Visual media. Focused on research-driven, niche, and large-scale problems, with a strong interest in experimentation and storytelling. Enjoys building uncommon ideas, exploring new tools, and creating meaningful experiences beyond conventional design boundaries.",
     facts: [
       { label: ".currently at", value: "i3 Digital Health", sub: "Interaction designer" },
@@ -30,6 +31,7 @@ window.SITE = {
     portrait: "assets/img/people/srijith.webp",
     orbitPhoto: "assets/img/people/srijith-orbit.webp",   // the cut-out in the home hero; "" brings back the pictogram
     workSetup: "assets/img/people/work-setup.webp",
+    workSetupVideo: "assets/video/work-setup.mp4",
     updated: "November 2026",
     since: 2020
   },
@@ -123,13 +125,22 @@ window.SITE = {
 
 
   // The orbit around the figure in the home hero. `ring` 0 is the outer ring.
+  // The hero's hand of cards, left to right
+  heroDeck: [
+    { label: "Research", short: "Research", icon: "Research", href: "#p-dignity", p: "dignity" },
+    { label: "UX Design", short: "UX", icon: "UX", href: "#ux-design", p: "texgenie" },
+    { label: "Extended Reality", short: "XR", icon: "XR", href: "#xr-design", p: "immerse-editor-pro" },
+    { label: "Games", icon: "Game", href: "#graphics-and-games", p: "reven-vr" },
+    { label: "Film", icon: "Film", href: "#films", img: "assets/img/films/road/amer.webp" },
+    { label: "Visual Media", short: "Visual", icon: "Visual", href: "#graphics-and-games", p: "native-packaging" }
+  ],
   orbit: [
     { label: "UX Design", icon: "UX", ring: 0, href: "#ux-design" },
     { label: "Extended Reality", icon: "XR", ring: 0, href: "#xr-design" },
     { label: "Games", icon: "Game", ring: 0, href: "#graphics-and-games" },
     { label: "Film", icon: "Film", ring: 1, href: "#films" },
     { label: "Visual Media", icon: "Visual", ring: 1, href: "#graphics-and-games" },
-    { label: "Research", icon: "Research", ring: 1, href: "#writing" },
+    { label: "Research", short: "Research", icon: "Research", ring: 1, href: "#writing" },
     { label: "Figma", ring: 2 }, { label: "Unity", ring: 2 }, { label: "Blender", ring: 2 }, { label: "React", ring: 2 }
   ],
 
@@ -159,15 +170,15 @@ window.SITE = {
     { place: "PES University", years: "2020–2024", line: "B.Des in Interaction Design. Thesis: TexGenie." },
     { place: "Cookr", years: "2022–23", line: "Design intern: UX across five products, plus content and campaign design." },
     { place: "IIT Jodhpur", years: "2024–2026", line: "M.Des in XR Design (extended reality). Thesis: Immerse Editor Pro." },
-    { place: "i3 Digital Health", years: "2026–", line: "Interaction designer in Bengaluru, working on AI tools for oncologists." }
+    { place: "i3 Digital Health", years: "2026–", line: "Interaction designer, working on AI tools for oncologists." }
   ],
 
   resume: {
     experience: [
-      { org: "i3 Digital Health", role: "Interaction designer", years: "2026–present", place: "Bengaluru", line: "AI-supported oncology tools for doctors." },
+      { org: "i3 Digital Health", role: "Interaction designer", years: "2026–present", place: "", line: "AI-supported oncology tools for doctors." },
       { org: "Savoury Skies Kitchen", role: "Creative head", years: "2023–24", place: "", line: "Branding, website, stationery and social media for a subscription cloud kitchen I ran with friends." },
       { org: "Cookr", role: "Design intern", years: "2022–23", place: "Hosur", line: "Contributed UX design across five of Cookr's own products, improving usability and satisfaction. Made Instagram and YouTube content, and designed posters and ads with the marketing team." },
-      { org: "CogniVed Solutions", role: "UI/UX design intern", years: "Sep–Dec 2022", place: "Bengaluru", line: "" },
+      { org: "CogniVed Solutions", role: "UI/UX design intern", years: "Sep–Dec 2022", place: "", line: "" },
       { org: "classhour", role: "Graphic design intern", years: "Jul–Oct 2022", place: "", line: "" },
       { org: "Engineer's Cradle", role: "UI/UX design intern", years: "Jun–Sep 2022", place: "", line: "" },
       { org: "Freelance", role: "UI/UX and graphic design", years: "", place: "", line: "Responsive websites, ad campaign content and social media pages, working closely with companies' strategy and marketing teams." }

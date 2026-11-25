@@ -59,6 +59,19 @@ SITE.projects = [
     summary: "A colour-blindness simulator for Meta Quest: see the room the way a colour-blind person does.",
     cover: "", hero: "", gallery: [] },
 
+  { id: "reading-room", title: "Reading Room Reimagined", year: "2024", sortYear: 2024, context: "M.Des application, IIT Jodhpur", chapter: "Practice", note: "Statement-of-purpose project",
+    discipline: "XR", also: ["UX"], theme: "Moving image and space", depth: "Entry", status: "Concept",
+    role: "", team: "", tools: "",
+    links: [{ label: "Behance", href: "https://www.behance.net/gallery/225231633/Reading-Room-Reimagined-A-MR-Reading-Experience" }],
+    summary: "A mixed-reality reading room: your own desk, with a bookshelf, your reading progress and a calm place to read laid over the room around you.",
+    cover: "assets/img/projects/reading-room/env-coast.webp", focus: "50% 45%", hero: "assets/img/projects/reading-room/desk.webp", gallery: [] },
+
+  { id: "3d-visualization", title: "3D Visualization", year: "2024", sortYear: 2024, context: "IIT Jodhpur", chapter: "IIT Jodhpur", note: "Coursework",
+    discipline: "Physical", also: ["Visual"], theme: "Moving image and space", depth: "Entry", status: "Coursework",
+    role: "", team: "", tools: "Thermocol, acrylic, 3D software",
+    summary: "A three-week course in form: 21 shapes cut from a square, the transition from square to shape in 21 steps, laser-cut acrylic, thermocol forms, and a family of forms taken from supercars.",
+    cover: "assets/img/projects/3d-visualization/acrylic-3.webp", focus: "50% 50%", hero: "assets/img/projects/3d-visualization/studio-wall.webp", gallery: [] },
+
   { id: "kego-care", title: "Kego Care", year: "", sortYear: null, context: "Freelance", chapter: "Practice",
     discipline: "UX", also: [], theme: "Care and access", depth: "Entry", status: "Completed",
     role: "", team: "", tools: "",
@@ -77,7 +90,7 @@ SITE.projects = [
     links: [{ label: "Try the prototype", href: "https://tiny.cc/ShoeTime" }, { label: "Documentation film", href: "https://tiny.cc/ShoeTimeD" }],
     summary: "Making online shoe shopping more reliable and exciting, from a survey of 220+ people and 15+ interviews.",
     outcome: "Eight product requirements, four that mattered most, and a high-fidelity prototype of a multi-brand store.",
-    cover: "assets/img/projects/shoetime/cover.webp", focus: "22% 50%", hero: "assets/img/projects/shoetime/hero.webp", gallery: [] },
+    cover: "assets/img/projects/shoetime/cover.webp", focus: "62% 50%", hero: "assets/img/projects/shoetime/hero.webp", gallery: [] },
 
   { id: "internshala", title: "Internshala redesign", year: "2021", sortYear: 2021, context: "PES University", chapter: "PES University", note: "B.Des project",
     discipline: "UX", also: [], theme: "Everyday interfaces", depth: "Case study", status: "Coursework", readMins: 7,
@@ -159,11 +172,11 @@ SITE.projects = [
     summary: "A board game for travellers and explorers: buy a ticket, ride India's buses, trains, ferries and planes, and claim places before anyone else. Play it right here.",
     cover: "assets/img/projects/rasta-la-vista/hero.webp", focus: "50% 55%", hero: "assets/img/projects/rasta-la-vista/render.webp", gallery: [] },
 
-  { id: "shape-chase", title: "Shape Chase", year: "", sortYear: null, context: "Coursework", chapter: "IIT Jodhpur",
-    discipline: "Physical", also: ["Game"], theme: "Play and worlds", depth: "Glimpse", status: "Coursework",
-    role: "", team: "", tools: "Chalk",
-    summary: "A chalk-drawn curriculum game for learning shapes.",
-    cover: "", hero: "", gallery: [] },
+  { id: "shape-chase", title: "Shape Chase", year: "2025", sortYear: 2025, context: "IIT Jodhpur", chapter: "IIT Jodhpur", note: "Zero-cost playground game",
+    discipline: "Physical", also: ["Game"], theme: "Play and worlds", depth: "Entry", status: "Coursework",
+    role: "", team: "Edwin, Mariya, Nidhin and Srijith D Raj, guided by Prof. Prasad Bokil", tools: "Chalk",
+    summary: "A no-cost, movement-based game that teaches Class 4 and 5 students shapes and angles. Six shape zones chalked on the ground, a catcher in the middle, and a caller who asks which shapes have right angles.",
+    cover: "assets/img/projects/shape-chase/cover.webp", focus: "30% 50%", hero: "assets/img/projects/shape-chase/cover.webp", gallery: [] },
 
   { id: "fredrick-runs", title: "Fredrick Runs", year: "", sortYear: null, context: "PES University", chapter: "PES University", note: "A game from D/SDR",
     videos: [{ label: "Watch the gameplay", href: "https://tiny.cc/FDR" }],
@@ -178,8 +191,8 @@ SITE.projects = [
     discipline: "Visual", also: ["UX"], theme: "Care and access", depth: "Glimpse", status: "Coursework",
     role: "", team: "Srijith D Raj, Dara Shashank, Vishwak Tummala", tools: "",
     links: [{ label: "The role of colour in a map", href: "https://tiny.cc/NMR" }],
-    summary: "Redesigning Bengaluru's metro map so that people with colour blindness can read it.",
-    cover: "assets/img/projects/namma-metro/cover.webp", focus: "50% 50%", hero: "", gallery: [] },
+    summary: "Redesigning the Namma Metro map so that riders with colour blindness can tell every line apart.",
+    cover: "assets/img/projects/namma-metro/cover.webp", focus: "50% 40%", hero: "assets/img/projects/namma-metro/cover.webp", tone: "metro", gallery: [] },
 
   { id: "space-plan", hidden: true, title: "Human-centred space plan", year: "", sortYear: null, context: "PES University", chapter: "PES University", note: "Human-Centred Design and Ergonomics",
     videos: [{ label: "Walk through the 3D model", id: "ozqf17z4oyo" }],
@@ -201,7 +214,7 @@ SITE.projects = [
     discipline: "XR", also: ["UX"], theme: "Care and access", depth: "Entry", status: "Coursework",
     role: "", team: "Edwin, Nischay, Bhoomika and Srijith", tools: "Figma, AR",
     summary: "An instructional design project: using the SAM model, constructivism and situated learning to teach beginners the laws of UX, by making them feel each law in AR and in 2D.",
-    cover: "assets/img/projects/uxplore/hick-ungrouped.webp", focus: "50% 50%", hero: "assets/img/projects/uxplore/hick-grouped.webp", gallery: [] },
+    cover: "assets/img/projects/uxplore/hick-ungrouped.webp", focus: "50% 50%", hero: "assets/img/projects/uxplore/hero.webp", gallery: [] },
 
   { id: "graphic-design-days", title: "Graphic Design Days", year: "2021–22", sortYear: 2021, context: "PES University", chapter: "PES University", note: "Graphic Design and Advanced Graphic Design",
     discipline: "Visual", also: [], theme: "Moving image and space", depth: "Entry", status: "Coursework",

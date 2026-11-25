@@ -23,6 +23,11 @@ SITE.caseStudies["immerse-editor-pro"] = {
     "Drag a sound onto the sphere. Hear it move.",
     "Edit inside the experience, not beside it."
   ],
+  // The hero is the product itself, on a laptop
+  laptop: [
+    { label: "Edit", img: "assets/img/projects/immerse-editor-pro/edit.webp" }, { label: "Spatial continuity", img: "assets/img/projects/immerse-editor-pro/roi.webp" }, { label: "Colour", img: "assets/img/projects/immerse-editor-pro/colour.webp" },
+    { label: "Audio", img: "assets/img/projects/immerse-editor-pro/audio.webp" }, { label: "Graphics", img: "assets/img/projects/immerse-editor-pro/graphics.webp" }, { label: "Media", img: "assets/img/projects/immerse-editor-pro/media.webp" }, { label: "Export", img: "assets/img/projects/immerse-editor-pro/export.webp" }
+  ],
   sections: [
     { key: "paradox", kicker: "The central paradox", title: "We are creating three-dimensional experiences with two-dimensional tools.", paras: [
       "Immersive media is everywhere now: 360° cameras are cheap, headsets are in homes, and festivals like Venice Immersive and Sundance's New Frontier have made VR cinema a serious medium. But the tools for making it were built for flat frames.",
@@ -63,6 +68,17 @@ SITE.caseStudies["immerse-editor-pro"] = {
       "Mapping the current workflow showed the real cost: footage sorting in Insta360 Studio, editing in Premiere or Resolve, effects in Photoshop and After Effects, grading, then spatial audio in Reaper. Find an error at the end, and you start again."
     ], quote: "",
       blocks: [
+        // Where the problem came from: the WHO VR edit, in the tools every team uses
+        { type: "annot", title: "Where it started: cutting WHO VR in Premiere", text: "Before the interviews, I edited my own 360° film in the standard tools. This is the real project file. Everything that hurt is still visible on screen.",
+          img: "assets/img/projects/who-vr/post-pool.webp", alt: "Premiere Pro editing WHO VR: a flat equirectangular program monitor over a four-track timeline",
+          pins: [
+            { x: 59, y: 22, t: "The sphere, flattened", d: "The program monitor shows a stretched equirectangular frame. Scale, horizon and where the viewer will look are all guesses until you put a headset on." },
+            { x: 49, y: 72, t: "Four tracks, no sense of direction", d: "Stitched takes, interviews and overlays stack up on V2 to V5, but nothing on the timeline says where each shot's action sits around the viewer." },
+            { x: 5, y: 26, t: "Spatial sound, a stereo panner", d: "The mix runs through Volume, Channel Volume and Panner: controls made for left and right, not a sound that should sit behind you." },
+            { x: 91, y: 27, t: "Effects made for flat frames", d: "Presets, Lumetri and transitions all assume a rectangle. Anything 360°-aware comes from a plugin or another app." },
+            { x: 57, y: 89, t: "Export, headset, repeat", d: "The only real preview is to render, copy to the headset, watch, take it off and come back to the timeline." }
+          ],
+          strip: [ { src: "assets/img/projects/who-vr/post-insta.webp", caption: "After Effects, for the phone screen composited into the sphere" }, { src: "assets/img/projects/who-vr/post-freeze.webp", caption: "A freeze frame, timed by eye on a flat monitor" }, { src: "assets/img/projects/who-vr/post-match.webp", caption: "Exterior takes, stitched and stacked" } ] },
         { type: "pipeline", title: "The current immersive media workflow", idle: "Footage moves left to right, one tool at a time.",
           caption: "30–50% of total production time is spent managing this pipeline.", sub: "Not creating. Managing.",
           stages: [
@@ -144,7 +160,7 @@ SITE.caseStudies["immerse-editor-pro"] = {
     ], quote: "",
       blocks: [
         // One app window: scrolling moves through the workspaces, with the title and notes changing beside it
-        { type: "appframe", title: "Six workspaces", app: "Immerse Editor Pro", items: [
+        { type: "appframe", wide: true, title: "Six workspaces", app: "Immerse Editor Pro", items: [
           { label: "Start", title: "Pick up where you left off.", text: "The home dashboard opens on recent projects, with Import Media and New Project one click away. A side rail shows the GPU, storage, cloud sync and licence, and which headset, 360° camera and microphone are connected.",
             img: "assets/img/projects/immerse-editor-pro/home.webp" },
           { label: "Media", title: "Every clip, with the metadata 360° needs.", text: "Bins for 360° footage, audio, effects and AI assets, a pool of clips to search, a source monitor, and a metadata inspector showing projection, resolution, frame rate, codec, proxy, colour space, bit depth and audio channels before a clip reaches the timeline.",
@@ -170,9 +186,15 @@ SITE.caseStudies["immerse-editor-pro"] = {
       "In the headset, the 360° footage becomes the studio. Decisions about framing, continuity and audio are made inside the experience, not beside it. There are no controllers: it's hand-tracked from the moment you enter, and it syncs with the desktop in real time."
     ], quote: "",
       blocks: [
-        { type: "holo", title: "Inside the headset", items: [ { src: "assets/img/projects/immerse-editor-pro/vr-grade.webp", caption: "Grade where it lives: the timeline, the media and the console float in front of you, inside the footage" },
-          { src: "assets/img/projects/immerse-editor-pro/vr-audio.webp", caption: "Hear it move: grab a sound and drag it into the scene. Crowd noise sits up the street, the river off to the right, and the music stays head-locked" } ] },
+        // Inside the headset, at full width: the scene is the studio, and the hands are the tools
+        { type: "vrscene", kicker: "Inside the headset", title: "The footage is the studio.", img: "assets/img/projects/immerse-editor-pro/vr-grade.webp", alt: "The VR editing environment: timeline, media and console panels floating inside a 360° street scene",
+          text: "Put the headset on and the 360° shot surrounds you. The timeline, the media bin and the console float at arm's length inside it, so framing, continuity and grading are judged where the viewer will stand.",
+          sync: "Synced in real time",
+          gestures: [ { k: "pinch", t: "Pinch", d: "Select a clip, a node or a control" }, { k: "grab", t: "Grab and drag", d: "Move a sound into the scene, or a panel closer" },
+            { k: "zoom", t: "Two hands", d: "Stretch to zoom the timeline" }, { k: "wrist", t: "Wrist up", d: "Open the menu" }, { k: "gaze", t: "Look", d: "On Vision Pro, gaze pre-selects and a pinch confirms" } ] },
         { type: "screens", items: [
+          { label: "Spatial audio in the headset", title: "Hear it move.", text: "Grab a sound and drag it into the scene. Crowd noise sits up the street, the river off to the right, and the music stays head-locked. You place audio by pointing at where it comes from, then hear the result at once.",
+            img: "assets/img/projects/immerse-editor-pro/vr-audio.webp", plain: true },
           { label: "The VR console", title: "Precision. In virtual space.", text: "A virtual control surface modelled on the hardware editors already use: colour analysis on the display, EQ and faders for music, dialogue, effects, atmos and the mix, a jog wheel and transport, lift, gamma and gain trackballs, and function keys. It brings tactile precision into a space with nothing to touch.",
             img: "assets/img/projects/immerse-editor-pro/console.webp", plain: true }
         ] },

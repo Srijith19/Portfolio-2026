@@ -112,15 +112,15 @@
     left: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10 3L5 8l5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     right: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
   };
-  const NAV = [["work", "Work"], ["archive", "Archive"], ["writing", "Writing"], ["about", "About"]];
+  const NAV = [["home", "Home"], ["archive", "Archive"], ["writing", "Writing"], ["about", "About"]];
 
   /* ---------- shell ---------- */
   function shell(route) {
-    const top = route.page === "p" || areaOf(route.page) ? "work" : route.page;
+    const top = route.page;
     return `<a class="skip" href="#main" data-skip>Skip to content</a>
     <header class="nav"><div class="wrap">
       <a class="wordmark" href="#home" aria-label="${esc(S.owner.name)}, home"><i aria-hidden="true"></i>${esc(S.owner.name)}</a>
-      <nav class="nav-links" aria-label="Main">${NAV.map(([k, l]) => `<a href="#${k}"${top === k ? ' aria-current="page"' : ""}>${l}</a>`).join("")}<span class="nav-div" aria-hidden="true"></span><a class="nav-films" href="#films"${top === "films" ? ' aria-current="page"' : ""}><i class="rec" aria-hidden="true"></i><span>Films</span></a></nav>
+      <nav class="nav-links nav-pill" aria-label="Main">${NAV.map(([k, l]) => `<a href="#${k}"${top === k ? ' aria-current="page"' : ""}>${l}</a>`).join("")}<span class="nav-div" aria-hidden="true"></span><a class="nav-films" href="#films"${top === "films" ? ' aria-current="page"' : ""}><i class="rec" aria-hidden="true"></i><span>Films</span></a></nav>
       <div class="nav-tools">
         <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch light or dark">${icon.theme}</button>
         <button class="icon-btn menu-btn" type="button" data-menu aria-label="Open menu">${icon.menu}</button>
@@ -145,14 +145,14 @@
       </div>
       <div class="wrap">
       <div class="dir">
-        ${col("Work", [["Selected work", "#work"], ...cs.map((p) => [p.title, href(p)])])}
+        ${col("Work", [...(S.areas || []).map((x) => [x.label, "#" + x.slug]), ["Archive", "#archive"]])}
         ${col("Archive", [["Everything", "#archive"], ...S.facets.discipline.values.map((d) => [d, "#archive", ` data-facet="discipline" data-value="${d}"`])])}
         ${col("Chapters", S.facets.chapter.values.map((c) => [c, "#archive", ` data-facet="chapter" data-value="${c}"`]))}
         ${col("Films and writing", [["Films", "#films"], ["Writing", "#writing"]])}
         ${col("About", [["Journey", "#about"], ["Résumé", "#resume"], ["Contact", "#about-contact"], ["Colophon", "#colophon"]])}
       </div>
       <div class="base"><span>Copyright © ${S.owner.since}–${new Date().getFullYear()} ${esc(S.owner.name)}. All work shown is my own unless credited.</span>
-      <span><span class="ft-clock mono" data-clock>Bengaluru</span> · <button type="button" data-theme-toggle class="more" style="color:var(--fg-2)">Switch theme</button>${hapticSupport ? ` · <button type="button" data-haptics class="more" style="color:var(--fg-2)" aria-pressed="${hapticsOn}">Haptics ${hapticsOn ? "on" : "off"}</button>` : ""} · Last updated ${esc(S.owner.updated)}</span></div>
+      <span><span class="ft-clock mono" data-clock>IST</span> · <button type="button" data-theme-toggle class="more" style="color:var(--fg-2)">Switch theme</button>${hapticSupport ? ` · <button type="button" data-haptics class="more" style="color:var(--fg-2)" aria-pressed="${hapticsOn}">Haptics ${hapticsOn ? "on" : "off"}</button>` : ""} · Last updated ${esc(S.owner.updated)}</span></div>
     </div></footer>`;
   }
 
@@ -164,16 +164,12 @@
     const rest = ordered.filter((p) => !shown.has(p.id));
     const mq = S.marquee.map((m) => `<span>${esc(m)}</span><i aria-hidden="true"></i>`).join("");
     return `<main id="main">
-    <section class="hero"><div class="wrap">
-      <div class="hero-grid">
-        <div class="hero-text">
-          <h1>${esc(S.owner.headline)}</h1>
-          <div class="actions"><a class="btn" href="#work">See selected work</a><a class="btn ghost" href="#archive">Browse the archive</a></div>
-        </div>
-        ${orbit()}
-      </div>
+    <section class="hero h5"><div class="wrap h5-in">
+      <div class="h5-copy"><span class="h3-who mono"><i class="ah-dot" aria-hidden="true"></i>${esc(S.owner.name)} · ${esc(S.owner.role)}</span>
+        <h1>${esc(S.owner.headline)}</h1></div>
+      <div class="h5-stage">${orbitPx()}</div>
+      <div class="h5-ask">${askHero()}</div>
       ${heroSprites()}
-      ${askHero()}
     </div></section>
 
     <div class="marquee" aria-hidden="true"><div class="mq-track">${mq}${mq}</div></div>
@@ -203,16 +199,25 @@
     ${contactBlock()}
     </main>`;
   }
-  /* Areas of work: the Work page's three rooms, in one box on Home. The area names sit on top; the rooms change on their own. */
+  /* Areas of work on Home: the Work page's pinned frame. Scroll, and the room changes in place. */
   function areasStage() {
     const A2 = S.areas || [];
-    return `<section class="section areas" aria-labelledby="ar-h" style="padding-top:0">
-      <div class="wrap"><div class="section-head"><div><span class="dot-label">.areas of work</span><h2 id="ar-h">Areas of work.</h2></div><a class="more" href="#work">All work</a></div>
-        <div class="wk wk-mini" data-wkm style="--n:${A2.length}">
-          <div class="wkm-top" role="tablist" aria-label="Areas of work">${A2.map((a, i) => `<button type="button" role="tab" data-wkm-go="${i}" aria-selected="${!i}"><span class="mono">${pad2(i + 1)}</span>${esc(a.label)}<i class="wkm-bar" aria-hidden="true"></i></button>`).join("")}</div>
-          <div class="wkm-stage">${A2.map((a, i) => wkPanel(a, i, A2.length)).join("")}</div>
-        </div></div>
+    return `<section class="areas ar4" aria-label="Areas of work">
+      <div class="wk" data-wk style="--n:${A2.length + 1}"><div class="wk-pin">
+        <span class="ar4-lab dot-label" aria-hidden="true">.areas of work</span>
+        ${A2.map((a, i) => wkPanel(a, i, A2.length + 1)).join("")}${archPanel(A2.length, A2.length + 1)}
+        <span class="wk-hint mono" aria-hidden="true">Scroll</span>
+      </div></div>
     </section>`;
+  }
+  // The last room on Home: everything else, in the archive
+  function archPanel(i, n) {
+    const ps = ordered.filter((p) => p.cover && !p.hidden).slice(0, 9);
+    return `<section class="wk-p wk-arch" data-wk-p="${i}" aria-label="Archive">
+        <div class="wk-copy"><span class="wk-no mono">${pad2(i + 1)} / ${pad2(n)}</span><h2><a href="#archive">Archive.</a></h2><p class="lead">Explore everything in the archive: case studies, coursework, client work and experiments since ${S.owner.since}, with filters and search.</p>
+          <a class="btn wk-open" href="#archive">Explore the archive</a></div>
+        <div class="wk-stage"><a class="wka-grid" href="#archive" aria-label="Open the archive">${ps.map((p, k) => `<span class="wka-c" style="--k:${k}"><img src="${esc(p.cover)}" alt="" loading="lazy" style="object-position:${esc(p.focus || "50% 50%")}"><em class="mono">${esc(p.title)}</em></span>`).join("")}</a></div>
+      </section>`;
   }
   /* The current role. Becomes a case-study row once that project is public. */
   function currentSlot() {
@@ -227,7 +232,7 @@
   function flavoursAcc(flav) {
     if (!flav.length) return "";
     return `<section class="band section flav" aria-labelledby="fl-h"><div class="wrap">
-      <div class="section-head"><div><span class="dot-label">.beyond screens</span><h2 id="fl-h">One project from every flavour.</h2></div><a class="more" href="#work">All work</a></div>
+      <div class="section-head"><div><span class="dot-label">.beyond screens</span><h2 id="fl-h">One project from every flavour.</h2></div><a class="more" href="#archive">Everything in the archive</a></div>
       <div class="acc" id="acc">${flav.map((f, i) => `<a class="acc-i${i === 0 ? " on" : ""}" href="${href(f.p)}" data-i="${i}" aria-label="${esc(f.label)}: ${esc(f.p.title)}">
         <span class="acc-bg" aria-hidden="true">${f.p.cover ? `<img src="${esc(f.p.cover)}" alt="" loading="lazy" style="object-position:${esc(f.p.focus || "50% 50%")}">` : ""}</span>
         <span class="acc-tab" aria-hidden="true"><span class="mono">${pad2(i + 1)}</span><b>${esc(f.label)}</b></span>
@@ -252,7 +257,8 @@
      swept-up hair, a beard line, a dark polo and backpack straps. Tap him and he waves. */
   function standingMe() {
     return `<svg class="me-fig" viewBox="0 0 240 500" role="img" aria-label="${esc(S.owner.name)}, drawn standing">
-      <defs><linearGradient id="mf-shirt" x1="0" x2="1"><stop offset="0" class="mf-s1"/><stop offset="1" class="mf-s2"/></linearGradient></defs>
+      <defs><linearGradient id="mf-shirt" x1="0" x2="1"><stop offset="0" class="mf-s1"/><stop offset="1" class="mf-s2"/></linearGradient>
+        <linearGradient id="mf-sil" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="sil-a"/><stop offset=".55" class="sil-b"/><stop offset="1" class="sil-c"/></linearGradient></defs>
       <ellipse cx="120" cy="486" rx="76" ry="9" class="mf-shadow"/>
       <g class="mf-legs">
         <path d="M78 292 L164 292 L162 326 L156 466 L132 466 L124 344 L116 344 L108 466 L84 466 L78 326 Z" class="mf-jeans"/>
@@ -289,13 +295,55 @@
     return `<div class="orbit has-fig" id="orbit">
       <svg class="rings" viewBox="0 0 600 760" aria-hidden="true"><g transform="rotate(-8 300 167)">
         <ellipse cx="300" cy="167" rx="282" ry="62"/><ellipse cx="300" cy="167" rx="208" ry="46"/><ellipse cx="300" cy="167" rx="140" ry="31"/></g></svg>
-      <div class="glow" aria-hidden="true"></div>
+      <div class="glow" aria-hidden="true"></div><div class="halo" aria-hidden="true"><i></i><i></i><i></i></div>
       <button type="button" class="me-btn" aria-label="Say hello">${standingMe()}</button>
       <span class="me-bub mono" aria-live="polite"></span><span class="orb-hint mono" aria-hidden="true">Tap me · drag the ring</span>
       <ul class="nodes" aria-label="What I work on">${nodes}</ul>
     </div>`;
   }
 
+  // The hero: my photo, redrawn as pixels that fly in and scatter from the pointer, with what I do circling my head
+  function orbitPx() {
+    const nodes = S.orbit.map((o, i) => {
+      const attrs = o.facet ? ` href="#archive" data-facet="${o.facet}" data-value="${esc(o.value)}"` : o.href ? ` href="${o.href}"` : "";
+      const tag = attrs ? "a" : "span";
+      return `<li><${tag} class="node r${o.ring}${o.icon ? "" : " tool"}"${attrs} data-ring="${o.ring}" data-i="${i}">${o.icon ? `<span class="nd-ic">${pxIcon(o.icon)}</span>` : ""}<span>${esc(o.label)}</span></${tag}></li>`;
+    }).join("");
+    return `<div class="orbit has-me has-px" id="orbit">
+      <svg class="rings" viewBox="0 0 600 600" aria-hidden="true"><g transform="rotate(-8 300 186)">
+        <ellipse cx="300" cy="186" rx="282" ry="62"/><ellipse cx="300" cy="186" rx="208" ry="46"/><ellipse cx="300" cy="186" rx="140" ry="31"/></g></svg>
+      <div class="glow" aria-hidden="true"></div>
+      <canvas class="me pix-me" role="img" aria-label="${esc(S.owner.name)}, drawn in pixels"></canvas>
+      <span class="me-bub mono" aria-live="polite"></span><span class="orb-hint mono" aria-hidden="true">Tap me · drag the ring</span>
+      <ul class="nodes" aria-label="What I work on">${nodes}</ul>
+    </div>`;
+  }
+  function pxPortrait() {
+    const orb = $("#orbit.has-px"), cv = orb && $(".pix-me", orb); if (!cv || !S.owner.orbitPhoto) return;
+    const bub = $(".me-bub", orb), LINES = ["Hello!", "Hi, I'm Srijith", "UX, XR, games and films", "Thanks for stopping by", "Okay, that tickles"];
+    let pf = null, li = 0;
+    const im = new Image(); im.decoding = "async";
+    im.onload = () => { if (!cv.isConnected) return; pf = pixelField(cv, im, { crop: [90, 0, 580, 570], cell: (W) => Math.max(4, Math.round(W / 92)), radius: 64, force: 8, host: orb }); };
+    im.src = S.owner.orbitPhoto;
+    cv.addEventListener("click", (e) => { haptic("tick"); const r = cv.getBoundingClientRect(); pf && pf.burst(e.clientX - r.left, e.clientY - r.top);
+      if (bub) { bub.textContent = LINES[li++ % LINES.length]; bub.classList.remove("on"); void bub.offsetWidth; bub.classList.add("on"); } });
+  }
+
+  // The hero: me, standing in front of a hand of real project covers, one card per kind of work
+  function heroDeck() {
+    const D = S.heroDeck || [], n = D.length;
+    const cards = D.map((d, i) => { const p = d.p ? byId[d.p] : null, img = d.img || (p && (p.cover || p.hero)) || "";
+      const k = i - (n - 1) / 2, sg = Math.sign(k), a = Math.abs(k) - .5;
+      return `<a class="hd-card" href="${esc(d.href || "#work")}" style="--sx:${(sg * (a + .9)).toFixed(2)};--a:${a};--r:${(sg * (2 + a * 4)).toFixed(1)}deg;--i:${i}" aria-label="${esc(d.label)}">
+        <span class="hd-img">${img ? `<img src="${esc(img)}" alt="" loading="eager" decoding="async" style="object-position:${esc(d.focus || (p && p.focus) || "50% 50%")}">` : ""}</span>
+        <span class="hd-tag"><span class="nd-ic">${pxIcon(d.icon)}</span><span class="hd-l">${esc(d.label)}</span><span class="hd-s">${esc(d.short || d.label)}</span></span></a>`; }).join("");
+    return `<div class="hdeck" id="orbit">
+      <div class="glow" aria-hidden="true"></div><div class="hd-floor" aria-hidden="true"></div>
+      <div class="hd-fan">${cards}</div>
+      <button type="button" class="me-btn" aria-label="Say hello">${standingMe()}</button>
+      <span class="me-bub mono" aria-live="polite"></span>
+    </div>`;
+  }
   function featureRow(p) {
     return `<a class="feature" href="${href(p)}">${thumb(p)}
       <div class="meta"><span class="mono muted">${esc(p.acc)} · ${esc(p.year)} · ${esc(p.context)}</span>
@@ -426,7 +474,7 @@
     const head = `<section class="area-hero"><div class="wrap area-hero-in">
         <div class="area-copy"><span class="dot-label">.${esc(a.label.toLowerCase())}</span><h1>${esc(a.label)}.</h1><p class="lead">${esc(a.line)}</p>
           ${a.process ? `<ol class="area-process">${a.process.map((x, i) => `<li><span class="mono">${pad2(i + 1)}</span>${esc(x)}</li>`).join("")}</ol>` : ""}</div>
-        ${a.how ? howBoard(a) : a.key === "xr" ? xrRoom(a) : media ? `<div class="area-media" aria-hidden="true">${media}</div>` : ""}
+        ${a.how ? howBoard(a) : a.key === "xr" ? xrRoom(a) : a.key === "gg" ? `<div class="area-hand">${wkGg(a, workList(a))}</div>` : media ? `<div class="area-media" aria-hidden="true">${media}</div>` : ""}
       </div></section>`;
     const curTile = "";
     const cur = S.current, curOld = false
@@ -464,15 +512,16 @@
         <span class="wkc-note n2" aria-hidden="true">real problems</span>
       </div></div>`;
   }
+  // XR, presented the way a headset would: floating glass windows in a room, an ornament to switch between them, a dock below
   function wkXr(a, ps) {
-    const n = ps.length;
-    return `<div class="wk-room" data-wk-room style="--n:${n}">
-      <div class="wkr-floor" aria-hidden="true"></div><div class="wkr-guard" aria-hidden="true"></div>
-      <div class="wkr-ring">${ps.map((p, i) => `<a class="wkr-pan" href="${href(p)}" style="--i:${i};--o:${(i - (n - 1) / 2).toFixed(1)};--d:${(Math.abs(i - (n - 1) / 2) * 90).toFixed(0)}px">
-        <span class="wkr-m">${p.cover ? `<img src="${esc(p.cover)}" alt="" loading="lazy" style="object-position:${esc(p.focus || "50% 50%")}">` : ""}</span>
-        <span class="wkr-l"><b>${esc(p.title)}</b><em class="mono">${esc(wkKind(p))} · ${esc(yearLabel(p))}</em></span></a>`).join("")}</div>
-      <span class="wkr-ret" aria-hidden="true"></span>
-      <span class="wkr-hud mono" aria-hidden="true"><i></i>Tracking · move to look around</span>
+    const ROLES = ["main", "left", "right", "back"];
+    return `<div class="vx" data-vx>
+      <div class="vx-env" aria-hidden="true"><i class="vx-light"></i><i class="vx-floor"></i></div>
+      <div class="vx-space">${ps.map((p, i) => `<a class="vx-win" href="${href(p)}" data-role="${ROLES[i] || "back"}" data-i="${i}" aria-label="${esc(p.title)}">
+          <span class="vx-glass"><span class="vx-media">${p.cover ? `<img src="${esc(p.cover)}" alt="" loading="lazy" style="object-position:${esc(p.focus || "50% 50%")}">` : ""}</span>
+            <span class="vx-cap"><span class="vx-k mono">${esc(wkKind(p))} · ${esc(yearLabel(p))}</span><b>${esc(p.title)}</b><span class="vx-s">${esc(p.summary)}</span><span class="vx-open">Open</span></span></span>
+          <span class="vx-grab" aria-hidden="true"></span></a>`).join("")}</div>
+      <div class="vx-orn" role="tablist" aria-label="XR projects">${ps.map((p, i) => `<button type="button" role="tab" data-vx-go="${i}" aria-selected="${!i}"><span>${esc(p.title)}</span></button>`).join("")}</div>
     </div>`;
   }
   function wkGg(a, ps) {
@@ -484,9 +533,9 @@
   // One area as a room: its name and four projects on the left, its scene on the right. Used on Work and, smaller, on Home.
   function wkPanel(a, i, n) { const ps = workList(a);
       return `<section class="wk-p wk-${esc(a.key)}${i ? "" : " on"}" data-wk-p="${i}" id="wk-${esc(a.slug)}" aria-label="${esc(a.label)}">
-        <div class="wk-copy"><span class="wk-no mono">${pad2(i + 1)} / ${pad2(n)}</span><h2>${esc(a.label)}.</h2><p class="lead">${esc(a.line)}</p>
+        <div class="wk-copy"><span class="wk-no mono">${pad2(i + 1)} / ${pad2(n)}</span><h2><a href="#${esc(a.slug)}">${esc(a.label)}.</a></h2><p class="lead">${esc(a.line)}</p>
           <ul class="wk-list">${ps.map((p) => `<li><a href="${href(p)}"><span>${esc(p.title)}</span><em class="mono">${esc(yearLabel(p))}</em></a></li>`).join("")}</ul>
-          <a class="more" href="#archive" data-facet="discipline" data-value="${esc(a.disciplines[0])}">More ${esc(a.short || a.label)} in the archive</a></div>
+          <a class="btn wk-open" href="#${esc(a.slug)}">Open ${esc(a.label)}</a></div>
         <div class="wk-stage">${a.key === "ux" ? wkUx(a, ps) : a.key === "xr" ? wkXr(a, ps) : wkGg(a, ps)}</div>
       </section>`; }
   function work(focus) {
@@ -507,7 +556,7 @@
   function workPage() {
     const wk = $("[data-wk]"); if (!wk) return;
     const ps = $$("[data-wk-p]", wk), rail = $$("[data-wk-go]", wk), prog = $(".wk-prog", wk), n = ps.length;
-    const pinned = () => matchMedia("(min-width: 900px) and (min-height: 600px)").matches && !reduced;
+    const pinned = () => matchMedia("(min-height: 560px)").matches && !reduced;
     let cur = 0, locked = false, unl = 0;
     const set = (i) => { if (i === cur && ps[i].classList.contains("on")) return; cur = i;
       ps.forEach((p, k) => { p.classList.toggle("on", k === i); p.classList.toggle("past", k < i); });
@@ -536,22 +585,8 @@
     if (fi > 0) requestAnimationFrame(() => go(fi, true)); else onS();
     wkCanvas(); wkRoom(); wkHand();
   }
-  // Home's small Work box: the rooms change every few seconds while it's on screen; picking one waits a while before moving on
-  function wkMini() {
-    const w = $("[data-wkm]"); if (!w) return;
-    const ps = $$("[data-wk-p]", w), bs = $$("[data-wkm-go]", w), n = ps.length, DUR = 5500;
-    let cur = 0, t, resume, seen = false, auto = !reduced;
-    const show = (i) => { cur = (i + n) % n;
-      ps.forEach((p, k) => { p.classList.toggle("on", k === cur); p.classList.toggle("past", k < cur); });
-      bs.forEach((b, k) => { b.setAttribute("aria-selected", k === cur); b.classList.toggle("run", k === cur && auto && seen); });
-      w.dataset.on = (S.areas[cur] || {}).key || ""; };
-    const loop = () => { clearTimeout(t); if (auto && seen) t = setTimeout(() => { if (!w.isConnected) return; show(cur + 1); loop(); }, DUR); };
-    bs.forEach((b, k) => b.addEventListener("click", () => { auto = false; clearTimeout(t); clearTimeout(resume); show(k); haptic("tick");
-      resume = setTimeout(() => { auto = !reduced; show(cur); loop(); }, 12000); }));
-    const io = new IntersectionObserver((es) => es.forEach((e) => { seen = e.isIntersecting; show(cur); if (seen) loop(); else clearTimeout(t); }), { threshold: 0.3 });
-    io.observe(w); cleanup.push(() => { io.disconnect(); clearTimeout(t); clearTimeout(resume); });
-    show(0); wkCanvas(); wkRoom(); wkHand();
-  }
+  // Home's rooms run on the same engine as the Work page
+  function wkMini() { workPage(); }
   // UX canvas: the cursor walks the frames until you take over
   function wkCanvas() {
     const c = $("[data-wk-canvas]"); if (!c) return;
@@ -564,17 +599,21 @@
     const rs = () => sel(i); addEventListener("resize", rs); cleanup.push(() => { clearTimeout(t); removeEventListener("resize", rs); });
     setTimeout(() => sel(0), 60);
   }
-  // XR room: the pointer turns your head; idle, it looks around slowly
+  // XR scene: pick a window (or an ornament tab) and it floats to the front; the room leans with the pointer
   function wkRoom() {
-    const r = $("[data-wk-room]"); if (!r || reduced) return;
-    const ret = $(".wkr-ret", r); let yaw = 0, pitch = 0, ty = 0, tp = 0, track = false, raf, t0 = performance.now(), vis = true;
-    const mv = (e) => { const b = r.getBoundingClientRect(); ty = ((e.clientX - b.left) / b.width - 0.5) * 30; tp = ((e.clientY - b.top) / b.height - 0.5) * -10; ret.style.transform = `translate(${e.clientX - b.left}px, ${e.clientY - b.top}px)`; track = true; r.classList.add("tracking"); };
-    const lv = () => { track = false; r.classList.remove("tracking"); };
-    r.addEventListener("pointermove", mv); r.addEventListener("pointerleave", lv);
-    const loop = (now) => { raf = requestAnimationFrame(loop); if (!vis) return; const idle = Math.sin((now - t0) / 3000) * 8; yaw += ((track ? ty : idle) - yaw) * 0.06; pitch += ((track ? tp : 0) - pitch) * 0.06; r.style.setProperty("--yaw", yaw.toFixed(2) + "deg"); r.style.setProperty("--pitch", pitch.toFixed(2) + "deg"); };
-    const io = new IntersectionObserver(([en]) => { vis = en.isIntersecting; }); io.observe(r);
-    raf = requestAnimationFrame(loop);
-    cleanup.push(() => { cancelAnimationFrame(raf); io.disconnect(); });
+    $$("[data-vx]").forEach((r) => {
+      const wins = $$(".vx-win", r), tabs = $$("[data-vx-go]", r), n = wins.length; let cur = 0;
+      const order = ["main", "right", "back", "left"];
+      const focus = (k) => { cur = (k + n) % n; wins.forEach((w, i) => { w.dataset.role = order[(i - cur + n) % n] || "back"; }); tabs.forEach((t, i) => t.setAttribute("aria-selected", i === cur)); };
+      wins.forEach((w, i) => w.addEventListener("click", (e) => { if (w.dataset.role !== "main") { e.preventDefault(); focus(i); haptic("tick"); } }));
+      tabs.forEach((t, i) => t.addEventListener("click", () => { focus(i); haptic("tick"); }));
+      const cl = $(".vx-clock", r); if (cl) { const d = new Date(); cl.textContent = `${pad2(d.getHours())}:${pad2(d.getMinutes())}`; }
+      focus(0);
+      if (reduced || !matchMedia("(pointer: fine)").matches) return;
+      const sp = $(".vx-space", r);
+      r.addEventListener("pointermove", (e) => { const b = r.getBoundingClientRect(); const x = (e.clientX - b.left) / b.width - .5, y = (e.clientY - b.top) / b.height - .5; sp.style.setProperty("--ry", (x * 10).toFixed(2) + "deg"); sp.style.setProperty("--rx", (-y * 6).toFixed(2) + "deg"); });
+      r.addEventListener("pointerleave", () => { sp.style.setProperty("--ry", "0deg"); sp.style.setProperty("--rx", "0deg"); });
+    });
   }
   // A hand of cards: hover one and it lifts; the cards tilt toward the pointer
   function wkHand() {
@@ -808,14 +847,14 @@
     re();
     return { burst: (x, y) => { burst = { x, y }; kick(); } };
   }
-  // The footer: my name in pixels that scatter from the pointer, a little walker that follows it, and Bengaluru's time
+  // The footer: my name in pixels that scatter from the pointer, a little walker that follows it, and the time in India
   function footerFx() {
     const st = $("[data-ft]"); if (!st) return;
     const cv = $(".ft-name", st), wk = $(".ft-walker", st), bub = $(".ft-bubble", st), clock = $("[data-clock]");
     let pf = null;
     const start = () => { if (!pf && cv.clientWidth) pf = pixelField(cv, { text: S.owner.name.toUpperCase() }, { palette: "ink", cell: (W) => Math.max(5, Math.round(W / 150)), radius: 90, force: 12, host: st }); };
     if ("IntersectionObserver" in window) { const io = new IntersectionObserver(([en]) => { if (en.isIntersecting) { start(); io.disconnect(); } }, { rootMargin: "200px" }); io.observe(st); cleanup.push(() => io.disconnect()); } else start();
-    const tick = () => { if (!clock.isConnected) return; try { clock.textContent = "Bengaluru " + new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata" }).format(new Date()) + " IST"; } catch (e) { clock.textContent = "Bengaluru, India"; } };
+    const tick = () => { if (!clock.isConnected) return; try { clock.textContent = "IST " + new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata" }).format(new Date()) + " IST"; } catch (e) { clock.textContent = "Bengaluru, India"; } };
     tick(); const ct = setInterval(tick, 20000); cleanup.push(() => clearInterval(ct));
     if (reduced) return;
     let x = 40, tx = 40, raf = 0, idle = 0, last = performance.now(), on = false;
@@ -840,7 +879,7 @@
   function pixelMe() {
     const orb = $("#orbit"); if (!orb) return;
     const btn = $(".me-btn", orb), fig = $(".me-fig", orb), bub = $(".me-bub", orb);
-    const LINES = ["Hello!", "Hi, I'm Srijith", "Drag the ring to spin it", "UX, XR, games and films", "Thanks for stopping by", "Okay, that tickles"];
+    const LINES = ["Hello!", "Hi, I'm Srijith", "Pick a card", "UX, XR, games and films", "Thanks for stopping by", "Okay, that tickles"];
     let li = 0, wt;
     btn && btn.addEventListener("click", () => { haptic("tick");
       fig.classList.remove("wave"); void fig.getBoundingClientRect(); fig.classList.add("wave"); clearTimeout(wt); wt = setTimeout(() => fig.classList.remove("wave"), 1600);
@@ -958,10 +997,10 @@
       // The device sits big in the middle; what you're looking at is named on the left and explained on the right
       const n = b.steps.length, dev = b.device || "phone";
       const rail = `<div class="sb-rail" role="group" aria-label="Steps">${b.steps.map((x, i) => `<button type="button" class="${i ? "" : "on"}" data-sb="${i}" aria-label="Step ${i + 1}: ${esc(x.title)}"><i></i></button>`).join("")}</div>`;
-      return `<div class="blk wide pin story-b sb-c sb-${dev}" data-pin="story" style="--n:${n}"><div class="pin-in"><div class="wrap sb-stage">
-        <div class="sb-text sb-l">${b.title ? `<span class="label sb-k">${esc(b.title)}</span>` : ""}<div class="sb-steps">${b.steps.map((x, i) => `<div class="sb-step${i ? "" : " on"}" data-i="${i}"><span class="mono">${pad2(i + 1)}${x.label ? ` · ${esc(x.label)}` : ""}</span><h4>${esc(x.title)}</h4>${x.points ? `<ul class="sb-pts">${x.points.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}</div>`).join("")}</div></div>
+      return `<div class="blk wide pin story-b sb-c sb-${dev}${b.lid ? " sb-lid" : ""}" data-pin="story" style="--n:${n}"><div class="pin-in"><div class="wrap sb-stage">
+        <div class="sb-text sb-l">${b.title ? `<span class="label sb-k">${esc(b.title)}</span>` : ""}<div class="sb-steps">${b.steps.map((x, i) => `<div class="sb-step${i ? "" : " on"}" data-i="${i}"><span class="mono">${pad2(i + 1)}${x.label ? ` · ${esc(x.label)}` : ""}</span><h4>${esc(x.title)}</h4>${x.fns && x.text ? `<p class="sb-ld">${esc(x.text)}</p>` : ""}${x.points ? `<ul class="sb-pts">${x.points.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}</div>`).join("")}</div></div>
         <div class="sb-devwrap"><div class="dev dev-${dev}"><div class="dev-screen">${b.steps.map((x, i) => `<div class="sb-scr${i ? "" : " on"}" data-i="${i}">${pic(x.img, x.title, "screen")}</div>`).join("")}</div></div>${rail}</div>
-        <div class="sb-text sb-r"><div class="sb-steps">${b.steps.map((x, i) => `<div class="sb-step sb-desc${i ? "" : " on"}" data-i="${i}">${x.text ? `<p>${esc(x.text)}</p>` : ""}</div>`).join("")}</div></div>
+        <div class="sb-text sb-r"><div class="sb-steps">${b.steps.map((x, i) => `<div class="sb-step sb-desc${i ? "" : " on"}" data-i="${i}">${x.fns ? `<span class="label sb-fk">What it does</span><ul class="sb-fns">${x.fns.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : x.text ? `<p>${esc(x.text)}</p>` : ""}</div>`).join("")}</div></div>
       </div></div></div>`;
     }
     if (b.type === "story") {
@@ -1067,7 +1106,7 @@
       </div></div></div>`;
     // A product's screens in one app window: scrolling changes the workspace, its title and its side notes
     if (b.type === "appframe") { const n = b.items.length;
-      return `<div class="blk wide pin af-b" data-pin="appframe" style="--n:${n}"><div class="pin-in"><div class="wrap af-stage">
+      return `<div class="blk wide pin af-b${b.wide ? " af-wide" : ""}" data-pin="appframe" style="--n:${n}"><div class="pin-in"><div class="wrap af-stage">
         <div class="af-side"><span class="label">${esc(b.title || "Workspaces")}</span><ol class="af-tabs">${b.items.map((x, i) => `<li><button type="button" data-af="${i}"${i ? "" : ' class="on"'}><span class="mono">${pad2(i + 1)}</span>${esc(x.label)}</button></li>`).join("")}</ol></div>
         <div class="af-win"><div class="af-bar mono" aria-hidden="true"><span><i></i><i></i><i></i></span><span class="af-path">${esc(b.app || p.title)} — <b>${esc(b.items[0].label)}</b></span><span class="af-sp"></span></div>
           <div class="af-scr">${b.items.map((x, i) => { const src = x.img || (x.states && x.states[0].img); return `<div class="af-s${i ? "" : " on"}">${pic(src, x.title, "screen")}</div>`; }).join("")}</div></div>
@@ -1235,12 +1274,96 @@
       if (K === "team") return W(`<ul class="gg-team">${b.names.map((n, i) => `<li data-reveal style="--i:${i}"${n === "Srijith D Raj" ? ' class="me"' : ""}><span class="gg-av" aria-hidden="true">${esc(n.split(" ").map((w) => w[0]).slice(0, 2).join(""))}</span>${esc(n)}</li>`).join("")}</ul>`);
       return "";
     }
+    // An edit bay: a big viewer, the inspector beside it, and a timeline of clips underneath. Pick a clip to load it.
+    if (b.type === "bay") { const tot = b.items.reduce((a, x) => a + (x.len || 1), 0);
+      return `<div class="blk wide bay-b"><div class="wrap">${head}<div class="bay" data-bay>
+        <div class="bay-top"><div class="bay-view"><div class="bay-scr">${b.items.map((x, i) => `<figure class="${i ? "" : "on"}">${pic(x.img, x.title, "screen")}</figure>`).join("")}</div>
+            <div class="bay-tc mono" aria-hidden="true"><span class="bay-tcv">${esc(b.items[0].short || b.items[0].title)}</span><span>${esc(b.label || "Sequence 04")}</span></div></div>
+          <div class="bay-insp"><span class="bay-k mono">Inspector</span>${b.items.map((x, i) => `<div class="bay-t${i ? "" : " on"}"><span class="mono bay-n">${pad2(i + 1)} / ${pad2(b.items.length)}</span><h4>${esc(x.title)}</h4><p>${esc(x.text)}</p></div>`).join("")}
+            <div class="bay-nav"><button type="button" data-bay-step="-1" aria-label="Previous clip">‹</button><button type="button" data-bay-step="1" aria-label="Next clip">›</button></div></div></div>
+        <div class="bay-tl" role="tablist" aria-label="Clips"><i class="bay-ph" aria-hidden="true"></i>${b.items.map((x, i) => `<button type="button" role="tab" class="bay-c c${i % 3}" data-bay-go="${i}" data-tc="${esc(x.short || x.title)}" aria-selected="${!i}" style="flex-grow:${x.len || 1}" aria-label="${esc(x.title)}"><span class="bay-strip" style="background-image:url('${esc(x.img)}')"></span><b>${esc(x.short || x.title)}</b></button>`).join("")}</div>
+      </div></div></div>`; }
+    // How a home textile is made: an illustrated flow, a thread running through it, and photos from the floor pinned to their steps
+    if (b.type === "tgprocess") return `<div class="blk wide  tgf-b"><div class="wrap">${head}<div class="tgf" data-reveal>
+        <svg class="tgf-thread" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 20 C 40 2, 85 38, 125 20 S 210 2, 250 20 S 335 38, 375 20 S 460 2, 500 20 S 585 38, 625 20 S 710 2, 750 20 S 835 38, 875 20 S 960 2, 1000 20"/></svg>
+        <ol class="tgf-row">${b.items.map((x, i) => `<li class="tgf-s${(b.photos || []).some((f) => f.step === i + 1) ? " has-ph" : ""}" style="--i:${i}"><span class="tgf-ic">${tgi(x.ic)}</span><span class="mono  tgf-n">${pad2(i + 1)}</span><b>${esc(x.t)}</b><p>${esc(x.d)}</p></li>`).join("")}</ol></div>
+        ${b.photos ? `<div class="tgf-ph">${b.photos.map((f) => `<figure><span class="tgf-tag mono">${pad2(f.step)} · ${esc(b.items[f.step - 1].t)}</span>${pic(f.src, f.caption, "photo")}<figcaption>${esc(f.caption)}</figcaption></figure>`).join("")}</div>` : ""}
+        ${b.caption ? `<p class="blk-cap">${esc(b.caption)}</p>` : ""}</div></div>`;
+    // What holds the sector back: the factory in the middle, the pressures on it grouped around it
+    if (b.type === "tgpress") return `<div class="blk wide tgq-b"><div class="wrap">${head}<div class="tgq" data-reveal>
+        ${b.groups.map((g, gi) => `<section class="tgq-g g${gi}"><h4><span class="mono">${esc(g.k)}</span>${esc(g.t)}</h4><ul>${g.items.map((x) => `<li><span class="tgq-ic">${tgi(x.ic)}</span><b>${esc(x.t)}</b><span>${esc(x.d)}</span></li>`).join("")}</ul></section>`).join("")}
+        <div class="tgq-core" aria-hidden="true"><svg viewBox="0 0 200 140"><path class="fl" d="M20 120V60l40-24v24l40-24v24l40-24v84z"/><rect x="150" y="20" width="16" height="100"/><path d="M14 120h172"/><rect x="40" y="86" width="14" height="14"/><rect x="72" y="86" width="14" height="14"/><rect x="104" y="86" width="14" height="14"/></svg><b>${esc(b.core)}</b></div>
+      </div></div></div>`;
+    // Old software, on the chart where it sits; open one to see what's wrong with it
+    if (b.type === "tgmarket") return `<div class="blk wide tgk-b"><div class="wrap">${head}<div class="tgk" data-reveal>
+        <div class="tgk-plot" role="img" aria-label="${esc(b.title)}">
+          <i class="tgk-q" aria-hidden="true"></i>
+          ${b.items.map((x, i) => `<figure class="tgk-p k-${x.k}" style="--x:${x.x};--y:${x.y};--i:${i}">${x.k === "us" ? `<span class="tgk-us">${tgi("spark")}</span>` : x.img ? `<span class="tgk-sh"><img src="${esc(x.img)}" alt="${esc(x.n)}" loading="lazy"></span>` : `<span class="tgk-dot"></span>`}<figcaption><i></i>${esc(x.n)}</figcaption></figure>`).join("")}
+          <span class="tgm-ax x0 mono">${esc(b.x[0])}</span><span class="tgm-ax x1 mono">${esc(b.x[1])} →</span><span class="tgm-ax y0 mono">${esc(b.y[0])}</span><span class="tgm-ax y1 mono">↑ ${esc(b.y[1])}</span></div>
+        <ul class="tgm-k mono"><li><i class="sq"></i>Desktop software</li><li><i class="ci"></i>Mobile app</li><li><i class="us"></i>TexGenie</li></ul></div>${b.caption ? `<p class="blk-cap">${esc(b.caption)}</p>` : ""}</div></div>`;
+    // Namma Metro: four colour wheels, each seen through a different eye (the same filters as the map viewer)
+    if (b.type === "cbwheels") return `<div class="blk wide nmw-b"><div class="wrap">${head}<ul class="nmw">${b.items.map((x) => `<li><span class="nmw-w"${x.k ? ` style="filter:url(#cb-${x.k})"` : ""}></span><b>${esc(x.t)}</b><span>${esc(x.d)}</span></li>`).join("")}</ul>${b.text ? `<p class="nmw-t">${esc(b.text)}</p>` : ""}</div></div>`;
+    // Namma Metro: the map, old or new, through any eye. Zoom in and drag to read the stations.
+    if (b.type === "nmview") return `<div class="blk wide nmv-b"><div class="wrap">${head}<figure class="nmv" data-nmv>
+        <div class="nmv-bar">
+          <div class="nmv-seg" role="radiogroup" aria-label="Which map">${b.maps.map((m, i) => `<button type="button" role="radio" aria-checked="${i === b.maps.length - 1}" data-nmv-map="${i}">${esc(m.label)}</button>`).join("")}</div>
+          <div class="nmv-seg nmv-eye" role="radiogroup" aria-label="Colour vision">${[["", "Normal"], ["deut", "Deuteranopia"], ["prot", "Protanopia"], ["trit", "Tritanopia"], ["achr", "Greyscale"]].map(([k, l], i) => `<button type="button" role="radio" aria-checked="${!i}" data-nmv-eye="${k}">${l}</button>`).join("")}</div>
+          <button type="button" class="nmv-zoom" data-nmv-zoom aria-pressed="false">Zoom in</button></div>
+        <div class="nmv-stage" style="--ar:${esc(b.ar)}"><div class="nmv-pan">${b.maps.map((m, i) => `<img src="${esc(m.src)}" alt="${esc(m.alt)}" class="${i === b.maps.length - 1 ? "on" : ""}" loading="lazy" draggable="false">`).join("")}</div><span class="nmv-hint mono">Drag to move around</span></div>
+        ${b.caption ? `<figcaption>${esc(b.caption)}</figcaption>` : ""}</figure></div></div>`;
+    // Namma Metro: every line's colour, before and after, through each eye
+    if (b.type === "nmlines") { const eyes = [["", "Normal"], ["deut", "Deut."], ["prot", "Prot."], ["trit", "Trit."]];
+      return `<div class="blk wide nml-b"><div class="wrap">${head}<div class="nml-scroll"><table class="nml"><thead><tr><th scope="col"><span class="label">Line</span></th>${["Before", "After"].map((h) => `<th scope="colgroup" colspan="4" class="nml-g">${h}</th>`).join("")}</tr>
+        <tr><th></th>${[0, 1].map(() => eyes.map(([, l]) => `<th scope="col" class="mono">${l}</th>`).join("")).join("")}</tr></thead>
+        <tbody>${b.lines.map((l) => `<tr><th scope="row"><b>${esc(l.n)}</b><span>${esc(l.r)}</span></th>${[l.a, l.b].map((c, j) => eyes.map(([k]) => `<td${j ? ' class="aft"' : ""}><i style="background:${esc(c)}${k ? `;filter:url(#cb-${k})` : ""}"></i></td>`).join("")).join("")}</tr>`).join("")}</tbody></table></div>${b.caption ? `<p class="blk-cap">${esc(b.caption)}</p>` : ""}</div></div>`; }
+    // Namma Metro: each change, shown as a close crop of the same spot on the old and the new map
+    if (b.type === "nmchanges") { const crop = (src, c) => `<span class="nmc-crop" style="aspect-ratio:${c[2]} / ${c[3]};background-image:url('${esc(src)}');background-size:${(b.w / c[2] * 100).toFixed(2)}% auto;background-position:${(c[0] / (b.w - c[2]) * 100).toFixed(2)}% ${(c[1] / (b.h - c[3]) * 100).toFixed(2)}%"></span>`;
+      return `<div class="blk wide nmc-b"><div class="wrap">${head}<ol class="nmc">${b.items.map((x, i) => `<li><div class="nmc-t"><span class="mono">${pad2(i + 1)}</span><h4>${esc(x.t)}</h4><p>${esc(x.d)}</p></div>
+        <div class="nmc-pair"><figure>${crop(b.before, x.c)}<figcaption class="mono">Before</figcaption></figure><figure>${crop(b.after, x.c)}<figcaption class="mono">After</figcaption></figure></div></li>`).join("")}</ol></div></div>`; }
+    // A slide from a course document, rebuilt as a page: white sheet, side label, bold title, a grid of pictures and text
+    if (b.type === "slide") return `<div class="blk wide sld-b"><div class="wrap"><section class="sld" style="--cols:${esc(b.cols || "1fr 1fr")};--areas:${esc(b.areas)}">
+        <span class="sld-side" aria-hidden="true">${esc(b.side || "")}</span>
+        <h3 class="sld-h">${esc(b.title)}</h3>
+        <div class="sld-g">${b.items.map((x) => x.img ? `<figure class="sld-i" style="grid-area:${x.a}">${pic(x.img, x.alt || b.title, "visual")}</figure>` : `<div class="sld-t${x.big ? " big" : ""}" style="grid-area:${x.a}">${x.k ? `<span class="sld-k">${esc(x.k)}</span>` : ""}${(Array.isArray(x.t) ? x.t : [x.t]).map((t) => `<p>${esc(t)}</p>`).join("")}</div>`).join("")}</div>
+      </section></div></div>`;
+    // Shape Chase: the chalk court. Call a command and the zones that answer it light up; the catcher waits in the middle.
+    if (b.type === "shapechase") {
+      const Z = [["rt", "Right-angled triangle", 3, ["right", "acute"]], ["eq", "Equilateral triangle", 3, ["acute"]], ["sq", "Square", 4, ["right"]], ["rh", "Rhombus", 4, ["acute", "obtuse"]], ["pe", "Regular pentagon", 5, ["obtuse"]], ["hx", "Regular hexagon", 6, ["obtuse"]]];
+      const poly = (n, r, cx, cy, rot = -90) => Array.from({ length: n }, (_, i) => { const a = (rot + i * 360 / n) * Math.PI / 180; return `${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`; }).join(" ");
+      const shape = (k, cx, cy) => k === "rt" ? `<polygon points="${cx - 22},${cy + 18} ${cx + 22},${cy + 18} ${cx - 22},${cy - 22}"/><path class="mk" d="M${cx - 22} ${cy + 10}h8v8"/>` : k === "eq" ? `<polygon points="${poly(3, 26, cx, cy + 4)}"/>` : k === "sq" ? `<rect x="${cx - 20}" y="${cy - 20}" width="40" height="40"/>` : k === "rh" ? `<polygon points="${cx},${cy - 28} ${cx + 18},${cy} ${cx},${cy + 28} ${cx - 18},${cy}"/>` : k === "pe" ? `<polygon points="${poly(5, 25, cx, cy + 2)}"/>` : `<polygon points="${poly(6, 25, cx, cy, 0)}"/>`;
+      const P = Z.map((z, i) => { const a = (-90 + i * 60) * Math.PI / 180; return [300 + 205 * Math.cos(a), 300 + 205 * Math.sin(a)]; });
+      return `<div class="blk wide shc-b"><div class="wrap">${head}<div class="shc" data-shc>
+        <svg class="shc-court" viewBox="0 0 600 600" role="img" aria-label="The Shape Chase court: a chalk hexagon with a shape zone at each corner and the catcher's circle in the middle">
+          <polygon class="shc-hex" points="${poly(6, 205, 300, 300)}"/>
+          ${P.map(([x, y]) => `<line class="shc-ln" x1="300" y1="300" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}"/>`).join("")}
+          <circle class="shc-c" cx="300" cy="300" r="56"/><text class="shc-ct" x="300" y="296" text-anchor="middle">Catcher</text><text class="shc-cs" x="300" y="316" text-anchor="middle">centre circle</text>
+          ${Z.map(([k, n], i) => { const [x, y] = P[i]; return `<g class="shc-z" data-z="${k}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="62"/><g class="shc-s">${shape(k, x, y)}</g></g>`; }).join("")}
+        </svg>
+        <div class="shc-side"><span class="label">The denner calls</span>
+          <div class="shc-cmds" role="group" aria-label="Commands">${b.commands.map((c, i) => `<button type="button" data-cmd="${c.k}" aria-pressed="false">${esc(c.t)}</button>`).join("")}</div>
+          <p class="shc-out" aria-live="polite">${esc(b.hint || "Pick a command to see where the runners should go.")}</p>
+          <ul class="shc-key">${Z.map(([k, n, s]) => `<li data-z="${k}"><b>${esc(n)}</b><span>${s} sides</span></li>`).join("")}</ul></div>
+      </div>${b.caption ? `<p class="blk-cap">${esc(b.caption)}</p>` : ""}</div></div>`;
+    }
+    // One real screen with numbered notes pinned to it, and a strip of other takes underneath
+    if (b.type === "annot") return `<div class="blk wide an-b"><div class="wrap">${head}${b.text ? `<p class="wp-p an-lede">${esc(b.text)}</p>` : ""}
+        <figure class="an-fig" data-annot><div class="an-img">${pic(b.img, b.alt || b.title, "screen")}${b.pins.map((x, i) => `<button type="button" class="an-pin" style="left:${x.x}%;top:${x.y}%" data-an="${i}" aria-label="Note ${i + 1}: ${esc(x.t)}">${i + 1}</button>`).join("")}</div>
+          <ol class="an-notes">${b.pins.map((x, i) => `<li data-an="${i}"><span class="an-n mono">${pad2(i + 1)}</span><b>${esc(x.t)}</b><span>${esc(x.d)}</span></li>`).join("")}</ol>
+          ${b.caption ? `<figcaption>${esc(b.caption)}</figcaption>` : ""}</figure>
+        ${b.strip ? `<div class="an-strip">${b.strip.map((f) => `<figure>${pic(f.src, f.caption, "screen")}<figcaption>${esc(f.caption)}</figcaption></figure>`).join("")}</div>` : ""}
+      </div></div>`;
+    // A headset scene the full width of the screen, with the hand gestures that drive it laid over it
+    if (b.type === "vrscene") return `<div class="blk wide vrs-b"><div class="vrs" data-vrs>
+        <div class="vrs-bg">${pic(b.img, b.alt || b.title, "screen")}</div><i class="vrs-vig" aria-hidden="true"></i>
+        <div class="wrap vrs-in"><div class="vrs-copy"><span class="label">${esc(b.kicker || "In the headset")}</span><h3>${esc(b.title)}</h3><p>${esc(b.text)}</p>
+          ${b.sync ? `<div class="vrs-sync mono"><span>Desktop</span><i aria-hidden="true"></i><span>Headset</span><em>${esc(b.sync)}</em></div>` : ""}</div>
+          <ul class="vrs-g">${b.gestures.map((g, i) => `<li style="--i:${i}"><span class="vrs-ic" aria-hidden="true">${GEST[g.k] || ""}</span><b>${esc(g.t)}</b><span>${esc(g.d)}</span></li>`).join("")}</ul></div></div></div>`;
     // TexGenie research figures, built in code
     if (b.type === "tgchain") return `<div class="blk wide"><div class="wrap">${head}<ol class="tgc">${b.items.map((x, i) => `<li data-reveal style="--i:${i}"><span class="mono">${pad2(i + 1)}</span><b>${esc(x.t)}</b><p>${esc(x.d)}</p></li>`).join("")}</ol>${b.caption ? `<p class="blk-cap">${esc(b.caption)}</p>` : ""}</div></div>`;
     if (b.type === "tgrings") {
       const ring = (list, r, cls) => list.map((t, i) => { const a = (i / list.length) * Math.PI * 2 - Math.PI / 2, x = 300 + Math.cos(a) * r, y = 300 + Math.sin(a) * r, w = t.split(" "); const half = Math.ceil(w.length / 2); const lines = w.length > 1 && t.length > 12 ? [w.slice(0, half).join(" "), w.slice(half).join(" ")] : [t]; return `<text class="${cls}" x="${x.toFixed(1)}" y="${(y - (lines.length - 1) * 9).toFixed(1)}" text-anchor="middle">${lines.map((l, k) => `<tspan x="${x.toFixed(1)}" dy="${k ? 19 : 5}">${esc(l)}</tspan>`).join("")}</text>`; }).join("");
       const cw = b.core.split(" ");
-      return `<div class="blk wide"><div class="wrap">${head}<div class="tgrg" data-reveal><svg viewBox="0 0 600 600" role="img" aria-label="${esc(b.title || "Stakeholder map")}: ${esc([...b.inner, ...b.outer].join(", "))}">
+      return `<div class="blk wide${b.side ? " tgrg-side" : ""}"><div class="wrap">${head}<div class="tgrg" data-reveal><svg viewBox="0 0 600 600" role="img" aria-label="${esc(b.title || "Stakeholder map")}: ${esc([...b.inner, ...b.outer].join(", "))}">
         <circle cx="300" cy="300" r="292" class="r3"/><circle cx="300" cy="300" r="212" class="r2"/><circle cx="300" cy="300" r="88" class="r1"/>
         <text class="tgr-tc" x="300" y="${300 - (cw.length - 1) * 11}" text-anchor="middle">${cw.map((l, k) => `<tspan x="300" dy="${k ? 22 : 6}">${esc(l)}</tspan>`).join("")}</text>
         ${ring(b.inner, 150, "tgr-ti")}${ring(b.outer, 248, "tgr-to")}</svg>
@@ -1442,7 +1565,7 @@
     else if (st === "slate" && i > 0) head = `<p class="slate-mini mono" aria-hidden="true"><i></i><b>Sc. ${no}</b><span>${esc(s.kicker)}</span></p>${s.prop && PROPS[s.prop] ? `<div class="prop prop-${esc(s.prop)}" aria-hidden="true">${PROPS[s.prop]}</div>` : ""}<div class="sx-t"><p class="label kicker sr">${esc(s.kicker)}</p><h2>${words}</h2></div>`;
     else if (st === "slate") head = `<div class="slate" aria-hidden="true"><i class="sl-clap"></i><div class="sl-row mono"><span><em>Scene</em><b>${no}</b></span><span><em>Reel</em><b>${esc(s.kicker)}</b></span><span><em>Prod.</em><b>${esc(p.title)}</b></span></div></div>${s.prop && PROPS[s.prop] ? `<div class="prop prop-${esc(s.prop)}" aria-hidden="true">${PROPS[s.prop]}</div>` : ""}<div class="sx-t"><p class="label kicker sr">${esc(s.kicker)}</p><h2>${words}</h2></div>`;
     else if (st === "search") head = `<div class="srch" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><span class="srch-q" style="--n:${s.kicker.length}">${esc(s.kicker)}</span><i class="srch-c"></i><span class="srch-f mono">${esc((c.phases || [])[s.phase] || "")}</span></div><div class="sx-t"><p class="label kicker"><span class="sx-no mono">${no}</span>Result</p><h2>${words}</h2></div>`;
-    return `<section class="sx sx-${st} wide${i % 2 ? " odd" : ""}${body ? "" : " no-body"}" id="sec-${s.key}" data-scrub="chap" data-no="${no}" data-k="${esc(s.kicker)}"><div class="wrap sx-in"><header class="sx-h">${head}</header>${body ? `<div class="sx-b">${body}</div>` : ""}</div></section>`;
+    return `<section class="sx sx-${st} wide${i % 2 ? " odd" : ""}${body ? "" : " no-body"}${s.emph ? " sx-emph" : ""}" id="sec-${s.key}" data-scrub="chap" data-no="${no}" data-k="${esc(s.kicker)}"><div class="wrap sx-in"><header class="sx-h">${head}</header>${body ? `<div class="sx-b">${body}</div>` : ""}</div></section>`;
   }
   // A film gets a film's front page: the frame, the title, the tagline, laurels, then synopsis and crew
   function filmHero(p, c) {
@@ -1473,6 +1596,25 @@
       <div class="blk wide"><div class="wrap"><div class="concl">${rows.map(([l, v], j) => `<article class="concl-c" data-reveal style="--i:${j}"><span class="mono">${pad2(j + 1)}</span><h4>${esc(l)}</h4><p>${esc(v)}</p></article>`).join("")}</div>
         ${k.hard ? `<div class="concl-hard" data-reveal><span class="label">What was hard</span><ul>${k.hard.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}</div></div>`;
   }
+  // A laptop, front and centre, running the prototype. The lid opens on arrival; the workspace names underneath switch the screen.
+  function mbp(items, p) {
+    return `<div class="mbp" data-mbp>
+      <div class="mbp-glow" aria-hidden="true"></div>
+      <div class="mbp-lid"><div class="mbp-scr"><i class="mbp-notch" aria-hidden="true"></i>${items.map((x, i) => `<img class="${i ? "" : "on"}" src="${esc(x.img)}" alt="${esc(p.title)}: ${esc(x.label)}"${i ? ' loading="lazy"' : ""}>`).join("")}</div></div>
+      <div class="mbp-base" aria-hidden="true"><i></i></div>
+      <div class="mbp-seg" role="tablist" aria-label="Workspaces">${items.map((x, i) => `<button type="button" role="tab" data-mbp-go="${i}" aria-selected="${!i}">${esc(x.label)}</button>`).join("")}</div>
+    </div>`;
+  }
+  function mbps() {
+    $$("[data-mbp]").forEach((m) => {
+      const ims = $$(".mbp-scr img", m), bs = $$("[data-mbp-go]", m), n = ims.length; let cur = 0, t;
+      const show = (k) => { cur = (k + n) % n; ims.forEach((im, i) => im.classList.toggle("on", i === cur)); bs.forEach((b, i) => b.setAttribute("aria-selected", i === cur)); };
+      const loop = () => { clearTimeout(t); if (!reduced) t = setTimeout(() => { if (!m.isConnected) return; show(cur + 1); loop(); }, 3600); };
+      bs.forEach((b, i) => b.addEventListener("click", () => { show(i); haptic("tick"); clearTimeout(t); t = setTimeout(loop, 9000); }));
+      requestAnimationFrame(() => setTimeout(() => m.classList.add("open"), reduced ? 0 : 250));
+      loop(); cleanup.push(() => clearTimeout(t));
+    });
+  }
   function caseStudy(p, c) {
     const st = styleOf(p, c), kind = c.kind || (st === "slate" ? "film" : kindOf(p)), nS = c.sections.length;
     const secs = [["overview", c.sections.some((s) => (s.nav || s.kicker) === "Overview") ? "Intro" : "Overview"], ...c.sections.map((s) => [s.key, s.nav || s.kicker]), ...(autoConcl(c) ? [["conclusion", "Conclusion"]] : []), ...(c.iterations ? [["iterations", "Iterations"]] : []), ...(c.finale ? [["final", "Outcome"]] : []), ...(c.steps ? [["walkthrough", "Walkthrough"]] : []), ...(c.specs ? [["specs", c.specsTitle ? "Credits" : "Specs"]] : [])];
@@ -1487,12 +1629,12 @@
         <span class="progress" id="progress"></span>
       </div></div>
 
-      ${st === "slate" ? filmHero(p, c) : `<section class="wrap cs-hero" id="sec-overview">
+      ${st === "slate" ? filmHero(p, c) : `<section class="wrap cs-hero${c.laptop ? " cs-mbp" : ""}" id="sec-overview">
         <div class="eyebrow"><span class="mono" style="color:var(--blue-ink)">${esc(p.discipline)}</span><span class="mono muted">${esc(p.acc)}</span>${p.readMins ? `<span class="mono muted">${p.readMins} min read</span>` : ""}${/^In (progress|development)$/.test(p.status || "") ? `<span class="chip blue">${esc(p.status)}</span>` : ""}</div>
         ${titleOf(p)}
         <p class="lead">${esc(c.subhead)}</p>
         ${actions(p)}
-        <div class="cs-hero-media">${cover(p, { src: p.hero || p.cover, label: "Hero image to come", natural: true })}</div>
+        ${c.heroCut ? `<div class="cs-hero-cut"><img src="${esc(c.heroCut)}" alt="${esc(p.title)} on a phone" decoding="async"></div>` : c.laptop ? mbp(c.laptop, p) : `<div class="cs-hero-media">${cover(p, { src: p.hero || p.cover, label: "Hero image to come", natural: true })}</div>`}
       </section>
 
       <section class="wrap" aria-label="At a glance">
@@ -1503,7 +1645,9 @@
         ${p.confidential ? `<p class="notice" style="margin-top:24px">This is current client work. Screens appear only where they're cleared for public use; ask me for a walkthrough.</p>` : ""}</section>` : ""}
       ${protoBlock(p)}
 
-      ${c.highlights && c.highlights.length ? `<section class="wrap hl-sec" aria-labelledby="hl-h">
+      ${c.hlFlow ? `<section class="wrap hlf-sec" aria-labelledby="hl-h"><h2 id="hl-h" class="label">Highlights</h2>
+        <ol class="hlf">${c.hlFlow.map((h, i) => `<li class="hlf-n" data-reveal style="--i:${i}"><span class="hlf-ic">${tgi(h.ic)}</span><span class="mono hlf-k">${pad2(i + 1)} · ${esc(h.k)}</span><p>${esc(h.t)}</p></li>`).join("")}</ol>
+      </section>` : c.highlights && c.highlights.length ? `<section class="wrap hl-sec" aria-labelledby="hl-h">
         <h2 id="hl-h" class="label">Highlights</h2>
         <ol class="highlights">${c.highlights.map((h, i) => `<li class="hl-c" data-reveal style="--i:${i}"><span class="mono">${pad2(i + 1)}</span><p>${esc(h)}</p></li>`).join("")}</ol>
       </section>` : ""}
@@ -1754,11 +1898,11 @@
     return `<main id="main">
       <div class="wrap page-head about-top">
         <div><span class="label">About</span><h1>A designer building uncommon ideas.</h1>
-        <p class="lead" style="max-width:44ch">I'm ${esc(S.owner.name)}, an interaction designer based in ${esc(S.owner.base)}. I trained in interaction design at PES University and in XR design at IIT Jodhpur. Today I design AI-supported tools for oncologists at i3 Digital Health.</p>
+        <p class="lead" style="max-width:44ch">I'm ${esc(S.owner.name)}, an interaction designer. I trained in interaction design at PES University and in XR design at IIT Jodhpur. Today I design AI-supported tools for oncologists at i3 Digital Health.</p>
         <p style="margin-top:20px;max-width:52ch">${esc(S.owner.bio)}</p></div>
         <div class="portrait">${S.owner.portrait ? `<img src="${esc(S.owner.portrait)}" alt="Portrait of ${esc(S.owner.name)}">` : `<span class="label">Portrait to come</span>`}</div>
       </div>
-      ${S.owner.workSetup ? `<figure class="wrap setup"><img src="${esc(S.owner.workSetup)}" alt="My desk: a laptop and a monitor running video-editing software, lit green" loading="lazy"><figcaption>Just my work setup.</figcaption></figure>` : ""}
+      ${S.owner.workSetup ? `<figure class="wrap setup">${S.owner.workSetupVideo ? `<video src="${esc(S.owner.workSetupVideo)}" poster="${esc(S.owner.workSetup)}" muted loop playsinline autoplay preload="metadata" aria-label="My desk: a laptop and a monitor running video-editing software, lit green"></video>` : `<img src="${esc(S.owner.workSetup)}" alt="My desk: a laptop and a monitor running video-editing software, lit green" loading="lazy">`}<figcaption>Just my work setup.</figcaption></figure>` : ""}
       <section class="wrap section" style="padding-top:24px" aria-labelledby="j-h"><div class="section-head"><div><span class="label">Journey</span><h2 id="j-h">How I got here.</h2></div><a class="more" href="#resume">Résumé</a></div>
         <div class="timeline">${S.journey.map((j) => `<div class="tl"><span class="yr">${esc(j.years)}</span><span class="rail" aria-hidden="true"></span><div class="body"><h3>${esc(j.place)}</h3><p class="muted">${esc(j.line)}</p></div></div>`).join("")}</div>
       </section>
@@ -1771,7 +1915,7 @@
     const R = S.resume;
     const item = (x) => `<div class="cv-item"><h3>${esc(x.org)}${x.role ? ` <span class="muted" style="font-weight:400">· ${esc(x.role)}</span>` : ""}</h3><span class="r">${esc(x.years)}</span>${x.line ? `<p>${esc(x.line)}</p>` : ""}</div>`;
     return `<main id="main">
-      <div class="wrap page-head"><span class="label">Résumé</span><h1>${esc(S.owner.name)}</h1><p class="lead">${esc(S.owner.role)}, ${esc(S.owner.base)}. UX, extended reality, games and film.</p>
+      <div class="wrap page-head"><span class="label">Résumé</span><h1>${esc(S.owner.name)}</h1><p class="lead">${esc(S.owner.role)}. UX, extended reality, games and film.</p>
         <div style="display:flex;gap:12px;margin-top:28px;flex-wrap:wrap">${S.owner.resumePdf ? `<a class="btn" href="${esc(S.owner.resumePdf)}" target="_blank" rel="noopener">Open the PDF</a>` : ""}<button class="btn ghost" type="button" data-copy="${esc(S.owner.email)}">Copy email</button></div></div>
       <div class="wrap cv">
         <section class="cv-sec"><span class="label">Experience</span><div>${R.experience.map(item).join("")}</div></section>
@@ -1800,7 +1944,7 @@
 
   /* ---------- command palette ---------- */
   function palette() {
-    const pages = [["Home", "#home"], ["Selected work", "#work"], ["Archive", "#archive"], ["Films", "#films"], ["Writing", "#writing"], ["About", "#about"], ["Résumé", "#resume"], ["Colophon", "#colophon"]];
+    const pages = [["Home", "#home"], ...(S.areas || []).map((x) => [x.label, "#" + x.slug]), ["Archive", "#archive"], ["Films", "#films"], ["Writing", "#writing"], ["About", "#about"], ["Résumé", "#resume"], ["Colophon", "#colophon"]];
     const actions = [["Copy email address", "copy"], ["Switch light or dark", "theme"], ["Open a random project", "random"]];
     const bg = document.createElement("div");
     bg.className = "palette-bg";
@@ -2263,8 +2407,8 @@
       const BACKS = "agra ahmedabad amritsar bangalore chennai delhi goa guwahati hampi hyderabad jaipur jaisalmer khajuraho kochi kolkata konark mumbai munnar nagpur ooty pahalgam pune puri rishikesh shimla tirupati varanasi visakhapatnam".split(" ");
       async function postcard(k, p) {
         const n = N[k], slug = k.toLowerCase(), has = BACKS.includes(slug);
-        card.innerHTML = `<div class="rg-pc2">${has ? `<img src="${dir}/pc/b-${slug}.webp" alt="${esc(k)}: ${n.type === "metro" ? "Metropolitan" : n.type === "hub" ? "Regional Hub" : "Special Destination"}, ${VP[n.type]} VP. ${esc(FACT[k] || "")}">`
-          : `<div class="rg-pc rg-${n.type}"><img src="${dir}/pc/f-${slug}.webp" alt=""><div><span class="mono">${n.type === "metro" ? "Metropolitan" : n.type === "hub" ? "Regional Hub" : "Special Destination"} · +${VP[n.type]} VP</span><h4>${esc(k)}</h4><p>${esc(FACT[k] || "")}</p></div></div>`}
+        card.innerHTML = `<div class="rg-pc2">${has ? pcSprite("b", slug, `${k}: ${n.type === "metro" ? "Metropolitan" : n.type === "hub" ? "Regional Hub" : "Special Destination"}, ${VP[n.type]} VP. ${FACT[k] || ""}`)
+          : `<div class="rg-pc rg-${n.type}">${pcSprite("f", slug, "")}<div><span class="mono">${n.type === "metro" ? "Metropolitan" : n.type === "hub" ? "Regional Hub" : "Special Destination"} · +${VP[n.type]} VP</span><h4>${esc(k)}</h4><p>${esc(FACT[k] || "")}</p></div></div>`}
           <small class="rg-who"><i style="background:${p.col}"></i>${esc(p.name)} ${p.i ? "claims" : "claim"} ${esc(k)} · +${VP[n.type]} VP</small></div>`;
         card.hidden = false; card.classList.remove("in"); void card.offsetWidth; card.classList.add("in");
         confetti(n, p.col);
@@ -2757,6 +2901,103 @@
       draw();
     });
   }
+  // Small line illustrations for TexGenie's flow charts. Stroke is currentColor; .fl fills take the accent.
+  const TGI = {
+    cotton: '<circle class="fl" cx="24" cy="22" r="9"/><circle class="fl" cx="40" cy="22" r="9"/><circle class="fl" cx="32" cy="14" r="9"/><circle class="fl" cx="32" cy="28" r="8"/><path d="M32 36v20M32 46l-8-6M32 46l8-6M22 30l-6 4M42 30l6 4"/>',
+    spin: '<rect x="20" y="8" width="24" height="6" rx="2"/><rect x="20" y="50" width="24" height="6" rx="2"/><path class="fl" d="M24 14h16v36H24z"/><path d="M24 20h16M24 26h16M24 32h16M24 38h16M24 44h16M44 30c8 0 10 6 14 6"/>',
+    loom: '<rect x="8" y="10" width="48" height="44" rx="4"/><path d="M16 10v44M24 10v44M32 10v44M40 10v44M48 10v44"/><path class="fl" d="M8 22h48v6H8zM8 36h48v6H8z"/>',
+    dye: '<path class="fl" d="M32 6c7 10 12 16 12 23a12 12 0 0 1-24 0c0-7 5-13 12-23z"/><path d="M12 42h40l-4 16H16z"/><path d="M18 48h28"/>',
+    sew: '<circle cx="16" cy="44" r="7"/><circle cx="16" cy="20" r="7"/><path d="M22 24l34 22M22 40l34-22"/><path class="fl" d="M44 6l4 4-26 26-5 1 1-5z"/>',
+    iron: '<path class="fl" d="M10 46c0-14 10-22 26-22h18v22z"/><path d="M28 24v-8h20M8 52h50"/><path d="M20 38h4M30 38h4"/>',
+    qc: '<circle class="fl" cx="28" cy="28" r="16"/><path d="M40 40l16 16"/><path d="M20 28l6 6 10-12"/>',
+    ship: '<path class="fl" d="M6 18h30v26H6z"/><path d="M36 26h12l8 10v8H36zM6 30h30M21 18v12"/><circle cx="16" cy="48" r="5"/><circle cx="46" cy="48" r="5"/>',
+    globe: '<circle class="fl" cx="32" cy="32" r="22"/><path d="M10 32h44M32 10c8 8 8 36 0 44M32 10c-8 8-8 36 0 44"/>',
+    road: '<path d="M8 50l14-36h20l14 36z"/><path class="fl" d="M30 22h4v8h-4zM29 36h6v10h-6z"/><path d="M6 50h52"/>',
+    worker: '<circle class="fl" cx="32" cy="18" r="8"/><path d="M18 56v-12a14 14 0 0 1 28 0v12M22 12h20"/><path d="M26 44h12"/>',
+    badge: '<path class="fl" d="M16 8h26l8 8v40H16z"/><path d="M42 8v8h8M22 28h20M22 36h20M22 44h12"/><circle cx="44" cy="46" r="7"/><path d="M41 46l2 2 4-4"/>',
+    coin: '<ellipse class="fl" cx="32" cy="18" rx="18" ry="7"/><path d="M14 18v10c0 4 8 7 18 7s18-3 18-7V18M14 28v10c0 4 8 7 18 7s18-3 18-7V28M14 38v8c0 4 8 7 18 7s18-3 18-7v-8"/>',
+    bale: '<rect class="fl" x="10" y="20" width="44" height="30" rx="5"/><path d="M10 30h44M10 40h44M22 20v30M42 20v30"/><path d="M24 20c0-6 16-6 16 0"/>',
+    tax: '<path class="fl" d="M16 6h32v52l-6-4-5 4-5-4-5 4-5-4-6 4z"/><path d="M24 22l16 16"/><circle cx="25" cy="22" r="3"/><circle cx="39" cy="38" r="3"/>',
+    up: '<path class="fl" d="M8 52h48"/><path d="M12 44l12-12 10 8 18-20"/><path d="M42 20h10v10"/>',
+    wave: '<path class="fl" d="M6 52h52"/><path d="M8 38l8-14 8 20 8-26 8 30 8-18 8 8"/>',
+    research: '<rect class="fl" x="10" y="8" width="32" height="44" rx="3"/><path d="M18 20h16M18 28h16M18 36h10"/><circle cx="44" cy="42" r="9"/><path d="M50 48l7 7"/>',
+    talk: '<path class="fl" d="M8 12h32v20H20l-8 7v-7H8z"/><path d="M28 36h28v18h-4v6l-7-6H28z"/>',
+    bulb: '<path class="fl" d="M32 8a16 16 0 0 0-9 29v7h18v-7a16 16 0 0 0-9-29z"/><path d="M24 50h16M26 56h12"/>',
+    devices: '<rect class="fl" x="6" y="12" width="38" height="26" rx="3"/><path d="M2 44h46"/><rect x="42" y="22" width="18" height="32" rx="4"/><path d="M48 49h6"/>',
+    spark: '<path class="fl" d="M30 6l5 14 14 5-14 5-5 14-5-14-14-5 14-5z"/><path d="M48 40l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>',
+    people: '<circle class="fl" cx="22" cy="20" r="8"/><circle class="fl" cx="44" cy="22" r="7"/><path d="M8 52a14 14 0 0 1 28 0M34 52a11 11 0 0 1 22-4"/>'
+  };
+  const tgi = (k) => `<svg viewBox="0 0 64 64" class="tgi" aria-hidden="true">${TGI[k] || ""}</svg>`;
+  // Rasta La Vista postcards live in two sprite sheets (one card per 640×416 row), so 57 cards cost two files
+  const PC_SHEETS = { b: ["agra", "ahmedabad", "amritsar", "bangalore", "chennai", "delhi", "goa", "guwahati", "hampi", "hyderabad", "jaipur", "jaisalmer", "khajuraho", "kochi", "kolkata", "konark", "mumbai", "munnar", "nagpur", "ooty", "pahalgam", "pune", "puri", "rishikesh", "shimla", "tirupati", "varanasi", "visakhapatnam"], f: ["agra", "ahmedabad", "amritsar", "bangalore", "bhopal", "chennai", "delhi", "goa", "guwahati", "hampi", "hyderabad", "jaipur", "jaisalmer", "khajuraho", "kochi", "kolkata", "konark", "lucknow", "mumbai", "munnar", "nagpur", "ooty", "pahalgam", "pune", "puri", "rishikesh", "shimla", "tirupati", "visakhapatnam"] };
+  const pcSprite = (k, slug, alt) => { const L = PC_SHEETS[k], i = L.indexOf(slug); if (i < 0) return "";
+    return `<span class="rg-pcs" ${alt ? `role="img" aria-label="${esc(alt)}"` : 'aria-hidden="true"'} style="background-image:url('assets/img/projects/rasta-la-vista/pc-${k}.webp');background-position:0 ${(i / (L.length - 1) * 100).toFixed(4)}%;background-size:100% ${L.length * 100}%"></span>`; };
+  const GEST = {
+    pinch: '<svg viewBox="0 0 40 40"><path d="M14 30c-3-3-5-7-4-11l2-6c.5-1.6 2.6-1.6 3 0l1 5M16 18l2-9c.5-1.8 3-1.6 3 .2l-.4 9M20.6 18.2l1-6c.4-1.8 2.9-1.6 2.9.3l-.6 7M24 19.5c1-3 4-3 4.4-1.2.4 2-1 5.4-2.4 8.7l-1.6 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="11" r="2.6" fill="currentColor"/></svg>',
+    grab: '<svg viewBox="0 0 40 40"><path d="M11 22v-6c0-1.7 2.5-1.7 2.5 0v-2c0-1.7 2.6-1.7 2.6 0v-1c0-1.7 2.6-1.7 2.6 0v1c0-1.7 2.6-1.7 2.6 0V22m0-6c0-1.7 2.5-1.7 2.5 0v6c0 5-3 9-7.5 9S11 28 11 22z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M28 12l4-4m0 0h-3m3 0v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+    zoom: '<svg viewBox="0 0 40 40"><path d="M6 20h9M25 20h9M6 20l3-3M6 20l3 3M34 20l-3-3M34 20l-3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="20" cy="20" r="3" fill="currentColor"/></svg>',
+    wrist: '<svg viewBox="0 0 40 40"><path d="M14 34V22c0-6 3-11 7-11s6 4 6 9v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="11" y="4" width="18" height="6" rx="3" fill="currentColor" opacity=".9"/><path d="M14 26h13" stroke="currentColor" stroke-width="2"/></svg>',
+    gaze: '<svg viewBox="0 0 40 40"><path d="M4 20s6-9 16-9 16 9 16 9-6 9-16 9S4 20 4 20z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="20" cy="20" r="4.5" fill="currentColor"/></svg>'
+  };
+  function bays() {
+    $$("[data-bay]").forEach((y) => {
+      const fs = $$(".bay-scr figure", y), ts = $$(".bay-t", y), cs = $$("[data-bay-go]", y), ph = $(".bay-ph", y), tc = $(".bay-tcv", y), tl = $(".bay-tl", y), n = fs.length; let cur = 0;
+      const show = (k) => { cur = (k + n) % n; fs.forEach((f, i) => f.classList.toggle("on", i === cur)); ts.forEach((t, i) => t.classList.toggle("on", i === cur)); cs.forEach((c, i) => c.setAttribute("aria-selected", i === cur));
+        const c = cs[cur]; ph.style.transform = `translateX(${(c.offsetLeft + c.offsetWidth * 0.5).toFixed(0)}px)`; if (tc) tc.textContent = c.dataset.tc || tc.textContent;
+        if (tl.scrollWidth > tl.clientWidth) tl.scrollTo({ left: c.offsetLeft - tl.clientWidth / 2 + c.offsetWidth / 2, behavior: reduced ? "auto" : "smooth" }); };
+      cs.forEach((c, i) => c.addEventListener("click", () => { show(i); haptic("tick"); }));
+      $$("[data-bay-step]", y).forEach((b) => b.addEventListener("click", () => show(cur + +b.dataset.bayStep)));
+      const rs = () => show(cur); addEventListener("resize", rs); cleanup.push(() => removeEventListener("resize", rs));
+      requestAnimationFrame(() => show(0));
+    });
+  }
+  function lids() {
+    const els = $$(".sb-lid"); if (!els.length) return;
+    if (reduced || !("IntersectionObserver" in window)) { els.forEach((e) => e.classList.add("lid-open")); return; }
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("lid-open"); io.unobserve(e.target); } }), { threshold: 0, rootMargin: "0px 0px -40% 0px" });
+    els.forEach((e) => io.observe(e)); cleanup.push(() => io.disconnect());
+  }
+  function nmviews() {
+    $$("[data-nmv]").forEach((f) => {
+      const ims = $$(".nmv-pan img", f), pan = $(".nmv-pan", f), st = $(".nmv-stage", f), zb = $("[data-nmv-zoom]", f);
+      let eye = "", z = 1, x = 50, y = 50, drag = null;
+      const paint = () => { pan.style.filter = eye ? `url(#cb-${eye})` : ""; pan.style.transformOrigin = `${x}% ${y}%`; pan.style.transform = `scale(${z})`; f.classList.toggle("zoomed", z > 1); zb.setAttribute("aria-pressed", z > 1); zb.textContent = z > 1 ? "Zoom out" : "Zoom in"; };
+      $$("[data-nmv-map]", f).forEach((b) => b.addEventListener("click", () => { $$("[data-nmv-map]", f).forEach((o) => o.setAttribute("aria-checked", o === b)); ims.forEach((im, i) => im.classList.toggle("on", i === +b.dataset.nmvMap)); haptic("tick"); }));
+      $$("[data-nmv-eye]", f).forEach((b) => b.addEventListener("click", () => { $$("[data-nmv-eye]", f).forEach((o) => o.setAttribute("aria-checked", o === b)); eye = b.dataset.nmvEye; paint(); haptic("tick"); }));
+      zb.addEventListener("click", () => { z = z > 1 ? 1 : 2.6; if (z > 1) { x = 50; y = 48; } paint(); });
+      st.addEventListener("dblclick", (e) => { const r = st.getBoundingClientRect(); x = (e.clientX - r.left) / r.width * 100; y = (e.clientY - r.top) / r.height * 100; z = z > 1 ? 1 : 2.6; paint(); });
+      st.addEventListener("pointerdown", (e) => { if (z <= 1) return; drag = { px: e.clientX, py: e.clientY, x, y }; st.setPointerCapture(e.pointerId); st.classList.add("drag"); });
+      st.addEventListener("pointermove", (e) => { if (!drag) return; const r = st.getBoundingClientRect(); x = Math.max(0, Math.min(100, drag.x - (e.clientX - drag.px) / r.width * 100 * 1.6)); y = Math.max(0, Math.min(100, drag.y - (e.clientY - drag.py) / r.height * 100 * 1.6)); pan.style.transformOrigin = `${x}% ${y}%`; });
+      const end = () => { drag = null; st.classList.remove("drag"); }; st.addEventListener("pointerup", end); st.addEventListener("pointercancel", end);
+      paint();
+    });
+  }
+  function shcs() {
+    const Z = { rt: [3, ["right", "acute"]], eq: [3, ["acute"]], sq: [4, ["right"]], rh: [4, ["acute", "obtuse"]], pe: [5, ["obtuse"]], hx: [6, ["obtuse"]] };
+    const fit = (k, c) => c === "even" ? Z[k][0] % 2 === 0 : c === "odd" ? Z[k][0] % 2 === 1 : Z[k][1].includes(c);
+    $$("[data-shc]").forEach((f) => { const out = $(".shc-out", f);
+      $$("[data-cmd]", f).forEach((b) => b.addEventListener("click", () => { const c = b.dataset.cmd;
+        $$("[data-cmd]", f).forEach((o) => o.setAttribute("aria-pressed", o === b));
+        const hits = Object.keys(Z).filter((k) => fit(k, c));
+        $$("[data-z]", f).forEach((z) => { z.classList.toggle("hit", hits.includes(z.dataset.z)); z.classList.toggle("miss", !hits.includes(z.dataset.z)); });
+        const names = hits.map((k) => $(`.shc-key li[data-z="${k}"] b`, f).textContent.toLowerCase());
+        out.textContent = `${hits.length} safe zone${hits.length > 1 ? "s" : ""}: ${names.join(", ")}. Anyone left anywhere else can be tagged.`; haptic("tick"); }));
+    });
+  }
+  function annots() {
+    $$("[data-annot]").forEach((f) => {
+      const pins = $$(".an-pin", f), notes = $$(".an-notes li", f);
+      const on = (k) => { pins.forEach((x, i) => x.classList.toggle("on", i === k)); notes.forEach((x, i) => x.classList.toggle("on", i === k)); };
+      [...pins, ...notes].forEach((x) => { const k = +x.dataset.an; x.addEventListener("pointerenter", () => on(k)); x.addEventListener("focus", () => on(k)); x.addEventListener("click", () => on(k)); });
+      f.addEventListener("pointerleave", () => on(-1));
+    });
+  }
+  function vrscenes() {
+    if (reduced) return;
+    $$("[data-vrs]").forEach((v) => { const bg = $(".vrs-bg", v);
+      const upd = () => { const r = v.getBoundingClientRect(), k = (r.top + r.height / 2 - innerHeight / 2) / innerHeight; bg.style.transform = `translateY(${(k * -8).toFixed(2)}%) scale(1.14)`; };
+      upd(); onScroll(upd); });
+  }
   // Moo: plays once when it scrolls in, again on every tap
   function moos() {
     $$("[data-moo]").forEach((st) => {
@@ -3027,7 +3268,7 @@
     });
   }
   // Pictures open large: arrows, Esc and swipe
-  const LB = ".gallery img, .hs-media img, .stk-media img, .figs .bfig > img, .pair figure img, .iter-img img, main[data-kind='visual'] .cs-hero-media img";
+  const LB = ".scamper .sc > img, .gallery img, .hs-media img, .stk-media img, .figs .bfig > img, .pair figure img, .iter-img img, main[data-kind='visual'] .cs-hero-media img";
   function lightbox(list, i) {
     const back = document.activeElement;
     const el = document.createElement("div");
@@ -3075,21 +3316,21 @@
   }
   function toggleTheme() {
     const root = document.documentElement;
-    const cur = root.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    const cur = root.dataset.theme || "dark";
     const next = cur === "dark" ? "light" : "dark";
     root.dataset.theme = next; store.set("theme", next); document.dispatchEvent(new Event("themechange"));
   }
-  (function initTheme() { const t = store.get("theme", null); if (t) document.documentElement.dataset.theme = t; })();
+  (function initTheme() { const t = store.get("theme", null); document.documentElement.dataset.theme = t || "dark"; })();
 
   /* ---------- motion ---------- */
   function startOrbit() {
-    const el = $("#orbit"); if (!el) return;
+    const el = $("#orbit"); if (!el || !$(".node", el)) return;
     const nodes = $$(".node", el);
-    const fig = el.classList.contains("has-fig");
-    const ring = fig ? [{ rx: .47, ry: .0816, sp: .00011 }, { rx: .347, ry: .0605, sp: -.00016 }, { rx: .233, ry: .0408, sp: .00024 }] : [{ rx: .47, ry: .133, sp: .00011 }, { rx: .357, ry: .1, sp: -.00016 }, { rx: .243, ry: .067, sp: .00024 }];
+    const px = el.classList.contains("has-px"), fig = el.classList.contains("has-fig") || px;
+    const ring = px ? [{ rx: .47, ry: .1033, sp: .00011 }, { rx: .347, ry: .0767, sp: -.00016 }, { rx: .233, ry: .0517, sp: .00024 }] : fig ? [{ rx: .47, ry: .0816, sp: .00011 }, { rx: .347, ry: .0605, sp: -.00016 }, { rx: .233, ry: .0408, sp: .00024 }] : [{ rx: .47, ry: .133, sp: .00011 }, { rx: .357, ry: .1, sp: -.00016 }, { rx: .243, ry: .067, sp: .00024 }];
     const per = {}; nodes.forEach((n) => { const r = +n.dataset.ring; per[r] = (per[r] || 0) + 1; });
     const idx = {}; nodes.forEach((n) => { const r = +n.dataset.ring; idx[r] = (idx[r] || 0); n._phase = (idx[r]++ / per[r]) * Math.PI * 2 + r * 0.7; });
-    const tilt = (fig ? -8 : -10) * Math.PI / 180, cx = .5, cy = fig ? .22 : .683;
+    const tilt = (fig ? -8 : -10) * Math.PI / 180, cx = .5, cy = px ? .31 : fig ? .22 : .683;
     let paused = false, raf, t0 = performance.now(), offset = 0, visible = true;
     const place = (now) => {
       const W = el.clientWidth, H = el.clientHeight, k = W < 480 ? 0.78 : 1;
@@ -3107,7 +3348,7 @@
     if (!reduced) { const base = tick; tick = (now) => { coast(); base(now); }; }
     if (reduced) { place(0); addEventListener("resize", () => place(0)); return; }
     let drag = null, vel = 0;
-    el.addEventListener("pointerdown", (e) => { if (e.target.closest(".node, .me-btn") || e.button) return; drag = { x: e.clientX, moved: 0 }; el.classList.add("spinning"); });
+    el.addEventListener("pointerdown", (e) => { if (e.target.closest(".node, .me-btn, .pix-me") || e.button) return; drag = { x: e.clientX, moved: 0 }; el.classList.add("spinning"); });
     const pm = (e) => { if (!drag) return; const dx = e.clientX - drag.x; drag.x = e.clientX; drag.moved += Math.abs(dx); vel = dx * 60; offset += vel; };
     const pu = () => { if (!drag) return; drag = null; el.classList.remove("spinning"); };
     addEventListener("pointermove", pm); addEventListener("pointerup", pu);
@@ -3211,10 +3452,10 @@
     const vh = () => innerHeight;
     const hero = $(".hero");
     if (hero) {
-      const h1 = $(".hero h1"), act = $(".hero .actions"), orb = $("#orbit");
+      const h1 = $(".hero h1"), act = $(".hero .actions") || $(".hero .h5-ask"), orb = $("#orbit");
       items.push(() => { const r = hero.getBoundingClientRect(); const p = clamp01(-r.top / Math.max(1, r.height));
         h1.style.transform = `translate3d(0,${(-p * 90).toFixed(1)}px,0)`; h1.style.opacity = (1 - p * 0.95).toFixed(3);
-        act.style.transform = `translate3d(0,${(-p * 50).toFixed(1)}px,0)`; act.style.opacity = (1 - p * 1.2).toFixed(3);
+        if (act) act.style.transform = `translate3d(0,${(-p * 50).toFixed(1)}px,0)`; if (act) act.style.opacity = (1 - p * 1.2).toFixed(3);
         if (orb) orb.style.transform = `translate3d(0,${(p * 70).toFixed(1)}px,0) scale(${(1 - p * 0.14).toFixed(3)}) rotate(${(-p * 8).toFixed(2)}deg)`; });
     }
     // Bento thumbnails fly together from scattered cells as their row arrives
@@ -3492,7 +3733,7 @@
     cleanup.forEach((f) => f()); cleanup = [];
     const r = parse();
     const ar = areaOf(r.page);
-    const body = r.page === "p" ? project(r.id) : r.page === "for" ? forPage(r.q) : ar ? work(ar.key) : (PAGES[r.page] || notFound)();
+    const body = r.page === "p" ? project(r.id) : r.page === "for" ? forPage(r.q) : ar ? areaPage(ar) : (PAGES[r.page] || notFound)();
     if (r.page === "films") document.documentElement.dataset.page = "films"; else document.documentElement.removeAttribute("data-page");
     const tp = r.page === "p" && byId[r.id] ? byId[r.id] : null;
     const tone = tp && !tp.hidden ? (tp.tone || (S.caseStudies[tp.id] || {}).tone) : "";
@@ -3505,11 +3746,12 @@
   }
   function after(r) {
     if (r.page === "archive") archiveRender();
-    if (r.page === "home") { pixelMe(); askCycle(); startOrbit(); wkMini(); accordion(); marquee(); bindPreview($("#type-index"), ".ti[data-id]"); cycle(".fs-frame img", null, []); }
-    if (r.page === "work" || areaOf(r.page)) workPage();
+    if (r.page === "home") { pxPortrait(); askCycle(); startOrbit(); wkMini(); accordion(); marquee(); bindPreview($("#type-index"), ".ti[data-id]"); cycle(".fs-frame img", null, []); }
+    if (r.page === "work") workPage();
+    if (areaOf(r.page)) wkHand();
     if (r.page === "films") { dvd(); mapSync(); scenes(); const fp = $("[data-fl-play]"); if (fp) fp.addEventListener("click", () => { const tv = $("#tv"); goTo($(".dvd")); setTimeout(() => { if (tv) { tv.focus({ preventScroll: true }); const pa = $('[data-act="playall"]', tv); if (pa) pa.click(); } }, 700); }); }
     footerFx(); howBoards(); xrRooms(); if (r.page === "xr-design") xrBoot(); reveal(); countUp(); splitHeads(); scrubs(); screenStates(); tilts(); gaze(); roiDials(); panos();
-    pins(); charts(); compares(); cbsims(); tins(); boxes(); watches(); fgames(); rgames(); moos(); buildits(); pipelines(); flowmaps(); decks(); fiestaHero(); folios(); brailles(); reqmaps(); tgsuites(); rgxs(); rlvs(); ggxs(); geoplays(); videos(); visualHero();
+    pins(); charts(); compares(); cbsims(); tins(); boxes(); watches(); fgames(); rgames(); moos(); buildits(); pipelines(); flowmaps(); decks(); fiestaHero(); folios(); brailles(); reqmaps(); tgsuites(); rgxs(); rlvs(); ggxs(); geoplays(); mbps(); annots(); vrscenes(); bays(); lids(); nmviews(); shcs(); videos(); visualHero();
     if (r.page === "p") { const pr = S.projects.find((x) => x.id === r.id); if (pr) xrHero(pr); }
     if (r.page === "p") { const md = $(".local-nav .mode"); if (md && !reduced) { md.classList.add("nudge"); const tt = setTimeout(() => md.classList.remove("nudge"), 2600); cleanup.push(() => clearTimeout(tt)); } }
     if (r.page === "p") $$(LB, $("#main")).forEach((im) => { if (!im.closest("a")) { im.classList.add("lb-able"); im.setAttribute("tabindex", "0"); im.setAttribute("role", "button"); } });
@@ -3665,7 +3907,7 @@
     if (t.matches("[data-copy]")) return copy(t.dataset.copy);
     if (t.matches("[data-menu]")) {
       const m = document.createElement("div"); m.className = "mobile-menu"; m.setAttribute("data-lenis-prevent", ""); m.setAttribute("role", "dialog"); m.setAttribute("aria-modal", "true"); m.setAttribute("aria-label", "Menu");
-      m.innerHTML = `<div class="top"><span class="wordmark">${esc(S.owner.name)}</span><button class="icon-btn" type="button" aria-label="Close menu" data-close>${icon.close}</button></div><nav>${[["home", "Home"], ...NAV, ["films", "Films"], ["resume", "Résumé"]].map(([k, l]) => `<a href="#${k}">${l}</a>`).join("")}</nav>`;
+      m.innerHTML = `<div class="top"><span class="wordmark">${esc(S.owner.name)}</span><button class="icon-btn" type="button" aria-label="Close menu" data-close>${icon.close}</button></div><nav>${[...NAV.slice(0, 1), ...(S.areas || []).map((x) => [x.slug, x.label]), ...NAV.slice(1), ["films", "Films"], ["resume", "Résumé"]].map(([k, l]) => `<a href="#${k}">${l}</a>`).join("")}</nav>`;
       m.addEventListener("click", (ev) => { if (ev.target.closest("a, [data-close]")) m.remove(); });
       document.body.appendChild(m); $("[data-close]", m).focus(); return;
     }

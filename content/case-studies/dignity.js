@@ -82,18 +82,25 @@ SITE.caseStudies["dignity"] = {
       "Used bedpans were left open in shared bathrooms, and a single bedpan was often used by five or six patients. Protective kits were available for cleaning staff, but they admitted to rarely using them."
     ], quote: "",
       blocks: [
-        { type: "images", items: [
+        // The hospital, drawn: the departments we walked through
+        { type: "images", items: [ { src: "assets/img/projects/dignity/departments.webp", caption: "Departments visited: gynaecology, neurology, paediatrics, oncology and psychiatry" } ] },
+        // What we saw on the wards, in photographs
+        { type: "images", layout: "masonry", items: [
           { src: "assets/img/projects/dignity/aiims.webp", caption: "AIIMS Jodhpur" },
-          { src: "assets/img/projects/dignity/departments.webp", caption: "Departments visited: gynaecology, neurology, paediatrics, oncology and psychiatry" },
-          { src: "assets/img/projects/dignity/bathrooms.webp", caption: "Shared bathrooms, where used bedpans were left open" },
-          { src: "assets/img/projects/dignity/bedpans.webp", caption: "Bedpans in use" }
+          { src: "assets/img/projects/dignity/ward-commode.webp", caption: "A portable commode chair, for patients who can't reach the toilet" },
+          { src: "assets/img/projects/dignity/ward-bag.webp", caption: "A bedpan lined with a yellow bag, colour-coded under the Bio-Medical Waste Management and Handling Rules" },
+          { src: "assets/img/projects/dignity/ward-stack.webp", caption: "Bedpans stacked on a ward trolley" },
+          { src: "assets/img/projects/dignity/ward-cover.webp", caption: "A nurse covering a bedpan with a disposal bag" },
+          { src: "assets/img/projects/dignity/ward-urinepot.webp", caption: "A disposable urine pot, beside the bedpans" },
+          { src: "assets/img/projects/dignity/ward-floor.webp", caption: "Bedpans left on the floor of a shared bathroom" },
+          { src: "assets/img/projects/dignity/ward-bathroom.webp", caption: "A shared ward bathroom" },
+          { src: "assets/img/projects/dignity/ward-supplies.webp", caption: "Gloves, gowns and pads, kept in a box on the trolley" }
         ] },
-        { type: "images", items: [ { src: "assets/img/projects/dignity/products.webp", caption: "Products used for defecation and disposal: portable commode chairs, bedpans, colour-coded disposal bags (Bio-Medical Waste Management and Handling Rules, 2016), covered bedpans and diapers" } ] },
         { type: "voices", title: "What we heard across the hospital", items: [
-          { text: "I had to carry the used diaper bag across the nurse station from my ward to reach the dumpster to dispose it. There were no disposal bags provided to me.", who: "Om Prakash, attendant, oncology medicine" },
-          { text: "Patients' discharges sometimes spill over and I wear the same clothes until day end and have to wash them on my own. Next day, I wear the same pair.", who: "Rekha, housekeeper, general IPD" },
-          { text: "I often fall sick and have infections. There is a lack of attention paid to our safety or health.", who: "Arvind, housekeeper, neurology IPD" },
-          { text: "Currently the only best option available is bedpans and diapers, considering the availability and economy.", who: "Dr Arjun, junior doctor" }
+          { text: "I had to carry the used diaper bag across the nurse station from my ward to reach the dumpster to dispose it. There were no disposal bags provided to me.", who: "Attendant, oncology medicine" },
+          { text: "Patients' discharges sometimes spill over and I wear the same clothes until day end and have to wash them on my own. Next day, I wear the same pair.", who: "Housekeeper, general IPD" },
+          { text: "I often fall sick and have infections. There is a lack of attention paid to our safety or health.", who: "Housekeeper, neurology IPD" },
+          { text: "Currently the only best option available is bedpans and diapers, considering the availability and economy.", who: "Junior doctor" }
         ] }
       ] },
 
@@ -109,9 +116,9 @@ SITE.caseStudies["dignity"] = {
           { title: "Hygiene measures for the caregivers", notes: ["No aprons", "Training given to nurses but not extended to housekeeping", "High risk of infection among caregivers", "Bad circulation for waste disposal", "No laundry services for housekeeping", "Caregivers go home in the same clothes, and may become victims or carriers of infection", "No mental preparation for caregivers"] },
           { title: "Special needs that are or aren't met during defecation", notes: ["A gap in communication", "The same bedpan, whatever the gender", "No dedicated space to keep sanitised bedpans after use, no separate wash areas", "No personal laundry for housekeeping", "Irregular response to regulations and safety standards across departments"] }
         ] },
-        { type: "images", items: [ { src: "assets/img/projects/dignity/affinity-wall.webp", caption: "Physical affinity mapping" } ] },
+        { type: "images", items: [ { src: "assets/img/projects/dignity/affinity-wall.webp", caption: "Physical affinity mapping: the team sorting every observation at the table" } ] },
         { type: "chips", title: "The themes", items: ["Psychological impact", "Limitations", "Secondary issues", "Social issues", "Total immobility: diapers", "Regulations and hospital management", "Limited mobility: bedpans", "Training and education", "Disposal", "Hygiene and health"] },
-        { type: "images", items: [ { src: "assets/img/projects/dignity/affinity.webp", caption: "Connecting categories and clubbing insights" } ] },
+        { type: "images", items: [ { src: "assets/img/projects/dignity/affinity-notes.webp", caption: "The affinity map: one note per observation, grouped and regrouped on the wall" }, { src: "assets/img/projects/dignity/affinity.webp", caption: "Connecting categories and clubbing insights" } ] },
         { type: "insights", title: "Six key insights", items: [
           "Poor disposal methods and ignored protocols create environmental and health hazards, and risky, insanitary conditions.",
           "Gaps in the knowledge and training of attendants, caregivers and cleaning staff compromise patient care. Missed signs of infection lead to further complications.",
@@ -201,8 +208,7 @@ SITE.caseStudies["dignity"] = {
             { t: " for " }, { t: "Shanti", hl: 1 }, { t: " that mitigates her current issue of " },
             { t: "difficulty in proper defecation for immobile bedridden patients, risk of infections and poor disposal", hl: 1 },
             { t: ", and improves her experience in accomplishing safe, dignified and hygienic defecation?" }
-          ],
-          image: { src: "assets/img/projects/dignity/team-discussion.webp", caption: "This concluded the second half of the first diamond: define" } }
+          ] }
       ] },
 
     { key: "ideate", phase: 2, kicker: "Ideate", title: "Brain dumping, then SCAMPER.", paras: [

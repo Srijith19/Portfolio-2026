@@ -17,6 +17,18 @@ SITE.entries = {
     { title: "Why mixed reality", text: "A filtered photo shows one picture. In mixed reality you look at your own surroundings: your desk, a signboard, a chart on the wall, and see where the information disappears." },
     { title: "Where it is", text: "A concept in development. Screens and a working build will appear here as they're ready." }
   ],
+  "reading-room": [
+    { title: "What it is", text: "A concept for reading in mixed reality, made for my statement of purpose when I applied to the M.Des in XR Design at IIT Jodhpur in 2024. The headset keeps your real desk, books and room, and adds what a reading room needs on top of them." },
+    { title: "What's in the room", text: "Floating windows for environments and music, a pinboard with the calendar and sticky notes, widgets for reminders, weather, notes and stocks, reading progress tagged onto the real books on the desk, a virtual bookshelf on the wall, and a light switch you can turn off from where you sit." },
+    { title: "Changing the room", text: "Pick an environment and the walls give way to a lake, a mountain at dusk or a coast at sunset, while the desk, the laptop and the books stay where they are. Hide the windows and only the place and the desk remain." }
+  ],
+  "3d-visualization": [
+    { title: "The course", text: "A three-week course in the M.Des in XR Design at IIT Jodhpur, 2024. The document is rebuilt here page by page." }
+  ],
+  "shape-chase": [
+    { title: "Overview", text: "Shape Chase is a no-cost, movement-based educational game designed to teach students of Classes 4 and 5 fundamental geometry concepts, particularly shapes and angles, in an engaging, interactive manner. The game transforms abstract mathematical ideas into a physical activity that encourages observation, decision-making, and teamwork." },
+    { title: "Objective", text: "Our goal was to design a zero-cost educational game for primary school students that would be both engaging and instructional. The specific learning outcome targeted was helping children identify and classify angles and shapes as outlined in the NCERT Class 5 Mathematics textbook." }
+  ],
   "kego-care": [
     { title: "The brief", text: "A freelance project: an app for urology and pelvic-floor health." },
     { title: "What I made", text: "The app's screens and its own design system, built around an orange palette. The project is complete; screens will be added here." }

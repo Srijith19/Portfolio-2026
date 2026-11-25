@@ -133,11 +133,6 @@ SITE.caseStudies["shoetime"] = {
           { label: "Results", title: "Shoes for the office.", points: ["Search by occasion", "Combo offers in context"], text: "Requirement four: value. People search by what the shoe is for, and combo offers appear where they make sense, like two office pairs for someone starting a new job.", img: "assets/img/projects/shoetime/s-results.webp" },
           { label: "Filters", title: "Narrow it down, fast.", points: ["Occasion, size, colour, price", "Verified sellers only"], text: "Personalised filters cut search fatigue: occasion first, then size, colour and a price range that shows where most shoes sit. A single switch hides anything that isn't verified.", img: "assets/img/projects/shoetime/s-filter.webp" },
           { label: "Saved", title: "Wait for the right price.", points: ["Price-drop alerts", "Combos on saved pairs"], text: "Saved pairs watch their own price and suggest a combo when two of them go well together, so the once-a-year purchase feels like a good deal.", img: "assets/img/projects/shoetime/s-saved.webp" }
-        ] },
-        { type: "collage", title: "The 2023 prototype", bg: "ink", items: [
-          { src: "assets/img/projects/shoetime/screens-1.webp", caption: "Sign in, home, collections, product", wide: true },
-          { src: "assets/img/projects/shoetime/solution.webp", caption: "Collections and product page" },
-          { src: "assets/img/projects/shoetime/screens-2.webp", caption: "Results, wishlist, filters, profile", wide: true }
         ] }
       ] },
 

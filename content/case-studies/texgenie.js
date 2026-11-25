@@ -14,6 +14,15 @@ SITE.caseStudies["texgenie"] = {
     { label: "Solution", text: "TexGenie gives each person the part of the order they need: a desktop for the office, a phone app for the floor, and Genie to write reports, flag delays and turn voice notes into updates." },
     { label: "Benefit", text: "Nobody's job is cut. The same people lose less time between each other, the owner stops chasing updates, and problems surface while they can still be fixed." }
   ],
+  heroCut: "assets/img/projects/texgenie/hero-cut.webp",
+  hlFlow: [
+    { k: "Research", ic: "research", t: "Started with the industry, then the people in it." },
+    { k: "Interviews", ic: "talk", t: "Owners kept naming the same pain: updates that never arrive." },
+    { k: "Idea", ic: "bulb", t: "Make people faster, not fewer." },
+    { k: "Design", ic: "devices", t: "A desktop for the office, a phone for the floor." },
+    { k: "AI", ic: "spark", t: "Genie writes reports, hears voice notes and warns about delays." },
+    { k: "Principle", ic: "people", t: "Genie suggests. People decide." }
+  ],
   highlights: [
     "I started with the industry, then the people in it.",
     "Owners kept naming the same pain: updates that never arrive.",
@@ -33,24 +42,41 @@ SITE.caseStudies["texgenie"] = {
           { kind: "bar", title: "Textile and apparel industry in India", unit: "", source: "Ministry of Textiles, via the thesis · USD billions · 2023 estimated", data: [
             { l: "2009", v: 70 }, { l: "2010", v: 78 }, { l: "2011", v: 89 }, { l: "2014", v: 99 }, { l: "2015", v: 109 }, { l: "2016", v: 137 }, { l: "2017", v: 150 }, { l: "2023*", v: 226, hl: true } ] }
         ] },
-        { type: "tgchain", title: "How a home textile is made", caption: "Each step is a hand-off, often to a different unit, and each one needs an update.", items: [
-          { t: "Raw material", d: "Cotton, linen, silk or polyester, chosen for feel, durability and price." },
-          { t: "Spinning", d: "Fibre becomes yarn. Its thickness and strength are set here." },
-          { t: "Weaving or knitting", d: "Warp and weft interlace on the loom to make fabric." },
-          { t: "Dyeing and printing", d: "Colour and pattern, on the yarn or on the fabric." },
-          { t: "Cutting and sewing", d: "Fabric is cut and stitched into sheets, covers and towels." },
-          { t: "Finishing", d: "Softening, anti-wrinkle treatments, labels and trims." },
-          { t: "Quality control", d: "Inspections at raw material, mid-way and finished stages." },
-          { t: "Packing and dispatch", d: "Folded, labelled and shipped to buyers." }
+        { type: "tgprocess", title: "How a home textile is made", caption: "Each step is a hand-off, often to a different unit, and each one needs an update.", items: [
+          { ic: "cotton", t: "Raw material", d: "Cotton, linen, silk or polyester, chosen for feel, durability and price." },
+          { ic: "spin", t: "Spinning", d: "Fibre becomes yarn. Its thickness and strength are set here." },
+          { ic: "loom", t: "Weaving or knitting", d: "Warp and weft interlace on the loom to make fabric." },
+          { ic: "dye", t: "Dyeing and printing", d: "Colour and pattern, on the yarn or on the fabric." },
+          { ic: "sew", t: "Cutting and sewing", d: "Fabric is cut and stitched into sheets, covers and towels." },
+          { ic: "iron", t: "Finishing", d: "Softening, anti-wrinkle treatments, labels and trims." },
+          { ic: "qc", t: "Quality control", d: "Inspections at raw material, mid-way and finished stages." },
+          { ic: "ship", t: "Packing and dispatch", d: "Folded, labelled and shipped to buyers." }
+        ], photos: [
+          { step: 3, src: "assets/img/projects/texgenie/floor-looms.webp", caption: "Power looms on a factory floor" },
+          { step: 5, src: "assets/img/projects/texgenie/floor-cutting.webp", caption: "Checked fabric measured and cut by hand" },
+          { step: 5, src: "assets/img/projects/texgenie/floor-stitching.webp", caption: "A stitching unit, with cut panels piled by each machine" }
         ] },
-        { type: "chips", title: "What holds the sector back", items: ["Global competition", "Infrastructure bottlenecks", "Lack of skilled labour", "Standards and compliance", "Access to finance", "Raw material availability", "Complex tax rules", "Rising input costs", "Market volatility"] }
+        { type: "tgpress", title: "What holds the sector back", core: "A home-textile factory", groups: [
+          { k: "01", t: "The market", items: [
+            { ic: "globe", t: "Global competition", d: "Low-cost producers abroad compete for the same buyers." },
+            { ic: "wave", t: "Market volatility", d: "Demand and prices swing with the global economy." },
+            { ic: "up", t: "Rising input costs", d: "Yarn, dyes and power cost more each season." } ] },
+          { k: "02", t: "Resources", items: [
+            { ic: "bale", t: "Raw material availability", d: "Fibre supply is uneven, and some of it is imported." },
+            { ic: "worker", t: "Lack of skilled labour", d: "Skilled hands are hard to find and keep." },
+            { ic: "coin", t: "Access to finance", d: "Credit is hard to get, especially for smaller units." } ] },
+          { k: "03", t: "Rules and roads", items: [
+            { ic: "road", t: "Infrastructure bottlenecks", d: "Power, transport and processing capacity hold work up." },
+            { ic: "badge", t: "Standards and compliance", d: "Every export market sets its own checks." },
+            { ic: "tax", t: "Complex tax rules", d: "Filings take time that should go to production." } ] }
+        ] }
       ] },
     { key: "stakeholders", kicker: "Stakeholders", title: "Everyone an order touches.", paras: [
       "I mapped who has a stake in a home-textile factory, from the people inside it to the bodies that regulate and fund it.",
       "The inner ring is where the daily friction lives: owners, managers, workers, suppliers and buyers passing the same order between them. That ring became TexGenie's users."
     ], quote: "",
       show: [
-        { type: "tgrings", title: "Stakeholder map", core: "Indian home-textile manufacturing",
+        { type: "tgrings", side: true, title: "Stakeholder map", core: "Indian home-textile manufacturing",
           inner: ["Manufacturers and producers", "Suppliers", "Customers", "Employees and labour unions", "Retailers and distributors", "Logistics providers"],
           outer: ["Government and regulators", "Research and development", "Media and marketing", "Industry associations", "Technology providers", "Financial institutions"],
           caption: "Primary stakeholders sit inside. Secondary and tertiary stakeholders form the outer ring." }
@@ -60,19 +86,21 @@ SITE.caseStudies["texgenie"] = {
       "Most handle one job well, billing or stock or projects. The textile-specific ones look like programs from a decade ago. None was built for the people who actually move an order through the factory."
     ], quote: "",
       show: [
-        { type: "tgmap", title: "Where existing tools sit", x: ["Generic", "Made for textiles"], y: ["One job", "The whole factory"],
-          caption: "My reading of the 2023 market study. Squares are desktop software, circles are mobile apps.",
+        { type: "tgmarket", title: "Where existing tools sit", x: ["Generic", "Made for textiles"], y: ["One job", "The whole factory"],
+          caption: "My reading of the 2023 market study, with each product's own interface. Squares are desktop software, circles are mobile apps.",
           items: [
-            { n: "Marg", x: 74, y: 42, k: "desk" }, { n: "MRPeasy", x: 58, y: 72, k: "desk" }, { n: "Bigdbiz", x: 82, y: 60, k: "desk" },
-            { n: "ERPNext", x: 16, y: 80, k: "desk" }, { n: "Vastra", x: 70, y: 22, k: "desk" },
-            { n: "AlignBooks", x: 26, y: 46, k: "app" }, { n: "myBillBook", x: 14, y: 32, k: "app" }, { n: "Vyapar", x: 8, y: 16, k: "app" }, { n: "Wrike", x: 34, y: 62, k: "app" },
-            { n: "TexGenie", x: 84, y: 88, k: "us" } ] },
-        { type: "causes", title: "What was wrong with them", items: [
-          { title: "Several apps for one factory", text: "Billing, stock and tracking each live in a different product, so nothing connects." },
-          { title: "Features bolted on", text: "Each feature is implemented separately, and the whole thing slows down." },
-          { title: "Interfaces from another decade", text: "Many look like word processors: cramped, grey and hard to learn." },
-          { title: "No room for how you work", text: "Every company runs its process differently, and the software can't adapt." }
-        ] }
+            { n: "Marg", x: 76, y: 40, k: "desk", img: "assets/img/projects/texgenie/old-marg.webp" }, { n: "MRPeasy", x: 58, y: 70, k: "desk", img: "assets/img/projects/texgenie/old-mrpeasy.webp" }, { n: "Bigdbiz", x: 88, y: 60, k: "desk", img: "assets/img/projects/texgenie/old-bigdbiz.webp" },
+            { n: "ERPNext", x: 20, y: 78, k: "desk", img: "assets/img/projects/texgenie/old-erpnext.webp" }, { n: "Vastra", x: 66, y: 16, k: "desk" },
+            { n: "AlignBooks", x: 33, y: 44, k: "app", img: "assets/img/projects/texgenie/old-alignbooks.webp" }, { n: "myBillBook", x: 12, y: 30, k: "app" }, { n: "Vyapar", x: 16, y: 10, k: "app", img: "assets/img/projects/texgenie/old-vyapar.webp" }, { n: "Wrike", x: 40, y: 62, k: "app", img: "assets/img/projects/texgenie/old-wrike.webp" },
+            { n: "TexGenie", x: 86, y: 90, k: "us" } ] },
+        { type: "annot", title: "What was wrong with them", text: "Marg, one of the most used textile packages, shows all four problems on a single screen.", img: "assets/img/projects/texgenie/old-marg.webp", alt: "Marg Textile Software: a menu list, four small charts and a column of grey buttons",
+          pins: [
+            { x: 9, y: 38, t: "Interfaces from another decade", d: "Long text menus, grey panels and tiny type: closer to a word processor than a modern app." },
+            { x: 84, y: 42, t: "Features bolted on", d: "Every function is another button in a column of twenty. Each one opens its own window." },
+            { x: 37, y: 30, t: "Several apps for one factory", d: "Sales, purchases and stock live here. Production, the floor and its updates live somewhere else." },
+            { x: 22, y: 94, t: "No room for how you work", d: "Fixed menus and fixed reports. Every factory runs its process differently, and the software can't follow." }
+          ],
+          strip: [ { src: "assets/img/projects/texgenie/old-mrpeasy.webp", caption: "MRPeasy: table after table of part numbers" }, { src: "assets/img/projects/texgenie/old-bigdbiz.webp", caption: "Bigdbiz: a production register with no sense of progress" }, { src: "assets/img/projects/texgenie/old-vyapar.webp", caption: "Vyapar: clean, but built for shop billing, not a factory" } ] }
       ] },
     { key: "swot", kicker: "SWOT", title: "Strong craft, weak links.", paras: [
       "A SWOT analysis of the industry showed the same shape again: real strengths in tradition, products and skilled people, held back by infrastructure, imports and competition."
@@ -101,7 +129,7 @@ SITE.caseStudies["texgenie"] = {
             { t: "Human error on the floor", d: [0, 0, 0, 0, 1], hl: true } ],
           questions: ["Can you share your overall experience in the industry?", "What common problems have you faced over the years?", "How much of an advantage is automated infrastructure?", "How do you manage manpower? Is it easy or hard?", "How well is the manufacturing process documented?", "How far are records and communication digitised?", "Do you use any software to manage the business?", "How supportive is the government to the industry?"] }
       ] },
-    { key: "problem", kicker: "Problem", title: "The work was skilled. The information around it wasn't.", paras: [
+    { key: "problem", kicker: "Problem", emph: true, title: "The work was skilled. The information around it wasn't.", paras: [
       "Combining the SWOT and the interviews, two problem statements came out. The first, supply shortages and infrastructure, sits beyond what a designer can fix. The second I could do something about:",
       "Raw material prices and government support were outside anyone's control. The highlighted rows in the interviews weren't: they were all about information failing to move between people."
     ], quote: "The home-textile industry in India faces a lack of efficiency in manual work, due to poor communication.",
@@ -176,36 +204,31 @@ SITE.caseStudies["texgenie"] = {
       "The same components build the phone app and the desktop."
     ], quote: "",
       show: [ { type: "tgds", title: "The TexGenie design system" } ] },
-    { key: "mobile", kicker: "Mobile", title: "The factory, in your pocket.", paras: [
+    { key: "mobile", kicker: "Product", nav: "Product", title: "The factory, in your pocket and on your desk.", paras: [
       "The phone app is for people on the move: owners between units, supervisors on the floor. It opens on what matters today, every screen ends in one clear action, and Genie sits in the middle of the navigation, one tap from anywhere.",
-      "Scroll through it screen by screen."
+      "The office needs the wide view: every order, every unit, every rupee. The desktop keeps the phone's visual language and adds room for planning, comparing and approving.",
+      "Scroll: the device stays in the middle, each screen is named on the left, and what it does is listed on the right."
     ], quote: "Big type, big buttons, plain words.",
       show: [
-        { type: "story", device: "phone", title: "The phone app", steps: [
-          { label: "Login", title: "Your factory, in your language.", text: "Sign in with a phone number and a code, or face unlock: no passwords to forget on the floor. English, Tamil or Hindi from the first screen, and each role sees only its own part of the order.", img: "assets/img/projects/texgenie/p-login.webp" },
-          { label: "Home", title: "Today, at a glance.", text: "The daily report Genie wrote, with the orders that may slip, the most important task, the running purchase order with its progress and issues, and the day's checklist.", img: "assets/img/projects/texgenie/p-home.webp" },
-          { label: "Order tracking", title: "Where is PO 6577?", text: "Every step with its time and status, quick call and message buttons for the unit, and the purchase order or bill one tap away. Genie says when it will really ship, and why.", img: "assets/img/projects/texgenie/p-track.webp" },
-          { label: "Issues", title: "Problems, sorted by urgency.", text: "Urgent, priority and review, in colours readable at arm's length. Genie groups issues that share a cause, like two failed inspections from the same supplier.", img: "assets/img/projects/texgenie/p-issues.webp" },
-          { label: "Genie", title: "Talk, don't type.", text: "A supervisor says what happened in Tamil, Hindi or English. Genie fills in the order, step, issue and new date, and nothing is saved until they confirm.", img: "assets/img/projects/texgenie/p-voice.webp" },
-          { label: "Inventory", title: "Stock that warns you.", text: "Product and office stock in tiles. Genie spots trims running short for an upcoming step and offers a reorder.", img: "assets/img/projects/texgenie/p-stock.webp" },
-          { label: "Documents", title: "Every record, one search away.", text: "Purchase orders, styling specs, inspection records, invoices and reports, in one list. Or just ask Genie for the one you need.", img: "assets/img/projects/texgenie/p-docs.webp" },
-          { label: "Finance", title: "Money and markets.", text: "Cotton price and the dollar rate, credit and debit, payroll and ledger, and recent transactions. Genie notices when it's a good week to buy yarn.", img: "assets/img/projects/texgenie/p-money.webp" }
-        ] }
-      ] },
-    { key: "desktop", kicker: "Desktop", title: "The whole factory, on one screen.", paras: [
-      "The office needs the wide view: every order, every unit, every rupee. The desktop keeps the phone's visual language and adds space for planning, comparing and approving.",
-      "Scroll: the laptop stays in the middle, and each workspace is named on the left and explained on the right."
-    ], quote: "",
-      show: [
-        { type: "story", layout: "center", device: "laptop", title: "Eight workspaces", steps: [
-          { label: "Dashboard", title: "Good morning, Sangeetha.", text: "Running orders with their progress and where each one is now, the issues raised, what is due for dispatch, the cotton price, today's tasks, and a morning report Genie has already written.", img: "assets/img/projects/texgenie/d-dash.webp" },
-          { label: "Order", title: "One order, end to end.", text: "PO 6522's journey from order to dispatch, updates as they arrive from the floor, where it is right now with a button to call the unit, and every document attached to it.", img: "assets/img/projects/texgenie/d-order.webp" },
-          { label: "Production", title: "Every order at its step.", text: "A board with one column per stage. Genie flags the order that will miss its date and suggests the fix.", img: "assets/img/projects/texgenie/d-prod.webp" },
-          { label: "Issues", title: "Raised anywhere, resolved here.", text: "Issues from the floor app, voice notes, the desktop and Genie's own predictions, each with an owner and a status. Genie also spots patterns, like a check that keeps running late.", img: "assets/img/projects/texgenie/d-issues.webp" },
-          { label: "Inventory", title: "Know before you run out.", text: "Stock levels for yarn, fabric, trims and finished goods, with Genie suggesting what to reorder and what to hold, based on running orders.", img: "assets/img/projects/texgenie/d-stock.webp" },
-          { label: "Documents", title: "Filed against the order.", text: "Every document type from the information architecture, a list for each, and a preview without opening another app.", img: "assets/img/projects/texgenie/d-docs.webp" },
-          { label: "Finance", title: "Markets, approvals, transactions.", text: "Cotton and currency trends, credit and debit, a queue of approvals, and every transaction tied to its order.", img: "assets/img/projects/texgenie/d-money.webp" },
-          { label: "Genie", title: "Ask your factory a question.", text: "“Where is PO 6522, and will it ship on time?” Genie answers from the factory's own records, shows its sources, and offers the next action for a person to take.", img: "assets/img/projects/texgenie/d-genie.webp" }
+        { type: "story", layout: "center", device: "phone", title: "The phone app", steps: [
+          { label: "Login", title: "Your factory, in your language.", text: "Sign in with a phone number, not a password, in English, Tamil or Hindi.", fns: ["Phone number and a one-time code", "Face unlock for everyday use", "English, Tamil or Hindi from the first screen", "Each role sees only its part of the order"], img: "assets/img/projects/texgenie/p-login.webp" },
+          { label: "Home", title: "Today, at a glance.", text: "Genie's morning report, the orders at risk, the running order and the day's tasks.", fns: ["Genie's daily report, to read or to listen to", "On time, at risk and open issues, in three numbers", "The running order's progress, step by step", "Live alerts from the floor, like a stopped loom", "Today's tasks, ticked off as they're done"], img: "assets/img/projects/texgenie/p-home.webp" },
+          { label: "Order tracking", title: "Where is PO 6577?", text: "Every step of one order, with who to call at each unit.", fns: ["Each step with its time and status", "Call or message the unit in one tap", "The PO and bills attached where they belong", "Genie's real ship date, and the reason"], img: "assets/img/projects/texgenie/p-track.webp" },
+          { label: "Issues", title: "Problems, sorted by urgency.", text: "Urgent, priority and review, readable at arm's length.", fns: ["Raise an issue in one tap", "Urgent, priority and review, colour-coded", "Genie groups issues that share a cause"], img: "assets/img/projects/texgenie/p-issues.webp" },
+          { label: "Genie", title: "Talk, don't type.", text: "A supervisor says what happened, and Genie fills in the update.", fns: ["Speak in Tamil, Hindi or English", "Genie fills the order, step, issue and new date", "Edit anything before it's sent", "Nothing is saved until you confirm"], img: "assets/img/projects/texgenie/p-voice.webp" },
+          { label: "Inventory", title: "Stock that warns you.", text: "Product and office stock, with a warning before anything runs out.", fns: ["Yarn, fabric, trims and finished goods in tiles", "Product and office stock, one switch apart", "Genie spots stock that will run short", "Reorder from the usual supplier in one tap"], img: "assets/img/projects/texgenie/p-stock.webp" },
+          { label: "Documents", title: "Every record, one search away.", text: "Every document type the factory keeps, in one list.", fns: ["Purchase orders, specs, inspections, invoices", "Search, or ask Genie in plain words", "Each record linked to its order"], img: "assets/img/projects/texgenie/p-docs.webp" },
+          { label: "Finance", title: "Money and markets.", text: "The month's money, today's market rates, and what's waiting for approval.", fns: ["Net, credit and debit for the week, month or year", "Cotton, yarn and dollar rates, updated daily", "Payroll and supplier bills, approved from the phone", "Genie flags a good week to buy yarn"], img: "assets/img/projects/texgenie/p-money.webp" }
+        ] },
+        { type: "story", layout: "center", device: "laptop", lid: true, title: "The desktop", steps: [
+          { label: "Dashboard", title: "Good morning, Sangeetha.", text: "The owner's whole morning on one screen.", fns: ["Running orders, their progress and location", "Issues raised, and what's due for dispatch", "Cotton price and today's tasks", "Genie's morning report, already written"], img: "assets/img/projects/texgenie/d-dash.webp" },
+          { label: "Order", title: "One order, end to end.", text: "PO 6522, from order to dispatch.", fns: ["The order's full journey, step by step", "Updates as they arrive from the floor", "Call the unit where the order is now", "Every document attached to the order"], img: "assets/img/projects/texgenie/d-order.webp" },
+          { label: "Production", title: "Every order at its step.", text: "A board with one column per stage.", fns: ["One column per production stage", "Drag an order to its next step", "Genie flags the order that will miss its date, and suggests a fix"], img: "assets/img/projects/texgenie/d-prod.webp" },
+          { label: "Issues", title: "Raised anywhere, resolved here.", text: "Issues from the floor, voice notes, the desktop and Genie, in one place.", fns: ["Every issue with an owner and a status", "Sources: floor app, voice, desktop, Genie", "Genie spots patterns, like a check that keeps running late"], img: "assets/img/projects/texgenie/d-issues.webp" },
+          { label: "Inventory", title: "Know before you run out.", text: "Stock levels against the orders that need them.", fns: ["Yarn, fabric, trims and finished goods", "Levels checked against running orders", "Genie suggests what to reorder and what to hold"], img: "assets/img/projects/texgenie/d-stock.webp" },
+          { label: "Documents", title: "Filed against the order.", text: "Every document type from the information architecture.", fns: ["A list for each document type", "Preview without opening another app", "Filed against the order it belongs to"], img: "assets/img/projects/texgenie/d-docs.webp" },
+          { label: "Finance", title: "Markets, approvals, transactions.", text: "Every rupee, tied to its order.", fns: ["Cotton and currency trends", "Credit and debit at a glance", "A queue of approvals", "Every transaction tied to its order"], img: "assets/img/projects/texgenie/d-money.webp" },
+          { label: "Genie", title: "Ask your factory a question.", text: "Answers from the factory's own records.", fns: ["Ask in plain words: “Will PO 6522 ship on time?”", "Answers show their sources", "Genie offers the next step; a person takes it"], img: "assets/img/projects/texgenie/d-genie.webp" }
         ] }
       ] },
     { key: "genie", kicker: "AI", nav: "Genie", title: "Genie suggests. People decide.", paras: [
@@ -227,9 +250,10 @@ SITE.caseStudies["texgenie"] = {
       "Try it."
     ], quote: "",
       show: [ { type: "tgsuite", mode: "duo", title: "Both screens, one order", caption: "Press the big button on the phone and watch the desktop." } ] },
-    { key: "testing", kicker: "Testing", title: "Less waiting, same people.", paras: [
-      "I tested the prototype with the stakeholders using the think-aloud method. They were happy with it, said it would be more valuable once it was functional, and singled out documents and order tracking as the parts that would help most.",
-      "Their comments changed the design."
+    { key: "conclusion", kicker: "Testing and conclusion", nav: "Conclusion", title: "They wished it already existed.", paras: [
+      "I tested the prototype with the stakeholders using the think-aloud method. They cared less about how it looked than about what it did, singled out documents and order tracking as the parts that would help most, and wished something like it already existed. Their comments changed the design.",
+      "Why it was done: the industry's skilled work was being slowed down by the information around it. Plans, updates and records moved by phone call and paper, and nobody had designed software for the people who actually move an order through a factory.",
+      "How it was solved: by organising the work people already do instead of replacing them. A desktop for the office, a phone for the floor, one live record for every order, and Genie to write, warn and listen."
     ], quote: "",
       show: [
         { type: "table", title: "What testing changed", cols: ["What testers said", "What I changed"], rows: [
@@ -243,14 +267,7 @@ SITE.caseStudies["texgenie"] = {
           { title: "The floor reports once", text: "One tap or one voice note updates everyone who needs to know." },
           { title: "Problems surface early", text: "Issues from the floor, and Genie's warnings, reach the office while they can still be fixed." },
           { title: "Records stay with the order", text: "Bills, specs and inspection reports attach to the order they belong to." }
-        ] }
-      ] },
-    { key: "conclusion", kicker: "Conclusion", title: "They wished it already existed.", paras: [
-      "Why it was done: the industry's skilled work was being slowed down by the information around it. Plans, updates and records moved by phone call and paper, and nobody had designed software for the people who actually move an order through a factory.",
-      "How it was solved: by organising the work people already do instead of replacing them. A desktop for the office, a phone for the floor, one live record for every order, and Genie to write, warn and listen.",
-      "How it ended: the people I tested it with from the textile industry were happy with it. They cared less about how it looked than about what it did, and they wished something like it already existed, which says the need is real."
-    ], quote: "",
-      show: [
+        ] },
         { type: "causes", title: "What made it hard", items: [
           { title: "Every factory is different", text: "Owners asked to customise it to their own process. A product for the whole industry has to bend to each factory without breaking." },
           { title: "Skills on the floor vary", text: "The workforce's familiarity with apps varies a lot, so the floor app has to work with big type, plain words and voice." },
