@@ -86,19 +86,16 @@
 
   /* Bento thumbnail: a square made of six cells. The big cell is the cover;
      two small cells show `thumbs` images, or close-up crops of the cover. */
+  // A project thumbnail as a bento: the cover, and five small squares of the work itself. No labels.
+  /* Project thumbnail as a small bento: the cover, then three typed tiles picked per project in content/site.js
+     (a screen shown whole, a telling detail, and a wide look at the process). Where a project has no picture
+     for a slot, the tile shows its colours or its name instead of a crop of the cover. */
+  // A project thumbnail: the cover, nothing else
   function thumb(p) {
-    const img = p.cover, th = p.thumbs || [], det = p.details || ["82% 28%", "22% 78%"];
-    const detail = (i) => th[i] ? `<img src="${esc(th[i])}" alt="" loading="lazy">`
-      : img ? `<span class="b-zoom" style="background-image:url('${esc(img)}');background-position:${esc(det[i])}"></span>` : "";
-    return `<span class="bthumb${img ? "" : " ph"}" aria-hidden="true"><span class="bgrid">
-      <span class="b b-main">${img ? `<img src="${esc(img)}" alt="" loading="lazy" style="object-position:${esc(p.focus || "50% 50%")}">` : `<span class="b-ph"><span>${esc(p.title)}</span><em>Cover to come</em></span>`}</span>
-      <span class="b b-d1">${detail(0)}</span>
-      <span class="b b-disc">${dicon(p.discipline, 22)}<span>${esc(p.discipline)}</span></span>
-      <span class="b b-year"><b>${esc(p.sortYear || "—")}</b><span>${esc(p.acc)}</span></span>
-      <span class="b b-d2">${detail(1)}</span>
-      <span class="b b-go"><span>${esc(p.depth)}</span><i>↗</i></span>
-    </span></span>`;
+    const img = p.cover || p.hero;
+    return `<span class="pthumb${img ? "" : " ph"}" aria-hidden="true">${img ? `<img src="${esc(img)}" alt="" loading="lazy" decoding="async" style="object-position:${esc(p.focus || "50% 50%")}">` : `<span class="pt-ph">${esc(p.title)}</span>`}</span>`;
   }
+
   function card(p) {
     return `<a class="card" href="${href(p)}" data-reveal>${thumb(p)}
       <span class="row1"><span class="t">${esc(p.title)}</span><span class="mono muted">${esc(yearLabel(p))}</span></span>
@@ -112,7 +109,7 @@
     left: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10 3L5 8l5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     right: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
   };
-  const NAV = [["home", "Home"], ["archive", "Archive"], ["writing", "Writing"], ["about", "About"]];
+  const NAV = [["home", "Home"], ["ux-design", "UX Design"], ["xr-design", "XR Design"], ["archive", "Archive"], ["about", "About"]];
 
   /* ---------- shell ---------- */
   function shell(route) {
@@ -120,7 +117,7 @@
     return `<a class="skip" href="#main" data-skip>Skip to content</a>
     <header class="nav"><div class="wrap">
       <a class="wordmark" href="#home" aria-label="${esc(S.owner.name)}, home"><i aria-hidden="true"></i>${esc(S.owner.name)}</a>
-      <nav class="nav-links nav-pill" aria-label="Main">${NAV.map(([k, l]) => `<a href="#${k}"${top === k ? ' aria-current="page"' : ""}>${l}</a>`).join("")}<span class="nav-div" aria-hidden="true"></span><a class="nav-films" href="#films"${top === "films" ? ' aria-current="page"' : ""}><i class="rec" aria-hidden="true"></i><span>Films</span></a></nav>
+      <nav class="nav-links nav-pill" aria-label="Main">${NAV.map(([k, l]) => `<a href="#${k}"${top === k ? ' aria-current="page"' : ""}>${esc(l).replace(" Design", '<span class="nl-x">&nbsp;Design</span>').replace("Graphics &amp; ", '<span class="nl-x">Graphics &amp;&nbsp;</span>')}</a>`).join("")}<span class="nav-div" aria-hidden="true"></span><a class="nav-films" href="#films"${top === "films" ? ' aria-current="page"' : ""}><i class="rec" aria-hidden="true"></i><span>Films</span></a></nav>
       <div class="nav-tools">
         <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch light or dark">${icon.theme}</button>
         <button class="icon-btn menu-btn" type="button" data-menu aria-label="Open menu">${icon.menu}</button>
@@ -164,12 +161,15 @@
     const rest = ordered.filter((p) => !shown.has(p.id));
     const mq = S.marquee.map((m) => `<span>${esc(m)}</span><i aria-hidden="true"></i>`).join("");
     return `<main id="main">
-    <section class="hero h5"><div class="wrap h5-in">
-      <div class="h5-copy"><span class="h3-who mono"><i class="ah-dot" aria-hidden="true"></i>${esc(S.owner.name)} · ${esc(S.owner.role)}</span>
-        <h1>${esc(S.owner.headline)}</h1></div>
-      <div class="h5-stage">${orbitPx()}</div>
-      <div class="h5-ask">${askHero()}</div>
+    <section class="hero h6"><div class="h6-in">
+      <span class="h6-name" aria-hidden="true">SDR</span>
+      <div class="h6-stage">${orbitPx()}</div>
       ${heroSprites()}
+      <div class="wrap h6-foot">
+        <div class="h6-copy"><span class="h6-role">${esc(S.owner.role)}</span>
+          <h1>${hlEm(S.owner.headline)}</h1></div>
+        <div class="h6-side">${askHero()}</div>
+      </div>
     </div></section>
 
     <div class="marquee" aria-hidden="true"><div class="mq-track">${mq}${mq}</div></div>
@@ -202,10 +202,10 @@
   /* Areas of work on Home: the Work page's pinned frame. Scroll, and the room changes in place. */
   function areasStage() {
     const A2 = S.areas || [];
-    return `<section class="areas ar4" aria-label="Areas of work">
-      <div class="wk" data-wk style="--n:${A2.length + 1}"><div class="wk-pin">
+    return `<section class="areas ar4" id="sec-areas" aria-label="Areas of work">
+      <div class="wk" data-wk style="--n:${A2.length}"><div class="wk-pin">
         <span class="ar4-lab dot-label" aria-hidden="true">.areas of work</span>
-        ${A2.map((a, i) => wkPanel(a, i, A2.length + 1)).join("")}${archPanel(A2.length, A2.length + 1)}
+        ${A2.map((a, i) => wkPanel(a, i, A2.length)).join("")}
         <span class="wk-hint mono" aria-hidden="true">Scroll</span>
       </div></div>
     </section>`;
@@ -303,6 +303,11 @@
   }
 
   // The hero: my photo, redrawn as pixels that fly in and scatter from the pointer, with what I do circling my head
+  // Headline with the last two fields set in italic serif: "…, *Games*, and *Visual Media*"
+  function hlEm(t) {
+    const m = t.match(/^(.*?)(Games)(, and )(Visual Media)(.*)$/);
+    return m ? `${esc(m[1])}<em>${m[2]}</em>${esc(m[3])}<em>${m[4]}</em>${esc(m[5])}` : esc(t);
+  }
   function orbitPx() {
     const nodes = S.orbit.map((o, i) => {
       const attrs = o.facet ? ` href="#archive" data-facet="${o.facet}" data-value="${esc(o.value)}"` : o.href ? ` href="${o.href}"` : "";
@@ -313,20 +318,103 @@
       <svg class="rings" viewBox="0 0 600 600" aria-hidden="true"><g transform="rotate(-8 300 186)">
         <ellipse cx="300" cy="186" rx="282" ry="62"/><ellipse cx="300" cy="186" rx="208" ry="46"/><ellipse cx="300" cy="186" rx="140" ry="31"/></g></svg>
       <div class="glow" aria-hidden="true"></div>
-      <canvas class="me pix-me" role="img" aria-label="${esc(S.owner.name)}, drawn in pixels"></canvas>
+      <div class="holo-beam" aria-hidden="true"></div>
+      <canvas class="me pix-me holo" role="img" aria-label="A hologram of ${esc(S.owner.name)}: holding up a phone to shoot, then wearing a VR headset, then headphones"></canvas>
+      <div class="holo-base" aria-hidden="true"><i></i></div>
       <span class="me-bub mono" aria-live="polite"></span><span class="orb-hint mono" aria-hidden="true">Tap me · drag the ring</span>
       <ul class="nodes" aria-label="What I work on">${nodes}</ul>
     </div>`;
   }
+  /* The hologram: my photo stays put while the things I care about are projected onto me in turn:
+     a phone held up to shoot, a VR headset, then headphones. The gear is drawn here as plain generic shapes. */
+  // Each scene is my photo with one thing laid over it, taken from mock-ups lined up to the same photo
+  function holoScene(im, over) {
+    const c = document.createElement("canvas"); c.width = 580; c.height = 570; const g = c.getContext("2d");
+    g.drawImage(im, 90, 0, 580, 570, 0, 0, 580, 570);
+    if (over) g.drawImage(over, 0, 0, 580, 570);
+    return c;
+  }
+  function holoField(cv, scenes, o = {}) {
+    const ctx = cv.getContext("2d"); if (!ctx) return null;
+    const dpr = Math.min(2, devicePixelRatio || 1), isDark = () => (document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark";
+    const PAL = { dark: ["#0E3A7A", "#1653A8", "#1F6FD6", "#3B8BF0", "#62A7FF", "#8CC2FF", "#B9DBFF", "#E2F1FF"], light: ["#0B2A66", "#133A85", "#1C4FA6", "#2A66C4", "#3F7DD8", "#5A93E2", "#7FAEEC", "#A9C9F4"] };
+    let W = 0, H = 0, cell = 6, parts = [], cur = 0, raf = 0, mx = -9999, my = -9999, live = true, visible = true, burst = 0;
+    const build = () => {
+      W = cv.clientWidth; H = cv.clientHeight; if (!W || !H) return false;
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      cell = Math.max(4, Math.round(W / (W < 420 ? 84 : 100)));
+      const cols = Math.floor(W / cell), rows = Math.floor(H / cell), off = document.createElement("canvas"); off.width = cols; off.height = rows;
+      const oc = off.getContext("2d", { willReadFrequently: true }), w2 = rows * (580 / 570);
+      const grab = (c) => { oc.clearRect(0, 0, cols, rows); oc.drawImage(c, (cols - w2) / 2, 0, w2, rows); return oc.getImageData(0, 0, cols, rows).data; };
+      const data = scenes.map(grab), L = (d, i) => (0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2]) / 255;
+      // one tone curve, taken from my photo, for every scene, so my face never shifts
+      const cdf = new Float32Array(256); let tot = 0; const d0 = data[0];
+      for (let i = 0; i < d0.length; i += 4) if (d0[i + 3] >= 120) { cdf[(L(d0, i) * 255) | 0]++; tot++; }
+      let a = 0; for (let k = 0; k < 256; k++) { a += cdf[k]; cdf[k] = a / Math.max(1, tot); }
+      const old = parts; parts = [];
+      for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+        const i = (y * cols + x) * 4, ls = data.map((d) => d[i + 3] < 120 ? -1 : (d === d0 || (Math.abs(d[i] - d0[i]) + Math.abs(d[i + 1] - d0[i + 1]) + Math.abs(d[i + 2] - d0[i + 2]) < 18 && d0[i + 3] >= 120)) ? cdf[(L(d, i) * 255) | 0] * .8 : L(d, i) < .1 ? -1 : 2 + (L(d, i) < .3 ? .12 : .72 + .28 * L(d, i)));
+        if (ls.every((v) => v < 0)) continue;
+        const hx = x * cell, hy = y * cell;
+        parts.push({ hx, hy, ls, x: reduced || old.length ? hx : hx + (Math.random() - .5) * W * .9, y: reduced || old.length ? hy : hy + H * (.3 + Math.random() * .7), vx: 0, vy: 0, s: 0, l: ls[cur], t: performance.now() + (reduced || old.length ? 0 : ((rows - y) / rows) * 700 + Math.random() * 420) });
+      }
+      kick(); return true;
+    };
+    const show = (k) => {
+      const prev = cur; cur = k; const t0 = performance.now();
+      parts.forEach((p) => { if (Math.abs(p.ls[prev] - p.ls[k]) < .02) return; p.t = t0 + (p.hy / H) * 520 + Math.random() * 120; p.sw = true; });
+      kick();
+    };
+    const draw = (now) => {
+      raf = 0; if (!cv.isConnected) return;
+      const dark = isDark(), P = dark ? PAL.dark : PAL.light, n = P.length, h = cell / 2, R = 64, R2 = R * R; let moving = false;
+      // tones of 2 and up are gear laid over the photo; in light mode gear is drawn dark and solid so it reads on white
+      const ci = (v) => Math.round(Math.min(1, Math.max(0, v >= 2 ? (dark ? v - 2 : 1 - (v - 2)) : v)) * (n - 1));
+      ctx.clearRect(0, 0, W, H); ctx.globalCompositeOperation = dark ? "lighter" : "source-over";
+      const by = P.map(() => []);
+      for (const p of parts) {
+        if (now < p.t) { moving = true; if (p.s > .04 && !p.sw) by[ci(p.l)].push(p); else if (p.sw && p.s > .04) by[ci(p.l)].push(p); continue; }
+        if (p.sw) { p.sw = false; p.l = p.ls[cur]; p.x += (Math.random() - .5) * cell * 3; p.y -= cell * (1 + Math.random() * 2); }
+        else if (p.l !== p.ls[cur] && p.s < .05) p.l = p.ls[cur];
+        let ax = (p.hx - p.x) * .08, ay = (p.hy - p.y) * .08; const dx = p.x - mx, dy = p.y - my, d2 = dx * dx + dy * dy;
+        if (d2 < R2) { const dd = Math.sqrt(d2) || 1, f = (1 - dd / R) * 8; ax += (dx / dd) * f; ay += (dy / dd) * f; }
+        if (burst) { const bx = p.x - burst.x, by2 = p.y - burst.y, bd = Math.hypot(bx, by2) || 1; if (bd < 240) { const f = (1 - bd / 240) * 26; ax += (bx / bd) * f; ay += (by2 / bd) * f - 6; } }
+        p.vx = (p.vx + ax) * .76; p.vy = (p.vy + ay) * .76; p.x += p.vx; p.y += p.vy;
+        const L0 = p.ls[cur], goal = L0 < 0 ? 0 : L0 >= 2 ? (dark ? .3 + .66 * (L0 - 2) : .3 + .62 * (L0 - 2)) : dark ? .3 + .66 * L0 : .34 + .58 * (1 - L0); p.s += (goal - p.s) * .14;
+        if (Math.abs(p.vx) + Math.abs(p.vy) > .03 || Math.abs(goal - p.s) > .01) moving = true;
+        if (p.s < .04) continue;
+        by[ci(p.l)].push(p);
+      }
+      burst = 0;
+      by.forEach((arr, c) => { if (!arr.length) return; ctx.fillStyle = P[c]; ctx.beginPath(); for (const p of arr) { const r = h * p.s; ctx.moveTo(p.x + h + r, p.y + h); ctx.arc(p.x + h, p.y + h, r, 0, 6.2832); } ctx.fill(); });
+      ctx.globalCompositeOperation = "source-over";
+      if ((moving || mx > -999) && visible) raf = requestAnimationFrame(draw);
+    };
+    const kick = () => { if (!raf && live) raf = requestAnimationFrame(draw); };
+    const host = o.host || cv, mv = (e) => { const r = cv.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; kick(); }, lv = () => { mx = my = -9999; kick(); };
+    host.addEventListener("pointermove", mv); host.addEventListener("pointerleave", lv);
+    let rt; const rs = () => { clearTimeout(rt); rt = setTimeout(() => build(), 160); };
+    addEventListener("resize", rs); const th = () => kick(); document.addEventListener("themechange", th);
+    const io = "IntersectionObserver" in window ? new IntersectionObserver(([en]) => { visible = en.isIntersecting; if (visible) kick(); }) : null; io && io.observe(cv);
+    cleanup.push(() => { live = false; cancelAnimationFrame(raf); removeEventListener("resize", rs); document.removeEventListener("themechange", th); io && io.disconnect(); host.removeEventListener("pointermove", mv); host.removeEventListener("pointerleave", lv); });
+    build();
+    return { show, burst: (x, y) => { burst = { x, y }; kick(); }, get visible() { return visible; } };
+  }
   function pxPortrait() {
     const orb = $("#orbit.has-px"), cv = orb && $(".pix-me", orb); if (!cv || !S.owner.orbitPhoto) return;
-    const bub = $(".me-bub", orb), LINES = ["Hello!", "Hi, I'm Srijith", "UX, XR, games and films", "Thanks for stopping by", "Okay, that tickles"];
-    let pf = null, li = 0;
-    const im = new Image(); im.decoding = "async";
-    im.onload = () => { if (!cv.isConnected) return; pf = pixelField(cv, im, { crop: [90, 0, 580, 570], cell: (W) => Math.max(4, Math.round(W / 92)), radius: 64, force: 8, host: orb }); };
-    im.src = S.owner.orbitPhoto;
-    cv.addEventListener("click", (e) => { haptic("tick"); const r = cv.getBoundingClientRect(); pf && pf.burst(e.clientX - r.left, e.clientY - r.top);
-      if (bub) { bub.textContent = LINES[li++ % LINES.length]; bub.classList.remove("on"); void bub.offsetWidth; bub.classList.add("on"); } });
+    const bub = $(".me-bub", orb), NAMES = ["Hi, I'm Srijith", "I shoot videos", "I build in XR", "Audiophile"];
+    const load = (src) => new Promise((ok) => { const i = new Image(); i.decoding = "async"; i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
+    const dir = S.owner.orbitPhoto.replace(/[^/]*$/, "");
+    Promise.all([S.owner.orbitPhoto, dir + "holo-phone.webp", dir + "holo-headset.webp", dir + "holo-headphones.webp"].map(load)).then(([im, ...gear]) => {
+      if (!cv.isConnected || !im) return;
+      const hf = holoField(cv, [holoScene(im), ...gear.map((g) => holoScene(im, g))], { host: orb });
+      if (!hf) return;
+      let k = 0;
+      const say = (t) => { if (!bub) return; bub.textContent = t; bub.classList.remove("on"); void bub.offsetWidth; bub.classList.add("on"); };
+      const next = () => { if (!cv.isConnected) return; if (hf.visible && !document.hidden) { k = (k + 1) % 4; hf.show(k); orb.dataset.holo = k; } tm = setTimeout(next, k === 0 ? 3000 : 2800); };
+      let tm = reduced ? 0 : setTimeout(next, 3600); cleanup.push(() => clearTimeout(tm));
+      cv.addEventListener("click", (e) => { haptic("tick"); const r = cv.getBoundingClientRect(); hf.burst(e.clientX - r.left, e.clientY - r.top); say(NAMES[k]); });
+    });
   }
 
   // The hero: me, standing in front of a hand of real project covers, one card per kind of work
@@ -384,6 +472,19 @@
   const areaOf = (slug) => (S.areas || []).find((a) => a.slug === slug);
   const inArea = (a, p) => a.disciplines.includes(p.discipline) || (p.also || []).some((d) => a.disciplines.includes(d));
   // A project on a discipline page: the bento thumbnail made small, with its name and one line beside it
+  // A project as a bento: the picture, the problem, how I went about it, two pictures from the work, and where to read it
+  function bento(p, i) {
+    const b = (S.bento || {})[p.id]; if (!b) return areaTile(p, false);
+    const dir = `assets/img/projects/${p.id}/`, pics = (b.pics || []).map((f) => dir + f);
+    return `<a class="bn${i % 2 ? " flip" : ""}${pics.length ? "" : " nopics"}" href="${href(p)}" data-reveal aria-label="${esc(p.title)}">
+      <span class="bn-main">${p.cover ? `<img src="${esc(p.cover)}" alt="" loading="lazy" style="object-position:${esc(p.focus || "50% 50%")}">` : ""}</span>
+      <span class="bn-t bn-prob"><em>Problem</em><span>${esc(b.problem)}</span></span>
+      <span class="bn-t bn-how"><em>How</em><span>${esc(b.how)}</span></span>
+      <span class="bn-t bn-both"><em>Problem</em><span>${esc(b.problem)}</span><em>How</em><span>${esc(b.how)}</span></span>
+      ${pics.map((src, k) => `<span class="bn-pic bn-p${k + 1}"><img src="${esc(src)}" alt="" loading="lazy"></span>`).join("")}
+      <span class="bn-name"><b>${esc(p.title)}</b><span>${esc(p.outcome || p.summary)}</span><i aria-hidden="true">→</i></span>
+    </a>`;
+  }
   function areaTile(p, wide) {
     return `<a class="atile${wide ? " wide" : ""}" href="${href(p)}" data-reveal>${thumb(p)}
       <span class="pt-meta"><span class="mono pt-k">${wide ? "Start here · " : ""}${esc(p.discipline)} · ${esc(yearLabel(p))}</span><b class="pt-n">${esc(p.title)}</b><span class="pt-s">${esc(p.summary)}</span>${wide && p.outcome ? `<span class="pt-o">${esc(p.outcome)}</span>` : ""}
@@ -435,6 +536,7 @@
   function xrRoom(a) {
     const ps = (a.projects || []).map((id) => byId[id]).filter((p) => p && !p.hidden).slice(0, 5), n = ps.length;
     return `<div class="xroom" data-xroom style="--n:${n}">
+      <div class="xr-sky" aria-hidden="true"><svg viewBox="0 0 1200 200" preserveAspectRatio="none"><path class="r1" d="M0 140 L90 96 L170 122 L260 70 L340 110 L430 60 L520 104 L600 78 L690 118 L780 64 L870 100 L960 74 L1050 112 L1130 88 L1200 104 V200 H0Z"/><path class="r2" d="M0 160 L120 124 L230 150 L330 118 L460 150 L560 128 L700 156 L820 126 L940 152 L1060 130 L1200 150 V200 H0Z"/></svg></div>
       <div class="xr-floor" aria-hidden="true"></div>
       <div class="xr-ring">${ps.map((p, i) => `<a class="xr-pan" href="${href(p)}" style="--i:${i};--a:${((i - (n - 1) / 2) * 30).toFixed(1)}deg">
         <span class="xr-pm">${p.cover ? `<img src="${esc(p.cover)}" alt="" loading="lazy" style="object-position:${esc(p.focus || "50% 50%")}">` : ""}</span>
@@ -466,6 +568,84 @@
     el.addEventListener("click", done); const t = setTimeout(done, 1900 * k);
     cleanup.push(() => { clearTimeout(t); el.remove(); });
   }
+  /* XR Design, presented the way headset makers present their platforms: a room of floating windows to open with,
+     the ways you talk to a headset, then each project as a window that grows until it fills your view. */
+  const XR_INPUTS = [["Look", "Eyes aim. What you look at is what you point at, so targets sit where eyes rest.", "eye"], ["Pinch", "Hands select. Fingers meet to click, so nothing needs a controller.", "hand"], ["Speak", "Voice for the long things: names, notes, search.", "voice"], ["Move", "The body is the camera. Content stays put in the room as you walk.", "move"]];
+  const XR_IC = {
+    eye: '<svg viewBox="0 0 48 48"><path d="M4 24s7-12 20-12 20 12 20 12-7 12-20 12S4 24 4 24z"/><circle cx="24" cy="24" r="6"/><path d="M24 4v4M24 40v4"/></svg>',
+    hand: '<svg viewBox="0 0 48 48"><path d="M16 26V12a3 3 0 0 1 6 0v10M22 20V9a3 3 0 0 1 6 0v12M28 21v-8a3 3 0 0 1 6 0v15c0 8-5 14-12 14s-11-4-14-10l-3-6a3 3 0 0 1 5-3l4 5"/></svg>',
+    voice: '<svg viewBox="0 0 48 48"><rect x="18" y="6" width="12" height="22" rx="6"/><path d="M10 24a14 14 0 0 0 28 0M24 38v6"/></svg>',
+    move: '<svg viewBox="0 0 48 48"><circle cx="24" cy="8" r="4"/><path d="M24 14v14l-6 14M24 28l6 14M16 22l8-6 8 6"/><ellipse cx="24" cy="44" rx="16" ry="3"/></svg>'
+  };
+  /* XR page opener: a passthrough room you can look around. The pointer is your head (the room turns with it) and
+     your eyes (a soft gaze ring; whatever it rests on lifts toward you). Click to pinch, and the window opens. */
+  const XR_SLOTS = [[-33, 2, -220, 16], [-11, 10, -40, 6], [11, 0, -40, -6], [33, 8, -220, -16], [0, -46, -560, 0]];
+  function xrSpace(a, ps) {
+    return `<div class="xs" data-xs style="--n:${ps.length}">
+      <div class="xs-room" aria-hidden="true"><i class="xs-floor"></i><i class="xs-wall"></i><i class="xs-win-l"></i><i class="xs-sofa"></i><i class="xs-lamp"></i></div>
+      <div class="xs-stage">${ps.map((p, i) => { const [x, y, z, r] = XR_SLOTS[i % XR_SLOTS.length], im = p.cover || p.hero;
+        return `<a class="xs-w" href="${href(p)}" style="--x:${x}vw;--y:${y}%;--z:${z}px;--r:${r}deg;--i:${i}" data-xs-w>
+          <span class="xs-v">${im ? `<img src="${esc(im)}" alt="" loading="lazy" style="object-position:${esc(p.focus || "50% 50%")}">` : `<span class="xs-none mono">Images coming</span>`}</span>
+          <span class="xs-bar"><b>${esc(p.title)}</b><em>${esc(p.discipline === "Film" ? "360° film" : p.discipline === "Game" ? "VR game" : "Mixed reality")}</em></span>
+          <span class="xs-grab" aria-hidden="true"></span></a>`; }).join("")}</div>
+      <span class="xs-gaze" aria-hidden="true"></span>
+      <div class="xs-hint mono" aria-hidden="true"><span class="xs-h-look">Move to look around</span><span class="xs-h-pinch">Click to pinch open</span></div>
+    </div>`;
+  }
+  function xrSpaceFx() {
+    const r = $("[data-xs]"); if (!r) return;
+    const st = $(".xs-stage", r), gz = $(".xs-gaze", r), ws = $$("[data-xs-w]", r);
+    let tx = 0, ty = 0, x = 0, y = 0, gx = -999, gy = -999, raf = 0, on = true, live = false, t0 = performance.now(), cur = null;
+    const mv = (e) => { const b = r.getBoundingClientRect(); tx = (e.clientX - b.left) / b.width - .5; ty = (e.clientY - b.top) / b.height - .5; gx = e.clientX - b.left; gy = e.clientY - b.top; live = true; r.classList.add("live"); };
+    const lv = () => { live = false; r.classList.remove("live"); if (cur) cur.classList.remove("gaze"); cur = null; };
+    r.addEventListener("pointermove", mv); r.addEventListener("pointerleave", lv);
+    const loop = (now) => { raf = requestAnimationFrame(loop); if (!on) return;
+      const ix = live ? tx : Math.sin((now - t0) / 4200) * .22, iy = live ? ty : Math.cos((now - t0) / 5200) * .1;
+      x += (ix - x) * .07; y += (iy - y) * .07;
+      st.style.transform = `rotateY(${(x * 16).toFixed(2)}deg) rotateX(${(-y * 8).toFixed(2)}deg)`;
+      r.style.setProperty("--px", x.toFixed(3)); r.style.setProperty("--py", y.toFixed(3));
+      if (live) { gz.style.transform = `translate(${gx}px, ${gy}px)`; const el = document.elementFromPoint(r.getBoundingClientRect().left + gx, r.getBoundingClientRect().top + gy), w = el && el.closest("[data-xs-w]");
+        if (w !== cur) { if (cur) cur.classList.remove("gaze"); cur = w; if (cur) { cur.classList.add("gaze"); haptic("tick"); } } } };
+    ws.forEach((w) => w.addEventListener("click", (e) => { if (reduced) return; e.preventDefault(); const h = w.getAttribute("href"); w.classList.add("pinch"); r.classList.add("pinched"); setTimeout(() => { location.hash = h; }, 520); }));
+    const io = "IntersectionObserver" in window ? new IntersectionObserver(([en]) => { on = en.isIntersecting; }) : null; io && io.observe(r);
+    if (!reduced) raf = requestAnimationFrame(loop);
+    requestAnimationFrame(() => r.classList.add("in"));
+    cleanup.push(() => { cancelAnimationFrame(raf); io && io.disconnect(); });
+  }
+  function xrPage(a, lead) {
+    const ch = lead.map((p, i) => { const b = (S.bento || {})[p.id] || {}, im = p.cover || p.hero;
+      return `<section class="xp-ch" data-xp style="--i:${i}">
+        <div class="xp-pin">
+          <div class="xp-env" aria-hidden="true">${im ? `<img src="${esc(im)}" alt="" loading="lazy">` : ""}</div>
+          <div class="xp-head"><span class="xp-k mono">${pad2(i + 1)} · ${esc(p.discipline === "Film" ? "360° film" : p.discipline === "Game" ? "VR game" : "XR")} · ${esc(yearLabel(p))}</span><h2>${esc(p.title)}.</h2><p>${esc(p.summary)}</p></div>
+          <a class="xp-win" href="${href(p)}" aria-label="Open ${esc(p.title)}">
+            <span class="xp-bar"><i></i><b>${esc(p.title)}</b><span class="xp-open">Open</span></span>
+            <span class="xp-view">${im ? `<img src="${esc(im)}" alt="" loading="lazy" style="object-position:${esc(p.focus || "50% 50%")}">` : `<span class="xp-none mono">Images coming</span>`}</span>
+          </a>
+          <span class="xp-grab" aria-hidden="true"></span>
+        </div>
+        <div class="wrap xp-drawers">
+          ${b.problem ? `<div class="xp-d"><em>The problem</em><p>${esc(b.problem)}</p></div>` : ""}
+          ${b.how ? `<div class="xp-d"><em>What I made</em><p>${esc(b.how)}</p></div>` : ""}
+          <div class="xp-d xp-d-go"><em>Made with</em><p>${esc([].concat(p.tools || []).join(", ") || p.discipline)}</p><a class="btn" href="${href(p)}">${isCase(p) ? "Read the case study" : "See the project"} <span aria-hidden="true">→</span></a></div>
+        </div>
+      </section>`; }).join("");
+    const inputs = `<section class="xp-in wrap" data-reveal><div class="xp-in-h"><span class="dot-label">.designing for a headset</span><h2>Four ways people talk to a headset. I design for all of them.</h2></div>
+      <div class="xp-in-g">${XR_INPUTS.map(([t, d, k]) => `<div class="xp-in-i"><span class="xp-ic" aria-hidden="true">${XR_IC[k]}</span><b>${esc(t)}</b><p>${esc(d)}</p></div>`).join("")}</div></section>`;
+    return `<div class="xp-chs">${ch}</div>`;
+  }
+  function xrScroll() {
+    const cs = $$("[data-xp]"); if (!cs.length) return;
+    // Scroll sets a target; the window eases toward it every frame, so the growth glides instead of stepping
+    const st = cs.map((c) => ({ c, pin: c.querySelector(".xp-pin"), dr: c.querySelector(".xp-drawers"), t: 0, v: 0 }));
+    let raf = 0;
+    const read = () => { const vh = innerHeight; st.forEach((o) => { const r = o.c.getBoundingClientRect(), span = Math.max(1, o.c.offsetHeight - o.dr.offsetHeight - vh);
+      o.t = Math.max(0, Math.min(1, -r.top / span)); }); };
+    const ease = (u) => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+    const loop = () => { raf = requestAnimationFrame(loop); read(); st.forEach((o) => { const d = o.t - o.v; if (Math.abs(d) < .0005) return; o.v += d * .14; o.pin.style.setProperty("--p", ease(o.v).toFixed(4)); }); };
+    raf = requestAnimationFrame(loop); cleanup.push(() => cancelAnimationFrame(raf));
+  }
+
   function areaPage(a) {
     const lead = (a.projects || []).map((id) => byId[id]).filter((p) => p && !p.hidden);
     const rest = a.more === false ? [] : (a.more || []).map((id) => byId[id]).filter((p) => p && !p.hidden);
@@ -474,7 +654,7 @@
     const head = `<section class="area-hero"><div class="wrap area-hero-in">
         <div class="area-copy"><span class="dot-label">.${esc(a.label.toLowerCase())}</span><h1>${esc(a.label)}.</h1><p class="lead">${esc(a.line)}</p>
           ${a.process ? `<ol class="area-process">${a.process.map((x, i) => `<li><span class="mono">${pad2(i + 1)}</span>${esc(x)}</li>`).join("")}</ol>` : ""}</div>
-        ${a.how ? howBoard(a) : a.key === "xr" ? xrRoom(a) : a.key === "gg" ? `<div class="area-hand">${wkGg(a, workList(a))}</div>` : media ? `<div class="area-media" aria-hidden="true">${media}</div>` : ""}
+        ${a.key === "ux" ? "" : a.how ? howBoard(a) : a.key === "xr" ? xrSpace(a, lead.filter((p) => (a.work || []).includes(p.id)).concat(lead.filter((p) => !(a.work || []).includes(p.id)))) : a.key === "gg" ? `<div class="area-hand">${wkGg(a, workList(a))}</div>` : media ? `<div class="area-media" aria-hidden="true">${media}</div>` : ""}
       </div></section>`;
     const curTile = "";
     const cur = S.current, curOld = false
@@ -482,12 +662,14 @@
     const wall = `<section class="wrap area-wall" aria-label="${esc(a.label)} work">${lead.map((p, i) => { const im = p.wall || p.cover || p.hero; return `<a class="aw-tile t${i}${im ? "" : " empty"}" href="${href(p)}" data-reveal>
         ${im ? `<img src="${esc(im)}" alt="" loading="lazy" style="object-position:${esc(p.focus || "50% 50%")}">` : `<span class="aw-ph mono">Images coming</span>`}
         <span class="aw-cap"><span class="mono">${esc(p.discipline)} · ${esc(yearLabel(p))}</span><b>${esc(p.title)}</b><span>${esc(p.summary)}</span></span></a>`; }).join("")}</section>`;
-    const lists = `<section class="wrap area-list" aria-label="${esc(a.label)} projects"><div class="pt-grid">${lead.map((p, i) => areaTile(p, i === 0 && a.leadWide)).join("")}${curTile}</div></section>`;
+    const lists = `<section class="wrap area-list" aria-label="${esc(a.label)} projects"><div class="uxg n${lead.length}">${lead.map((p, i) => { const u = UXR[p.id] || [wkKind(p), p.summary]; return `<a class="uxg-c c${i}" href="${href(p)}" data-reveal style="--i:${i}">${thumb(p)}
+        <span class="uxg-t"><span class="mono">${esc(u[0])} · ${esc(yearLabel(p))}</span><b>${esc(p.title)}</b><span>${esc(u[1] || p.summary)}</span></span></a>`; }).join("")}</div></section>
+      ${a.key === "ux" && a.how ? `<section class="wrap ux-how" aria-label="How I work">${howBoard(a)}</section>` : ""}`;
     const more = rest.length ? `<section class="wrap area-else" data-reveal><span class="dot-label">.everything else</span><p>${rest.map((p, i) => `<span class="ae-i"><a href="${href(p)}">${esc(p.title)}</a>${i < rest.length - 1 ? '<span aria-hidden="true">/</span>' : ""}</span>`).join(" ")}</p></section>` : "";
     const others = S.areas.filter((x) => x !== a);
-    return `<main id="main" class="area-page area-${esc(a.key)}">
+    return `<main id="main" class="area-page area-${esc(a.key)}${a.key === "ux" ? " ux-compact" : ""}">
       ${head}
-      ${a.key === "gg" ? wall : lists}
+      ${a.key === "gg" ? wall : a.key === "xr" ? xrPage(a, lead) : lists}
       ${more}
       <section class="wrap area-next" data-reveal>
         <div><span class="dot-label">.keep exploring</span><h2>Want the whole list?</h2><p class="muted">Every project, newest first, with filters and search.</p></div>
@@ -499,18 +681,20 @@
   /* ---------- WORK: three rooms, one scroll each. UX on a design canvas, XR in a headset room,
      Graphics and Games as a hand of cards. Four projects in each; the rest live in the archive. ---------- */
   const workList = (a) => (a.work || a.projects || []).map((id) => byId[id]).filter((p) => p && !p.hidden).slice(0, 4);
-  function wkKind(p) { return { UX: "Case study", XR: "XR", Game: "Game", Film: "360° film", Visual: "Worldbuilding", Physical: "Board game" }[p.discipline] || p.discipline; }
+  function wkKind(p) { return { UX: "Case study", XR: "XR", Game: "Game", Film: "360° film", Visual: "Graphic design", Physical: "Board game" }[p.discipline] || p.discipline; }
+  // Short labels for the home UX room: what kind of product, and the one line that says what it does
+  const UXR = { texgenie: ["ERP · Home textiles", "A factory's orders, looms and stock in one place"], dignity: ["Research · Public health", "Designing for a problem people find hard to say out loud"], shoetime: ["Mobile commerce", "Shoe shopping that gets the fit right first time"], "gpay-wrist": ["Wearables · Payments", "Paying with UPI from the wrist, no phone needed"] };
   function wkUx(a, ps) {
-    return `<div class="wk-canvas" data-wk-canvas>
-      <div class="wkc-bar mono" aria-hidden="true"><span><i></i><i></i><i></i></span><span>ux-design.fig</span><span>100%</span></div>
-      <div class="wkc-board">${ps.map((p, i) => `<a class="wkc-f f${i}" href="${href(p)}" data-wkf="${i}">
-          <span class="wkc-lab mono">Frame · ${esc(p.title)}</span>
-          <span class="wkc-img">${p.cover ? `<img src="${esc(p.cover)}" alt="" loading="lazy" style="object-position:${esc(p.focus || "50% 50%")}">` : ""}</span>
-          <span class="wkc-cap"><b>${esc(p.title)}</b><em>${esc(p.summary)}</em></span>
-          <i class="hb-h tl"></i><i class="hb-h tr"></i><i class="hb-h bl"></i><i class="hb-h br"></i></a>`).join("")}
-        <span class="wkc-cur" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M2 1l11 6.5-5 1.2L5.6 14z"/></svg><em>${esc(S.owner.name.split(" ")[0])}</em></span>
-        <span class="wkc-note n2" aria-hidden="true">real problems</span>
-      </div></div>`;
+    return `<div class="wk-ux2"><span class="wux-deco" aria-hidden="true">
+        <span class="wux-note">real problems, real people</span>
+        <span class="wux-note n2">talk to them<br>before you draw</span>
+        <span class="wux-note n3">how might we…?</span>
+        <span class="wux-note n4">v2 after testing ✓</span>
+        <span class="wux-tag t1">research</span><span class="wux-tag t2">prototype</span><span class="wux-tag t3">test</span>
+        <span class="wux-cur"><svg viewBox="0 0 16 16"><path d="M2 1l11 6.5-5 1.2L5.6 14z"/></svg><em>${esc(S.owner.name.split(" ")[0])}</em></span>
+      </span>${ps.map((p, i) => { const u = UXR[p.id] || [p.context || "", p.summary]; return `<a class="wux-c c${i}" href="${href(p)}">
+        <span class="wux-img">${p.cover ? `<img src="${esc(p.cover)}" alt="" loading="lazy">` : ""}</span>
+        <span class="wux-cap"><span class="wux-k">${esc(u[0])}</span><b>${esc(p.title)}</b><em>${esc(u[1])}</em></span><span class="wux-go" aria-hidden="true">→</span></a>`; }).join("")}</div>`;
   }
   // XR, presented the way a headset would: floating glass windows in a room, an ornament to switch between them, a dock below
   function wkXr(a, ps) {
@@ -609,8 +793,18 @@
       tabs.forEach((t, i) => t.addEventListener("click", () => { focus(i); haptic("tick"); }));
       const cl = $(".vx-clock", r); if (cl) { const d = new Date(); cl.textContent = `${pad2(d.getHours())}:${pad2(d.getMinutes())}`; }
       focus(0);
-      if (reduced || !matchMedia("(pointer: fine)").matches) return;
+      // drag the windows sideways to move between projects
       const sp = $(".vx-space", r);
+      let dx0 = null, dx = 0, dragged = false;
+      sp.style.touchAction = "pan-y";
+      sp.addEventListener("pointerdown", (e) => { if (e.button) return; dx0 = e.clientX; dx = 0; dragged = false; });
+      addEventListener("pointermove", (e) => { if (dx0 === null) return; dx = e.clientX - dx0; if (Math.abs(dx) > 6) { dragged = true; r.classList.add("dragging"); sp.style.setProperty("--dx", (dx * .35).toFixed(1) + "px"); } });
+      const up = () => { if (dx0 === null) return; if (Math.abs(dx) > 50) { focus(cur + (dx < 0 ? 1 : -1)); haptic("tick"); } dx0 = null; r.classList.remove("dragging"); sp.style.setProperty("--dx", "0px"); };
+      addEventListener("pointerup", up); addEventListener("pointercancel", up);
+      sp.addEventListener("click", (e) => { if (dragged) { e.preventDefault(); e.stopPropagation(); dragged = false; } }, true);
+      sp.addEventListener("dragstart", (e) => e.preventDefault());
+      cleanup.push(() => { removeEventListener("pointerup", up); removeEventListener("pointercancel", up); });
+      if (reduced || !matchMedia("(pointer: fine)").matches) return;
       r.addEventListener("pointermove", (e) => { const b = r.getBoundingClientRect(); const x = (e.clientX - b.left) / b.width - .5, y = (e.clientY - b.top) / b.height - .5; sp.style.setProperty("--ry", (x * 10).toFixed(2) + "deg"); sp.style.setProperty("--rx", (-y * 6).toFixed(2) + "deg"); });
       r.addEventListener("pointerleave", () => { sp.style.setProperty("--ry", "0deg"); sp.style.setProperty("--rx", "0deg"); });
     });
@@ -757,9 +951,18 @@
   }
   function askHero() {
     return `<form class="ask ask-hero ask-mini" role="search" data-ask>
-      <label for="ask-q" class="am-l mono"><i class="ah-dot" aria-hidden="true"></i>What are you looking for? Name the kind of work.</label>
+      <label for="ask-q" class="am-l"><i class="ah-dot" aria-hidden="true"></i>What are you looking for? Name the kind of work.</label>
       <div class="ask-box"><input id="ask-q" name="q" type="text" placeholder="e.g. ${esc(ASK_EXAMPLES[0])}" autocomplete="off" enterkeyhint="go"><button class="btn" type="submit">Show me</button></div>
       <div class="ask-chips">${ASK_CHIPS.map(([l, q]) => `<button type="button" class="pill" data-ask-chip="${esc(q)}">${esc(l)}</button>`).join("")}</div>
+    </form>`;
+  }
+  // The home search, as one quiet bar: same question, same examples
+  function askBar() {
+    return `<form class="askbar" role="search" data-ask>
+      <label for="ask-q" class="ab-l">What are you looking for? Name the kind of work.</label>
+      <div class="ab-chips"><span class="ab-try">Try</span>${ASK_CHIPS.map(([l, q]) => `<button type="button" class="ab-chip" data-ask-chip="${esc(q)}">${esc(l)}</button>`).join("")}</div>
+      <div class="ab-box"><svg class="ab-ic" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <input id="ask-q" name="q" type="text" placeholder="e.g. ${esc(ASK_EXAMPLES[0])}" autocomplete="off" enterkeyhint="go"><button class="ab-go" type="submit">Show me <span aria-hidden="true">→</span></button></div>
     </form>`;
   }
   /* ---- Pixel art: little bitmaps drawn as SVG squares ---- */
@@ -782,13 +985,14 @@
     return `<div class="hero-sprites" aria-hidden="true">${s.map(([k, x, y, i]) => `<span class="hs-s" style="--x:${x}%;--y:${y}%;--i:${i}">${pxIcon(k)}</span>`).join("")}</div>`;
   }
   /* ---- Pixel fields: an image or a line of text, drawn as squares that fly in and move away from the pointer ---- */
-  const PIX_PAL = { light: ["#071B3A", "#0D3A80", "#1E5FC0", "#3F82E6", "#7FB1F5", "#BFD7F8"], dark: ["#10203A", "#17407A", "#2662B8", "#3E86EE", "#86B9FF", "#DCEBFF"], ink: ["#123a78", "#1F6FD6", "#3E86EE", "#6FAEFF", "#B6D6FF", "#F4F7FB"] };
+  const PIX_PAL = { light: ["#071B3A", "#0D3A80", "#1E5FC0", "#3F82E6", "#7FB1F5", "#BFD7F8"], dark: ["#10203A", "#17407A", "#2662B8", "#3E86EE", "#86B9FF", "#DCEBFF"], toneLight: ["#06173A", "#0B2D66", "#134592", "#1E5FC0", "#3A7BDB", "#6A9FEA", "#A3C5F5", "#D8E7FB"], tone: ["#0C2550", "#123A78", "#1A54A8", "#2A6FD0", "#4A8CEB", "#74A9F4", "#A6C9FA", "#D6E7FF"], ink: ["#123a78", "#1F6FD6", "#3E86EE", "#6FAEFF", "#B6D6FF", "#F4F7FB"] };
   const BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
   function pixelField(cv, src, o = {}) {
     const ctx = cv.getContext("2d"); if (!ctx) return;
     let parts = [], W = 0, H = 0, cell = 8, raf = 0, t0 = 0, mx = -9999, my = -9999, live = true, visible = true, burst = 0;
     const dpr = Math.min(2, devicePixelRatio || 1);
-    const pal = () => o.palette ? PIX_PAL[o.palette] : PIX_PAL[(document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark" ? "dark" : "light"];
+    const isDark = () => (document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark";
+    const pal = () => o.halftone ? (isDark() ? PIX_PAL.tone : PIX_PAL.toneLight) : o.palette ? PIX_PAL[o.palette] : PIX_PAL[(document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark" ? "dark" : "light"];
     const build = () => {
       W = cv.clientWidth; H = cv.clientHeight; if (!W || !H) return false;
       cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -805,10 +1009,10 @@
       for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
         const i = (y * cols + x) * 4; if (d[i + 3] < 120) continue;
         const lum = src.text ? 0.55 + 0.45 * ((x * 7 + y * 3) % 11) / 10 : cdf[Math.min(255, (L(i) * 255) | 0)];
-        const v = lum * (n - 1) + (BAYER[y % 4][x % 4] / 16 - 0.5) * 0.9;
+        const v = lum * (n - 1) + (o.halftone ? 0 : (BAYER[y % 4][x % 4] / 16 - 0.5) * 0.9);
         const c = Math.max(0, Math.min(n - 1, Math.round(v)));
         const hx = x * cell, hy = y * cell;
-        parts.push({ hx, hy, x: reduced ? hx : hx + (Math.random() - 0.5) * W * 0.9, y: reduced ? hy : hy + H * (0.3 + Math.random() * 0.7), vx: 0, vy: 0, c, d: reduced ? 0 : ((rows - y) / rows) * 700 + Math.random() * 420 });
+        parts.push({ s: lum, hx, hy, x: reduced ? hx : hx + (Math.random() - 0.5) * W * 0.9, y: reduced ? hy : hy + H * (0.3 + Math.random() * 0.7), vx: 0, vy: 0, c, d: reduced ? 0 : ((rows - y) / rows) * 700 + Math.random() * 420 });
       }
       if (old.length && o.keep) parts.forEach((p, k) => { const q = old[k]; if (q) { p.x = q.x; p.y = q.y; p.d = 0; } });
       t0 = performance.now(); return true;
@@ -829,7 +1033,8 @@
         byC[p.c].push(p);
       }
       burst = 0;
-      byC.forEach((arr, c) => { if (!arr.length) return; ctx.fillStyle = P[c]; for (const p of arr) ctx.fillRect(p.x, p.y, cell - g, cell - g); });
+      if (o.halftone) { const h = cell / 2, inv = !isDark(); byC.forEach((arr, c) => { if (!arr.length) return; ctx.fillStyle = P[c]; ctx.beginPath(); for (const p of arr) { const r = h * (0.34 + 0.62 * (inv ? 1 - p.s : p.s)); ctx.moveTo(p.x + h + r, p.y + h); ctx.arc(p.x + h, p.y + h, r, 0, 6.2832); } ctx.fill(); }); }
+      else byC.forEach((arr, c) => { if (!arr.length) return; ctx.fillStyle = P[c]; for (const p of arr) ctx.fillRect(p.x, p.y, cell - g, cell - g); });
       if ((moving || mx > -999) && visible) raf = requestAnimationFrame(draw);
     };
     const kick = () => { if (!raf && live) raf = requestAnimationFrame(draw); };
@@ -917,7 +1122,7 @@
   function project(id) {
     const p = byId[id];
     if (!p || p.hidden) return notFound();
-    if (isCase(p) && S.caseStudies[p.id]) return caseStudy(p, S.caseStudies[p.id]);
+    if (isCase(p) && S.caseStudies[p.id]) return S.caseStudies[p.id].custom === "reven" ? revenPage(p, S.caseStudies[p.id]) : caseStudy(p, S.caseStudies[p.id]);
     if (p.depth === "Glimpse") return glimpse(p);
     return entry(p);
   }
@@ -945,6 +1150,29 @@
     if (b.type === "scamper") return `<div class="blk wide"><div class="wrap"><div class="scamper">${b.items.map((x) => `<article class="sc" data-reveal><div class="sc-head"><span class="sc-l">${esc(x.l)}</span><div><h4>${esc(x.w)}</h4><p class="muted">${esc(x.d)}</p></div></div>${x.img ? `<img src="${esc(x.img)}" alt="SCAMPER: ${esc(x.w)} sketches" loading="lazy">` : ""}<p>${esc(x.t)}</p></article>`).join("")}</div></div></div>`;
     // Product screens, one per row, full width: a label, a title and a line, then the screen.
     // states = several versions of one screen behind tabs; panels = a strip of detail panels under it.
+    // Workspaces shown the way a pro app's product page shows them: a coloured kicker, a big line, the screen whole, details beside it
+    if (b.type === "act") return actBand(b);
+    if (b.type === "fcp") { const HUE = ["#9B7BFF", "#5AA8FF", "#3DD6C6", "#FFB547", "#FF6FA8", "#7DE08A", "#FF7A59", "#B7A6FF"];
+      return `<div class="blk wide fcp-b">${b.items.map((x, n) => { const det = x.states ? x.states.map((st) => ({ src: st.img, cap: st.label })) : x.panels ? [{ src: x.panels.src, cap: x.panels.caption }] : [];
+        return `<section class="fcp" style="--h:${HUE[n % HUE.length]}" data-reveal>
+          <div class="wrap fcp-t"><span class="fcp-k">${esc(x.label)}</span><h3>${esc(x.title)}</h3><p>${esc(x.text)}</p></div>
+          <div class="wrap"><figure class="fcp-scr"><span class="fcp-bez"><img src="${esc(x.img || (x.states && x.states[0].img) || "")}" alt="${esc(x.title)}" loading="lazy"></span></figure></div>
+          ${det.length ? `<div class="wrap fcp-det n${det.length}">${det.map((d) => `<figure><img src="${esc(d.src)}" alt="${esc(d.cap)}" loading="lazy"><figcaption><b>${esc(x.label)}.</b> ${esc(d.cap)}</figcaption></figure>`).join("")}</div>` : ""}
+        </section>`; }).join("")}</div>`; }
+    // A shoe wall: every screen on its own pastel shelf, each with a tag saying what it's for. Nothing to scroll through.
+    if (b.type === "shelf") { const T = ["#F8E6D6", "#E0E8F8", "#E0F0E6", "#F8F0C4", "#EDE3F7", "#F8DCDC", "#DDF1F3", "#EFEFE8"];
+      return `<div class="blk wide shelf-b"><div class="wrap">${head}<div class="shelf">${b.items.map((x, i) => `<figure class="sh-i" data-reveal style="--t:${T[i % T.length]};--i:${i}">
+        <span class="sh-scr"><img src="${esc(x.img)}" alt="${esc(x.label)}: ${esc(x.title)}" loading="lazy"></span>
+        <figcaption><span class="sh-tag">${pad2(i + 1)} · ${esc(x.label)}</span><b>${esc(x.title)}</b>${(x.points || []).length ? `<span class="sh-pts">${x.points.map((t) => `<i>${esc(t)}</i>`).join("")}</span>` : ""}</figcaption></figure>`).join("")}</div></div></div>`; }
+    // A Figma file, open on its canvas: every screen a named frame, prototype links between them, Present at the top
+    if (b.type === "figcanvas") { const its = b.steps || b.items || [], link = (p.links || [])[0];
+      return `<div class="blk wide fgc-b"><div class="wrap">${head}<div class="fgc" data-fgc>
+        <div class="fgc-bar"><svg class="fgc-logo" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 1v14M11 1v14M1 5h14M1 11h14"/></svg><span class="fgc-file"><em>Drafts /</em> ${esc(p.title)}</span><span class="fgc-mode"><b>Design</b><b class="on">Prototype</b></span><span class="fgc-zoom mono">100%</span>${p.figma ? `<button type="button" class="fgc-play" data-goproto><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7.5-4.5z"/></svg>Present</button>` : link ? `<a class="fgc-play" href="${esc(link.href)}" target="_blank" rel="noopener"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7.5-4.5z"/></svg>Present</a>` : ""}</div>
+        <div class="fgc-canvas"><svg class="fgc-wires" aria-hidden="true"></svg>
+          <div class="fgc-grid">${its.map((x, i) => `<figure class="fgc-f" data-reveal style="--i:${i}"><figcaption class="fgc-n">${pad2(i + 1)} ${esc(x.label)}</figcaption>
+            <span class="fgc-art"><img src="${esc(x.img)}" alt="${esc(x.label)}: ${esc(x.title)}" loading="lazy"><i class="fgc-h tl"></i><i class="fgc-h tr"></i><i class="fgc-h bl"></i><i class="fgc-h br"></i><span class="fgc-dim mono">198 × 242</span>${i < its.length - 1 ? `<i class="fgc-node" aria-hidden="true"></i>` : ""}</span>
+            <span class="fgc-cap"><b>${esc(x.title)}</b>${x.text ? `<span>${esc(x.text)}</span>` : ""}</span></figure>`).join("")}</div></div>
+      </div></div></div>`; }
     if (b.type === "screens") return `<div class="blk wide"><div class="wrap ws-list">${b.items.map((x, n) => {
       const shots = x.states || [{ label: "", img: x.img }];
       return `<article class="ws" data-reveal>
@@ -962,7 +1190,7 @@
     if (b.type === "survey") return `<div class="blk wide"><div class="wrap">${head}${b.note ? `<p class="sv-note">${esc(b.note)}</p>` : ""}<div class="sv-grid">${b.items.map((q) => { const max = Math.max(...q.rows.map((r) => r.v)); return `<figure class="sv-q" data-reveal><figcaption>${esc(q.q)}${q.multi ? ' <span class="sv-multi">more than one answer</span>' : ""}</figcaption><ul>${q.rows.map((r) => `<li class="${r.v === max ? "top" : ""}"><span class="sv-l">${esc(r.l)}</span><span class="sv-bar"><i style="--w:${r.v}%"></i></span><span class="sv-v">${q.approx ? "≈" : ""}${esc(String(r.v))}%</span></li>`).join("")}</ul></figure>`; }).join("")}</div></div></div>`;
     // Persona cards: who they are, in their words, and what they want and hate
     if (b.type === "personas") return `<div class="blk wide"><div class="wrap">${head}<div class="pe-grid${b.items.some((x) => x.img) ? " pe-photo" : ""}">${b.items.map((x) => `<article class="pe-card${x.img ? " has-img" : ""}" data-reveal>
-        ${x.img ? `<figure class="pe-img"><img src="${esc(x.img)}" alt="${esc(x.name)}" loading="lazy"><figcaption><b>${esc(x.name)}</b><span>${esc(x.role || "")}</span></figcaption></figure>` : ""}
+        ${x.img ? `<figure class="pe-img">${SPR.test(x.img) ? spr(x.img, x.name) : `<img src="${esc(x.img)}" alt="${esc(x.name)}" loading="lazy">`}<figcaption><b>${esc(x.name)}</b><span>${esc(x.role || "")}</span></figcaption></figure>` : ""}
         <header>${x.img ? "" : `<span class="pe-av" aria-hidden="true">${esc(x.name.slice(0, 1))}</span>`}<div>${x.img ? "" : `<h4>${esc(x.name)}</h4>`}<p>${esc(x.meta)}</p>${x.bio ? `<p class="pe-bio">${esc(x.bio)}</p>` : ""}</div></header>
         <blockquote>${esc(x.quote)}</blockquote>
         <div class="pe-cols">${(x.groups || []).map((g) => `<div><span class="pe-h">${esc(g.title)}</span><ul>${g.points.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></div>`).join("")}</div>
@@ -1028,6 +1256,8 @@
     }
     if (b.type === "chart") { const list = b.charts || [b]; return `<div class="blk wide"><div class="wrap">${head}<div class="ch-set n${list.length}">${list.map(chart).join("")}</div></div></div>`; }
     // A row of pictures that slides sideways while you scroll down
+    // A contact sheet: every frame laid out on a strip of film at once, nothing to scroll sideways
+    if (b.type === "contact") return `<div class="blk wide ct-b"><div class="wrap">${head}<div class="ct-sheet">${b.items.map((x, i) => `<a class="ct-f" href="${esc(x.src)}" target="_blank" rel="noopener" data-reveal style="--i:${i}"><span class="ct-n mono">${pad2(i + 1)}A</span><img src="${esc(x.src)}" alt="${esc(x.caption || p.title)}" loading="lazy">${x.caption ? `<span class="ct-c">${esc(x.caption)}</span>` : ""}</a>`).join("")}</div></div></div>`;
     if (b.type === "hscroll") return `<div class="blk wide pin hs-b" data-pin="hscroll"><div class="pin-in"><div class="wrap hs-head">${head || "<span></span>"}<span class="hs-count mono">01</span></div>
       <div class="hs-track">${b.items.map((x, i) => `<figure class="hs-item" style="--ar:${esc(x.ar || "4 / 3")}"><div class="hs-media">${pic(x.src, x.caption || p.title, x.kind || "visual")}</div>${x.caption ? `<figcaption><span class="mono">${pad2(i + 1)}</span>${esc(x.caption)}</figcaption>` : ""}</figure>`).join("")}</div>
       <div class="wrap"><div class="hs-bar"><i></i></div></div></div></div>`;
@@ -1038,12 +1268,34 @@
         <span class="cmp-l l mono">${esc(b.before.label)}</span><span class="cmp-l r mono">${esc(b.after.label)}</span><span class="cmp-h" aria-hidden="true"><i></i></span>
         <input type="range" class="cmp-r" min="0" max="100" value="50" aria-label="Slide between ${esc(b.before.label)} and ${esc(b.after.label)}"></figure>${b.caption ? `<p class="blk-cap">${esc(b.caption)}</p>` : ""}</div></div>`;
     }
+    // Capabilities: big visual cards, the first one wide
+    if (b.type === "caps") return `<div class="blk wide cpg-b"><div class="wrap">${head}${b.lede ? `<p class="cpg-lede">${esc(b.lede)}</p>` : ""}<div class="cpg">${b.items.map((x, i) => `<article class="cpc${i ? "" : " wide"}" data-reveal style="--i:${i}">
+        <div class="cpc-vis">${x.scene ? atelierScene(x.scene) : pic(x.src, x.title)}</div>
+        <div class="cpc-t"><span class="cpc-n">${pad2(i + 1)}</span><h4>${esc(x.title)}</h4><p>${esc(x.text)}</p>${x.points ? `<ul>${x.points.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}</div></article>`).join("")}</div></div></div>`;
+    // A storyboard laid out as a comic strip: panels with caption boxes
+    if (b.type === "strip") return `<div class="blk wide strip-b"><div class="wrap">${head}<div class="cstrip">${b.items.map((x, i) => `<figure class="cstrip-p" data-reveal style="--i:${i}"><span class="cstrip-n">${i + 1}</span>${pic(x.src, x.alt || x.cap)}<figcaption>${esc(x.cap)}</figcaption></figure>`).join("")}</div>${b.caption ? `<p class="blk-cap">${esc(b.caption)}</p>` : ""}</div></div>`;
+    // A picture the full width of the screen, with labels laid over it
+    if (b.type === "bleed") return `<figure class="blk wide bleed${b.tone ? " " + esc(b.tone) : ""}" data-reveal><div class="bleed-in">${pic(b.src, b.alt)}${(b.tags || []).map((t) => `<span class="bleed-tag" style="left:${t.x}%;top:${t.y}%"><i></i>${esc(t.t)}</span>`).join("")}${b.label ? `<span class="bleed-l mono">${esc(b.label)}</span>` : ""}</div>${b.caption ? `<figcaption class="wrap">${esc(b.caption)}</figcaption>` : ""}</figure>`;
+    // Hand gestures from one film: tabs above the screen pick a chapter; it plays through and moves on
+    if (b.type === "gest") return `<div class="blk wide gs-b"><div class="wrap">${head}<div class="gs" data-gest>
+        <div class="gs-tabs" role="tablist" aria-label="Gestures">${b.items.map((x, i) => `<button type="button" role="tab" class="gs-t${i ? "" : " on"}" aria-selected="${!i}" data-i="${i}" data-from="${x.from}" data-to="${x.to}">${GEST_IC[x.g] || ""}<b>${esc(x.label)}</b><i class="gs-p" aria-hidden="true"></i></button>`).join("")}</div>
+        <figure class="gs-stage"><video src="${esc(b.src)}#t=0.1" muted playsinline preload="auto" aria-label="Gesture demonstrations from the prototype"></video>
+          <figcaption class="gs-cap" aria-live="polite"><span class="mono">01</span><span class="gs-txt">${esc(b.items[0].text)}</span></figcaption></figure>
+        <script type="application/json" class="gs-data">${JSON.stringify(b.items.map((x) => x.text)).replace(/</g, "\\u003c")}</script>
+      </div></div></div>`;
+    // A comic to read on the page: spreads on wide screens, single pages on phones; page buttons sit above the page
+    if (b.type === "comic") { const n = b.n, pg = (k) => `<i class="cm-pg" role="img" aria-label="${k ? `Page ${k}` : "Cover"}" style="--k:${k};background-image:url('${esc(b.src)}')"></i>`;
+      return `<div class="blk wide cm-b"><div class="wrap">${head}<div class="cm" data-comic data-src="${esc(b.src)}" style="--n:${n};--ar:${esc(b.ar || "5 / 7")}">
+        <div class="cm-bar"><div class="cm-dots" role="tablist" aria-label="Pages">${Array.from({ length: n }, (_, k) => `<button type="button" data-p="${k}" aria-label="${k ? `Page ${k}` : "Cover"}">${k ? k : "Cover"}</button>`).join("")}</div>
+          <div class="cm-nav"><button type="button" class="cm-go" data-go="-1" aria-label="Previous page">←</button><span class="mono cm-at" aria-live="polite">Cover</span><button type="button" class="cm-go" data-go="1" aria-label="Next page">→</button></div></div>
+        <div class="cm-view"><div class="cm-spread">${pg(0)}</div><button type="button" class="cm-hit l" data-go="-1" aria-label="Previous page"></button><button type="button" class="cm-hit r" data-go="1" aria-label="Next page"></button></div>
+        ${b.caption ? `<p class="blk-cap">${esc(b.caption)}</p>` : ""}</div></div></div>`; }
     // Panels hang on an arc around you, the way they would in a headset; scrolling turns your head
     if (b.type === "holo") {
       const n = b.items.length;
       return `<div class="blk wide pin holo-b" data-pin="holo" style="--n:${n}"><div class="pin-in"><div class="holo-stage">
         <div class="wrap holo-hud mono" aria-hidden="true"><span>${esc(b.title || "Spatial view")}</span><span class="hh-i">01</span><span class="hh-y">YAW +000°</span></div>
-        <div class="holo-ring">${b.items.map((x, i) => `<figure class="holo-p${i ? "" : " on"}" style="--i:${i}"><div class="hp-media">${pic(x.src, x.label || x.caption, x.kind || "screen")}</div><figcaption><span class="mono">${pad2(i + 1)}</span><b>${esc(x.label || x.caption || "")}</b>${x.text ? `<span>${esc(x.text)}</span>` : ""}</figcaption></figure>`).join("")}</div>
+        <div class="holo-ring">${b.items.map((x, i) => `<figure class="holo-p${i ? "" : " on"}" style="--i:${i}"><div class="hp-media">${x.draw ? atelierScene(x.draw) : pic(x.src, x.label || x.caption, x.kind || "screen")}</div><figcaption><span class="mono">${pad2(i + 1)}</span><b>${esc(x.label || x.caption || "")}</b>${x.text ? `<span>${esc(x.text)}</span>` : ""}</figcaption></figure>`).join("")}</div>
         <i class="holo-floor" aria-hidden="true"></i></div></div></div>`;
     }
     // Moving image: a muted loop that plays while it's on screen, or a film that opens in the theatre
@@ -1083,6 +1335,12 @@
         ${b.quads.map((q, i) => `<section class="prio-q q${i}" aria-label="${Q[i][0]} and ${Q[i][1].toLowerCase()}">${q.map((t) => `<p${t === b.chosen ? ' class="ch"' : ""}>${t === b.chosen ? '<span class="mono">Chosen action</span>' : ""}${esc(t)}</p>`).join("")}</section>`).join("")}</div></div></div>`; }
     // See, hear, do, think
     if (b.type === "empathy") { const IC = { see: '<circle cx="12" cy="12" r="3.2"/><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/>', hear: '<path d="M7 9a5 5 0 0 1 10 0c0 3-3 3.6-3 6.5a2.5 2.5 0 0 1-5 0"/><path d="M10 9.5a2 2 0 0 1 4 0"/>', do: '<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11m0-5a1.5 1.5 0 0 1 3 0V11m0-3.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 6.5-6 6.5-2.6 0-4.4-1.4-5.6-3.6L4.2 13.2a1.6 1.6 0 0 1 2.7-1.6L8 13"/>', think: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>' };
+      // With short tags, the map is drawn: her head in the middle, what she sees, hears, does and thinks around it
+      if (b.cols.every((c) => c.tags)) { const pos = { see: "q-tl", hear: "q-tr", do: "q-bl", think: "q-br" };
+        return `<div class="blk wide"><div class="wrap">${head}<div class="empf">
+          <svg class="empf-head" viewBox="0 0 200 220" aria-hidden="true"><path d="M100 18c-38 0-64 28-64 66 0 22 8 38 20 50v40c0 8 6 14 14 14h20l4 22h40l4-28c18-6 28-24 28-44 6-4 10-10 10-16 0-6-6-8-10-8-4-46-30-96-66-96z"/><path class="empf-in" d="M78 92c6-8 16-8 22 0M112 92c6-8 16-8 22 0M92 132c10 6 22 6 30 0"/><circle class="empf-dot" cx="150" cy="40" r="5"/><circle class="empf-dot" cx="166" cy="22" r="8"/></svg>
+          ${b.cols.map((c, i) => `<section class="empf-q ${pos[c.k] || ""}" data-reveal style="--i:${i}"><div class="emp-ic" aria-hidden="true"><i></i><i></i><svg viewBox="0 0 24 24">${IC[c.k] || ""}</svg></div><h4>${esc(c.title)}</h4><ul>${c.tags.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></section>`).join("")}
+        </div></div></div>`; }
       return `<div class="blk wide"><div class="wrap">${head}<div class="emp">${b.cols.map((c, i) => `<section class="emp-c" data-reveal style="--i:${i}"><div class="emp-ic" aria-hidden="true"><i></i><i></i><svg viewBox="0 0 24 24">${IC[c.k] || ""}</svg></div><h4>${esc(c.title)}</h4>${c.groups.map((g) => `<div class="emp-g"><span class="label">${esc(g.t)}</span><p>${esc(g.d)}</p></div>`).join("")}</section>`).join("")}</div></div></div>`; }
     // The finalised requirements around a phone: hover one and its spot on the phone lights up
     if (b.type === "reqmap") return `<div class="blk wide"><div class="wrap">${head}<div class="rqm" data-rqm>
@@ -1182,7 +1440,7 @@
         ${b.items.map((x, i) => `<button type="button" class="dk-c" style="--i:${i};--o:${(i - (n - 1) / 2).toFixed(2)}" aria-label="${esc(x.caption || "Card")}"><img src="${esc(x.src)}" alt="" loading="lazy"></button>`).join("")}
         <p class="dk-cap mono" aria-live="polite">${esc(b.hint || "Tap a card")}</p></div>${b.caption ? `<p class="blk-cap">${esc(b.caption)}</p>` : ""}</div></div>`; }
     // Postcards on a rack: the landmark on the front, the place card on the back; hover or tap to flip
-    if (b.type === "postcards") return `<div class="blk wide"><div class="wrap">${head}<div class="pcr">${b.items.map((x, i) => `<button type="button" class="pcr-c" style="--i:${i}" aria-label="${esc(x.name)}: flip the postcard"><span class="pcr-in"><img class="pcr-f" src="${esc(x.front)}" alt="" loading="lazy"><img class="pcr-b" src="${esc(x.back)}" alt="" loading="lazy"></span></button>`).join("")}</div>${b.caption ? `<p class="blk-cap">${esc(b.caption)}</p>` : ""}</div></div>`;
+    if (b.type === "postcards") return `<div class="blk wide"><div class="wrap">${head}<div class="pcr">${b.items.map((x, i) => `<button type="button" class="pcr-c" style="--i:${i}" aria-label="${esc(x.name)}: flip the postcard"><span class="pcr-in" data-soft><span class="pcr-art pcr-f" style="--h:${(i * 47) % 360}" aria-hidden="true"><em>Greetings from</em><b>${esc(x.name)}</b><i class="pcr-stamp">₹5</i><i class="pcr-mark">RASTA LA VISTA</i></span><span class="pcr-art pcr-b" aria-hidden="true"><em>Claimed</em><b>${esc(x.name)}</b><i class="pcr-lines"></i><i class="pcr-stamp">₹5</i></span><img class="pcr-f" src="${esc(x.front)}" alt="" loading="lazy"><img class="pcr-b" src="${esc(x.back)}" alt="" loading="lazy"></span></button>`).join("")}</div>${b.caption ? `<p class="blk-cap">${esc(b.caption)}</p>` : ""}</div></div>`;
     // A small graphic designer's folio: grid or index, filter by medium, open any piece
     if (b.type === "gdsite") { const meds = [...new Set(b.works.map((w) => w.m))];
       return `<div class="blk wide gds-b"><div class="wrap"><div class="gds" data-gds>
@@ -1190,7 +1448,7 @@
           <div class="gds-ctl"><div class="gds-f" role="group" aria-label="Filter by medium"><button type="button" class="on" data-m="">All</button>${meds.map((m) => `<button type="button" data-m="${esc(m)}">${esc(m)}</button>`).join("")}</div>
           <div class="gds-v" role="group" aria-label="View"><button type="button" class="on" data-v="grid">Grid</button><button type="button" data-v="index">Index</button></div></div></div>
         ${b.intro ? `<p class="gds-intro">${esc(b.intro)}</p>` : ""}
-        <div class="gds-grid">${b.works.map((w, i) => `<button type="button" class="gds-t" data-w="${i}" data-m="${esc(w.m)}" style="--i:${i}"><span class="gds-im"><img src="${esc(w.img[0])}" alt="" loading="lazy"></span><span class="gds-cap"><b>${esc(w.t)}</b><em class="mono">${esc(w.m)} · ${esc(w.s)}</em></span></button>`).join("")}</div>
+        <div class="gds-grid">${b.works.map((w, i) => `<button type="button" class="gds-t" data-w="${i}" data-m="${esc(w.m)}" style="--i:${i}"><span class="gds-im">${w.vid ? `<video src="${esc(w.vid)}#t=2.5" muted loop playsinline autoplay preload="metadata"></video><i class="gds-play" aria-hidden="true">▶</i>` : `<img src="${esc(w.img[0])}" alt="" loading="lazy">`}</span><span class="gds-cap"><b>${esc(w.t)}</b><em class="mono">${esc(w.m)} · ${esc(w.s)}</em></span></button>`).join("")}</div>
         <ol class="gds-index">${b.works.map((w, i) => `<li><button type="button" data-w="${i}" data-m="${esc(w.m)}"><span class="mono">${pad2(i + 1)}</span><b>${esc(w.t)}</b><em>${esc(w.m)}</em><em class="mono">${esc(w.s)}</em></button></li>`).join("")}</ol>
         <img class="gds-peek" alt="" aria-hidden="true">
         <div class="gds-lb" hidden role="dialog" aria-modal="true" aria-label="Work"><div class="gds-lb-in"><div class="gds-lb-ims"></div><aside><span class="mono gds-lb-k"></span><h3></h3><p></p><div class="gds-lb-nav"><button type="button" class="btn ghost" data-go="-1">← Previous</button><button type="button" class="btn ghost" data-go="1">Next →</button></div></aside><button type="button" class="gds-x" aria-label="Close">×</button></div></div>
@@ -1277,7 +1535,8 @@
     // An edit bay: a big viewer, the inspector beside it, and a timeline of clips underneath. Pick a clip to load it.
     if (b.type === "bay") { const tot = b.items.reduce((a, x) => a + (x.len || 1), 0);
       return `<div class="blk wide bay-b"><div class="wrap">${head}<div class="bay" data-bay>
-        <div class="bay-top"><div class="bay-view"><div class="bay-scr">${b.items.map((x, i) => `<figure class="${i ? "" : "on"}">${pic(x.img, x.title, "screen")}</figure>`).join("")}</div>
+        <div class="bay-top"><div class="bay-view"><div class="bay-scr">${b.items.map((x, i) => `<figure class="${i ? "" : "on"}">${pic(x.img, x.title, "screen")}</figure>`).join("")}<div class="bay-card" aria-hidden="true"><span class="mono">Trick <b class="bay-cn">01</b> / ${pad2(b.items.length)}</span><strong class="bay-ct">${esc(b.items[0].short || b.items[0].title)}</strong></div></div>
+            <button type="button" class="bay-play" data-bay-play aria-label="Pause playback"><i></i></button>
             <div class="bay-tc mono" aria-hidden="true"><span class="bay-tcv">${esc(b.items[0].short || b.items[0].title)}</span><span>${esc(b.label || "Sequence 04")}</span></div></div>
           <div class="bay-insp"><span class="bay-k mono">Inspector</span>${b.items.map((x, i) => `<div class="bay-t${i ? "" : " on"}"><span class="mono bay-n">${pad2(i + 1)} / ${pad2(b.items.length)}</span><h4>${esc(x.title)}</h4><p>${esc(x.text)}</p></div>`).join("")}
             <div class="bay-nav"><button type="button" data-bay-step="-1" aria-label="Previous clip">‹</button><button type="button" data-bay-step="1" aria-label="Next clip">›</button></div></div></div>
@@ -1483,7 +1742,11 @@
   }
   // A picture that isn't made yet: a designed stand-in that names the file to add. Drop the file in and it replaces itself.
   const si = (kind, label) => `<span class="stand-in si-${kind}" role="img" aria-label="${esc(label || "Image to come")}"><span class="si-ui" aria-hidden="true">${kind === "screen" ? "<i></i><i></i><i></i><i></i><i></i><i></i>" : kind === "video" ? "<i></i>" : ""}</span><span class="si-l mono">Stand-in${label ? " · " + esc(label) : ""}</span></span>`;
-  const pic = (src, alt, kind = "visual") => src ? `<img src="${esc(src)}" alt="${esc(alt || "")}" loading="lazy" data-ph="${kind}">` : si(kind, alt);
+  // Several pictures can share one sheet: "sheet.webp#s=x,y,w,h,W,H" shows the w×h piece at x,y of a W×H sheet
+  const SPR = /#s=(\d+),(\d+),(\d+),(\d+),(\d+),(\d+)$/;
+  const spr = (src, alt, cls = "") => { const m = SPR.exec(src); if (!m) return ""; const [x, y, w, h, W, H] = m.slice(1).map(Number), url = src.replace(SPR, "");
+    return `<span class="spr ${cls}" role="img" aria-label="${esc(alt || "")}" style="aspect-ratio:${w}/${h};background-image:url('${esc(url)}');background-size:${(W / w * 100).toFixed(3)}% ${(H / h * 100).toFixed(3)}%;background-position:${W === w ? 0 : (x / (W - w) * 100).toFixed(3)}% ${H === h ? 0 : (y / (H - h) * 100).toFixed(3)}%"></span>`; };
+  const pic = (src, alt, kind = "visual") => src ? (SPR.test(src) ? spr(src, alt) : `<img src="${esc(src)}" alt="${esc(alt || "")}" loading="lazy" data-ph="${kind}">`) : si(kind, alt);
   const niceMax = (m) => { if (m <= 0) return 1; const e = Math.pow(10, Math.floor(Math.log10(m))), f = m / e; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * e; };
   // Charts drawn from the case study's own numbers, with the sample and source under them
   function chart(b) {
@@ -1515,6 +1778,9 @@
   const kindOf = (p) => (p.discipline === "XR" || (p.also || []).includes("XR")) ? "xr" : ["Game", "Visual", "Physical"].includes(p.discipline) ? "visual" : "ux";
   // A live Figma prototype, loaded only when asked for (it's heavy), and only where embedding is allowed
   function protoBlock(p) {
+    if (!p.figma && p.protoFirst && (p.links || [])[0]) { const l = p.links[0];
+      return `<section class="section wrap proto" id="sec-prototype" aria-labelledby="pr-h"><div class="section-head" data-reveal><div><span class="label">Prototype</span><h2 id="pr-h">Try it yourself.</h2></div></div>
+        <a class="proto-frame proto-out" href="${esc(l.href)}" target="_blank" rel="noopener"><div class="proto-cover">${p.hero || p.cover ? `<img src="${esc(p.hero || p.cover)}" alt="" loading="lazy">` : ""}<span class="proto-cta"><span class="btn">Open the prototype ↗</span><span class="mono">Opens in Figma</span></span></div></a></section>`; }
     if (!p.figma) return "";
     const f = typeof p.figma === "string" ? { url: p.figma } : p.figma;
     return `<section class="section wrap proto" id="sec-prototype" aria-labelledby="pr-h"><div class="section-head" data-reveal><div><span class="label">Live prototype</span><h2 id="pr-h">${esc(f.title || "Try it yourself.")}</h2></div><a class="more" href="${esc(f.url)}" target="_blank" rel="noopener">Open in Figma ↗</a></div>
@@ -1570,7 +1836,8 @@
   // A film gets a film's front page: the frame, the title, the tagline, laurels, then synopsis and crew
   function filmHero(p, c) {
     const f = c.film || {}, bg = f.still || p.cover || p.hero;
-    return `<section class="film-hero" id="sec-overview">
+    return `<section class="film-hero fh-drama" id="sec-overview" data-fh>
+        <div class="fh-leader" aria-hidden="true"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="88"/><circle cx="100" cy="100" r="70"/><path d="M100 0V200M0 100H200"/><path class="fh-sweep" d="M100 100 L100 -40 A140 140 0 0 1 100 -40 Z"/></svg><b class="fh-num">3</b><i class="fh-scratch"></i></div>
         <div class="fh-bg" aria-hidden="true">${bg ? `<img src="${esc(bg)}" alt="" style="object-position:${esc(f.focus || p.focus || "50% 50%")}">` : ""}</div>
         <i class="fh-bar t" aria-hidden="true"></i><i class="fh-bar b" aria-hidden="true"></i>
         <div class="wrap fh-in">
@@ -1600,9 +1867,9 @@
   function mbp(items, p) {
     return `<div class="mbp" data-mbp>
       <div class="mbp-glow" aria-hidden="true"></div>
+      <div class="mbp-seg" role="tablist" aria-label="Workspaces">${items.map((x, i) => `<button type="button" role="tab" data-mbp-go="${i}" aria-selected="${!i}">${esc(x.label)}</button>`).join("")}</div>
       <div class="mbp-lid"><div class="mbp-scr"><i class="mbp-notch" aria-hidden="true"></i>${items.map((x, i) => `<img class="${i ? "" : "on"}" src="${esc(x.img)}" alt="${esc(p.title)}: ${esc(x.label)}"${i ? ' loading="lazy"' : ""}>`).join("")}</div></div>
       <div class="mbp-base" aria-hidden="true"><i></i></div>
-      <div class="mbp-seg" role="tablist" aria-label="Workspaces">${items.map((x, i) => `<button type="button" role="tab" data-mbp-go="${i}" aria-selected="${!i}">${esc(x.label)}</button>`).join("")}</div>
     </div>`;
   }
   function mbps() {
@@ -1614,6 +1881,250 @@
       requestAnimationFrame(() => setTimeout(() => m.classList.add("open"), reduced ? 0 : 250));
       loop(); cleanup.push(() => clearTimeout(t));
     });
+  }
+  /* ---------- REVEN VR: a game's front end, not a case study template. The gates open, the weapons come to you,
+     then the park is walked location by location. Clips are cut from the trailer. ---------- */
+  const RV = "assets/video/reven/", RVI = "assets/img/projects/reven-vr/";
+  // The weapons are the game's own: a katana and an axe, as images with transparent backgrounds
+  const rvKatana = `<img class="rv-katana" src="assets/img/projects/reven-vr/katana.webp" alt="" decoding="async">`;
+  const rvAxe = `<img class="rv-axe" src="assets/img/projects/reven-vr/axe.webp" alt="" decoding="async">`;
+  function rvVid(name, cls = "") { return `<video class="rv-v ${cls}" data-src="${RV}${name}.mp4" poster="${RV}${name}.webp" muted loop playsinline preload="none"></video>`; }
+  function revenPage(p, c) {
+    const lines = c.storyLines || [];
+    const locs = c.locations || [];
+    return `<main id="main" class="rv" data-rv>
+      <section class="rv-gate" data-rv-gate aria-label="${esc(p.title)}">
+        <div class="rv-bg">${`<video class="rv-v on" src="${RV}gate.mp4" poster="${RV}gate.webp" muted loop playsinline autoplay></video>`}</div>
+        <div class="rv-fog" aria-hidden="true"></div>
+        <div class="rv-leaves" aria-hidden="true"><span class="rv-leaf l"><i class="rv-sign">No weapons<br>allowed</i></span><span class="rv-leaf r"></span></div>
+        <div class="rv-arms" aria-hidden="true"><span class="rv-arm rk">${rvKatana}</span><span class="rv-arm ra">${rvAxe}</span></div>
+        <div class="rv-title">
+          <span class="rv-k">SDR Studios presents · Chapter 1</span>
+          <h1 class="rv-logo"><span><img src="${RVI}logo.webp" alt="Reven" decoding="async"></span></h1>
+          <p class="rv-tag">${esc(c.headline)}</p>
+        </div>
+        <button type="button" class="rv-replay" data-rv-replay>Open the gates again</button>
+        <a class="rv-down" href="#p-${p.id}" data-rv-down>Enter the park<i aria-hidden="true"></i></a>
+        <button type="button" class="rv-trl" data-rv-trailer><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7.5-4.5z"/></svg>Watch the trailer</button>
+        <div class="rv-flash" aria-hidden="true"></div>
+      </section>
+
+      <section class="rv-watch wrap" id="rv-watch" aria-label="Trailer and gameplay" data-rv-watch>
+        ${[["trailer", "Official trailer", c.trailerYt, `${RV}trailer.mp4`, `${RV}trailer.webp`, "0:57"], ["gameplay", "Gameplay walkthrough", c.gameplayYt, c.gameplay, `${RV}arena.webp`, ""]].map(([k, label, yt, mp4, poster, len], i) => `
+        <figure class="rv-film rv-f-${k}" data-reveal>
+          <figcaption class="rv-fhead"><span class="rv-k">${pad2(i + 1)} · ${k === "trailer" ? "Watch" : "Play"}</span><b>${esc(label)}</b>${len ? `<em>${len}</em>` : ""}</figcaption>
+          <div class="rv-screen">${yt ? `<button type="button" class="rv-yt" data-rv-yt="${esc(yt)}" aria-label="Play ${esc(label)}"><img src="https://i.ytimg.com/vi/${esc(yt)}/maxresdefault.jpg" alt="" loading="lazy" onerror="this.src='${esc(poster)}'"><span class="rv-play" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M3 1.5v9l7.5-4.5z"/></svg></span></button>`
+            : mp4 ? `<video class="rv-pv" src="${esc(mp4)}" poster="${esc(poster)}" controls playsinline preload="metadata"></video>`
+            : `<div class="rv-pv-soon"><img src="${esc(poster)}" alt=""><span><b>${esc(label)}</b>Coming to YouTube.</span></div>`}</div>
+        </figure>`).join("")}
+      </section>
+
+      <section class="rv-brief wrap" aria-label="Mission">
+        <div class="rv-hud"><span class="rv-hud-k">Mission briefing</span>${c.tldr.map((t, i) => `<div class="rv-obj" data-reveal style="--i:${i}"><b>${esc(["The problem", "The plan", "Cleared"][i] || t.label)}</b><p>${esc(t.text)}</p></div>`).join("")}</div>
+      </section>
+
+      <section class="rv-story" data-rv-story style="--n:${lines.length}" aria-label="The story">
+        <div class="rv-pin">${rvVid("boss", "rv-full")}<div class="rv-shade"></div>
+          <span class="rv-chip">The story</span>
+          <div class="rv-cuts" aria-hidden="true">${lines.map((l, i) => `<figure class="rv-cut" data-i="${i}"><img src="${RVI}previz.webp" alt="" loading="lazy" style="${(c.cutCrops || [])[i] || ""}"><figcaption>Cutscene ${pad2(i + 1)}</figcaption><i class="rv-cut-rec"></i></figure>`).join("")}</div>
+          <div class="rv-subs">${lines.map((l, i) => `<p class="rv-sub" data-i="${i}"><span>${esc(l)}</span></p>`).join("")}</div>
+          <div class="rv-bar" aria-hidden="true"><i></i></div>
+        </div>
+      </section>
+
+      <section class="rv-files wrap" aria-label="Storyboard and previs">
+        <div class="rv-h"><span class="rv-slash">Before a single model</span><h2>Every beat drawn first.</h2><p>${esc((c.sections.find((s) => s.key === "narrative") || {}).blocks ? "The story was boarded shot by shot, then pre-visualised, before anything was built in Unity." : "")}</p></div>
+        <div class="rv-pins">
+          <figure class="rv-file f1" data-reveal><img src="${RVI}storyboard.webp" alt="Storyboard of the story's key beats" loading="lazy"><figcaption>Storyboard · key beats</figcaption></figure>
+          <figure class="rv-file f2" data-reveal><img src="${RVI}previz.webp" alt="Pre-visualisation of the cutscenes" loading="lazy"><figcaption>Previs · cutscenes</figcaption></figure>
+        </div>
+      </section>
+
+      <section class="rv-park" data-rv-park style="--n:${locs.length}" aria-label="The park">
+        <div class="rv-pin rv-park-in">
+          <div class="rv-screen">${locs.map((l, i) => `<div class="rv-loc-v${i ? "" : " on"}" data-i="${i}">${rvVid(l.clip)}</div>`).join("")}<span class="rv-rec" aria-hidden="true"></span>
+            <div class="rv-mini" aria-hidden="true"><img src="${RVI}env-map.webp" alt="">${locs.map((l, i) => `<i class="rv-pin-dot${i ? "" : " on"}" data-i="${i}" style="left:${(l.map || [50, 50])[0]}%;top:${(l.map || [50, 50])[1]}%"></i>`).join("")}<span>Map</span></div></div>
+          <div class="rv-park-copy"><span class="rv-chip">The park</span><h2>An amusement park in the mafia's grip.</h2>
+            <ol class="rv-locs">${locs.map((l, i) => `<li class="${i ? "" : "on"}" data-i="${i}"><span class="rv-n">${pad2(i + 1)}</span><div><b>${esc(l.name)}</b><p>${esc(l.text)}</p></div></li>`).join("")}</ol>
+          </div>
+        </div>
+      </section>
+
+      <section class="rv-arsenal" aria-label="Weapons">
+        <div class="rv-bg">${rvVid("weapons", "rv-full")}</div><div class="rv-shade"></div>
+        <div class="wrap rv-ars-in">
+          <div class="rv-h"><span class="rv-slash">Summon</span><h2>Press X for the axe. A for the katana.</h2><p>${esc(((c.sections.find((s) => s.key === "mechanics") || {}).paras || [""])[0])}</p></div>
+          <div class="rv-hands" data-rv-hands aria-label="Two hands holding Quest controllers; the left becomes the axe, the right becomes the katana" role="img">
+            ${["l", "r"].map((k) => `<div class="rv-hand ${k}">
+              <span class="rv-held"><img class="rv-ctl" src="${RVI}ctl-${k}.webp" alt=""><img class="rv-wpn" src="${RVI}${k === "l" ? "axe" : "katana"}.webp" alt=""><i class="rv-burst"></i></span>
+              <svg class="rv-palm" viewBox="0 0 200 260"><path d="M40 250 C 36 200, 30 160, 44 130 L 60 96 C 66 84, 82 86, 82 100 L 80 120 L 92 70 C 96 56, 114 58, 114 72 L 110 112 L 124 74 C 128 60, 146 62, 146 76 L 138 120 L 152 98 C 158 86, 176 90, 172 106 L 158 152 C 150 182, 150 210, 156 250 Z"/></svg>
+              <span class="rv-btn">${k === "l" ? "X" : "A"}</span></div>`).join("")}
+          </div>
+          <div class="rv-wstat"><span><b>Axe</b> heavy · slow · hits harder</span><span><b>Katana</b> light · fast · reaches further</span></div>
+          <figure class="rv-inhand" data-reveal><img src="${RVI}mechanics.webp" alt="Katana and axe in hand" loading="lazy"><figcaption>In hand, in the headset</figcaption></figure>
+        </div>
+      </section>
+
+      <section class="rv-horde" aria-label="Enemies">
+        <div class="rv-bg">${rvVid("horde", "rv-full")}</div><div class="rv-shade"></div>
+        <div class="wrap rv-horde-in"><h2 class="rv-big" data-reveal><span>They see you.</span><span>They charge.</span><span>They surround you.</span></h2>
+          <p data-reveal>${esc(((c.sections.find((s) => s.key === "dynamics") || {}).paras || ["", ""])[1])}</p>
+          <figure class="rv-file f3" data-reveal><img src="${RVI}dynamics.webp" alt="Enemies charge, surround and close in" loading="lazy"><figcaption>Enemy AI · charge, surround, close in</figcaption></figure></div>
+      </section>
+
+      <section class="rv-ui wrap" aria-label="Game UI">
+        <div class="rv-h"><span class="rv-slash">Game UI</span><h2>A menu that stays in the dark.</h2><p>${esc(((c.sections.find((s) => s.key === "ui") || {}).paras || [""])[0])}</p></div>
+        <div class="rv-monitor" data-reveal><img src="${RVI}ui.webp" alt="Start menu and the controls screen" loading="lazy"></div>
+      </section>
+
+      <section class="rv-end" aria-label="Credits">
+        <div class="rv-bg">${rvVid("title", "rv-full")}</div><div class="rv-shade"></div>
+        <div class="rv-roll" data-reveal>
+          <span class="rv-k">Chapter 1 · cleared</span>
+          ${[["Game design and development", p.role ? "Srijith D Raj" : ""], ["Made at", p.context], ["Year", p.year], ["Team", p.team], ["Built with", p.tools], ["Status", p.status]].filter(([, v]) => v).map(([k, v]) => `<div class="rv-cr"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join("")}
+          <div class="rv-acts">${actions(p)}</div>
+        </div>
+      </section>
+      <div style="margin-top:0">${pager(p)}</div>
+    </main>`;
+  }
+  function revenFx() {
+    const root = $("[data-rv]"); if (!root) return;
+    const gate = $("[data-rv-gate]", root);
+    const play = () => { gate.classList.remove("open"); void gate.offsetWidth; requestAnimationFrame(() => gate.classList.add("open")); };
+    if (reduced) gate.classList.add("open", "still"); else setTimeout(play, 250);
+    const rp = $("[data-rv-replay]", root); rp && rp.addEventListener("click", () => { haptic("tick"); play(); });
+    const dn = $("[data-rv-down]", root); dn && dn.addEventListener("click", (e) => { e.preventDefault(); goTo($(".rv-brief", root)); });
+    // clips load and play only while on screen
+    const vs = $$("video[data-src]", root);
+    const io = "IntersectionObserver" in window ? new IntersectionObserver((es) => es.forEach((en) => { const v = en.target;
+      if (en.isIntersecting) { if (!v.src) v.src = v.dataset.src; if (!reduced) v.play().catch(() => {}); } else v.pause(); }), { rootMargin: "200px 0px" }) : null;
+    vs.forEach((v) => io ? io.observe(v) : (v.src = v.dataset.src));
+    // pinned scenes: progress through subtitles and park locations
+    // Each film plays in its own screen: a YouTube embed where the host allows it, YouTube itself where it doesn't
+    const playYt = (b) => { const id = b.dataset.rvYt; if (EMBED_OK) b.outerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0&modestbranding=1" title="${esc(b.getAttribute("aria-label") || "Video")}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`; else window.open(`https://www.youtube.com/watch?v=${id}`, "_blank", "noopener"); haptic("press"); };
+    $$("[data-rv-yt]", root).forEach((b) => b.addEventListener("click", () => playYt(b)));
+    const trl = $("[data-rv-trailer]", root); trl && trl.addEventListener("click", () => { const w = $(".rv-f-trailer", root); goTo(w); setTimeout(() => { const b = $("[data-rv-yt]", w), v = $("video", w); if (b) playYt(b); else if (v) v.play().catch(() => {}); }, 700); });
+    const hands = $("[data-rv-hands]", root);
+    if (hands && "IntersectionObserver" in window) { let t1, t2; const cycle = () => { hands.classList.remove("armed"); t1 = setTimeout(() => hands.classList.add("armed"), 1600); t2 = setTimeout(cycle, 6400); };
+      const hio = new IntersectionObserver(([e]) => { clearTimeout(t1); clearTimeout(t2); if (e.isIntersecting) { hands.classList.add("up"); if (!reduced) cycle(); else hands.classList.add("armed"); } else hands.classList.remove("up", "armed"); }, { threshold: .35 });
+      hio.observe(hands); cleanup.push(() => { hio.disconnect(); clearTimeout(t1); clearTimeout(t2); }); }
+    const story = $("[data-rv-story]", root), park = $("[data-rv-park]", root);
+    const prog = (el) => { const r = el.getBoundingClientRect(); return Math.max(0, Math.min(.999, -r.top / Math.max(1, el.offsetHeight - innerHeight))); };
+    const upd = () => {
+      if (story) { const t = prog(story), subs = $$(".rv-sub", story), k = Math.floor(t * subs.length); subs.forEach((s, i) => { s.classList.toggle("on", i === k); s.classList.toggle("past", i < k); }); $$(".rv-cut", story).forEach((f, i) => f.classList.toggle("on", i === k)); story.style.setProperty("--t", t.toFixed(3)); }
+      if (park) { const t = prog(park), li = $$(".rv-locs li", park), k = Math.floor(t * li.length);
+        li.forEach((l, i) => l.classList.toggle("on", i === k)); $$(".rv-pin-dot", park).forEach((d, i) => d.classList.toggle("on", i === k));
+        $$(".rv-loc-v", park).forEach((v, i) => { const on = i === k; if (v.classList.contains("on") !== on) { v.classList.toggle("on", on); const vid = $("video", v); if (vid) { if (on) { if (!vid.src) vid.src = vid.dataset.src; vid.currentTime = 0; vid.play().catch(() => {}); } else vid.pause(); } } }); }
+    };
+    onScroll(upd); addEventListener("resize", upd); cleanup.push(() => { io && io.disconnect(); removeEventListener("resize", upd); }); upd();
+    $$(".rv-locs li", root).forEach((l) => l.addEventListener("click", () => { if (!park) return; const i = +l.dataset.i, n = $$(".rv-locs li", park).length; goTo(park.getBoundingClientRect().top + (lenis ? lenis.scroll : scrollY) + (i + .5) / n * (park.offsetHeight - innerHeight)); }));
+  }
+  /* Act changes. A full-width band that marks the moment a story turns: research ends and the problem is named,
+     or the problem is set and the answer begins. kind picks the colour: research, problem, solution, outcome. */
+  const ACT_IC = {
+    research: '<svg viewBox="0 0 48 48"><circle cx="21" cy="21" r="13"/><path d="M31 31l11 11"/></svg>',
+    problem: '<svg viewBox="0 0 48 48"><path d="M24 5L45 42H3z"/><path d="M24 19v11M24 35v1"/></svg>',
+    solution: '<svg viewBox="0 0 48 48"><path d="M24 4l5 14 15 1-12 9 4 15-12-8-12 8 4-15-12-9 15-1z"/></svg>',
+    outcome: '<svg viewBox="0 0 48 48"><path d="M8 25l10 10L40 13"/></svg>',
+    film: '<svg viewBox="0 0 48 48"><rect x="5" y="12" width="38" height="26" rx="3"/><path d="M5 20h38M13 12l-4 8M23 12l-4 8M33 12l-4 8"/></svg>'
+  };
+  function actBand(a) { if (!a) return ""; const k = a.kind || "problem";
+    return `<section class="act act-${k}" data-act aria-label="${esc(a.word)}"><div class="act-in wrap">
+      <span class="act-n" aria-hidden="true">${esc(a.n || "")}</span>
+      <div class="act-t"><span class="act-k"><span class="act-ic" aria-hidden="true">${ACT_IC[k] || ACT_IC.problem}</span>${esc(a.label || ({ research: "Research", problem: "The turn", solution: "The answer", outcome: "The outcome", film: "Act" })[k])}</span>
+        <h2 class="act-w">${esc(a.word)}</h2>${a.line ? `<p class="act-l">${esc(a.line)}</p>` : ""}</div>
+      ${a.from ? `<p class="act-from"><span>${esc(a.from)}</span><i aria-hidden="true"></i><b>${esc(a.word.replace(/\.$/, ""))}</b></p>` : ""}
+    </div><span class="act-sweep" aria-hidden="true"></span></section>`; }
+  /* Atelier XR flow, drawn until the headset screens exist: one room (a window, a sofa, a lamp) in the project's
+     peach and violet, with what each step adds on top of it. */
+  // Line icons for the four hand gestures
+  const GEST_IC = {
+    palm: `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 17V9.5a1.6 1.6 0 0 1 3.2 0V15M12.2 15V7a1.6 1.6 0 0 1 3.2 0v8M15.4 15V8a1.6 1.6 0 0 1 3.2 0v8M18.6 16v-5a1.6 1.6 0 0 1 3.2 0v8.5c0 4.6-3 7.5-7 7.5-3 0-4.6-1.4-6.2-4L5.6 19a1.6 1.6 0 0 1 2.6-1.8L9 18"/><circle cx="16" cy="3.5" r="1.4"/></svg>`,
+    swipe: `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M13 20v-9a1.6 1.6 0 0 1 3.2 0v6M16.2 17v-2a1.6 1.6 0 0 1 3.2 0v2.4M19.4 17.4v-1a1.6 1.6 0 0 1 3.2 0v4.1c0 4-2.6 6.5-6.2 6.5-2.6 0-4-1.2-5.4-3.5L9 20.3a1.5 1.5 0 0 1 2.4-1.7L13 20"/><path d="M4 7h9M7 4 4 7l3 3M28 7h-9M25 4l3 3-3 3"/></svg>`,
+    grab: `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 18.5c0-2 1.4-3 3-3h6.5a2 2 0 0 1 0 4H14M11 15.5V13a2 2 0 0 1 4 0v2.5M15 15.5V12.5a2 2 0 0 1 4 0v3.8M19 16.3V14a2 2 0 0 1 4 0v5.5c0 4.2-2.8 7-6.8 7H14c-3.4 0-6-2.6-6-6"/><path d="M3 6h7v5H3zM22 4h7v5h-7z"/><path d="M11 8.5h7.5M16 6l2.5 2.5L16 11"/></svg>`,
+    frame: `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 12V5h7M29 20v7h-7"/><path d="M5 5.5 9.5 10M27 26.5 22.5 22"/><rect x="9" y="10" width="14" height="12" rx="1.5"/><circle cx="16" cy="16" r="2.6"/></svg>`
+  };
+  // A film at the top of a case study, with sound and its own controls
+  function heroFilm(f, p) {
+    return `<figure class="cs-film" data-hfilm><video src="${esc(f.src)}"${f.poster || p.cover ? ` poster="${esc(f.poster || p.cover)}"` : ""} playsinline preload="metadata" aria-label="${esc(f.label || p.title + " film")}"></video>
+      <button type="button" class="cf-play" aria-label="${esc(f.label || "Play the film")}"><span class="cf-ic" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M3 1.5v9l7.5-4.5z"/></svg></span><b>${esc(f.label || "Play the film")}</b><span class="mono cf-d">${esc(f.length || "")}</span></button>
+      ${f.caption ? `<figcaption>${esc(f.caption)}</figcaption>` : ""}</figure>`;
+  }
+  function heroFilms() {
+    $$("[data-hfilm]").forEach((fg) => { const v = $("video", fg), b = $(".cf-play", fg);
+      const fmt = (t) => `${Math.floor(t / 60)}:${String(Math.round(t % 60)).padStart(2, "0")}`;
+      v.addEventListener("loadedmetadata", () => { const d = $(".cf-d", fg); if (d && !d.textContent && isFinite(v.duration)) d.textContent = fmt(v.duration); });
+      b.addEventListener("click", () => { fg.classList.add("on"); v.controls = true; v.currentTime = 0; v.muted = false; const pr = v.play(); pr && pr.catch(() => {}); });
+      v.addEventListener("ended", () => { fg.classList.remove("on"); v.controls = false; });
+    });
+  }
+  // Comic reader
+  function comics() {
+    $$("[data-comic]").forEach((c) => {
+      const n = +getComputedStyle(c).getPropertyValue("--n") || 1, sp = $(".cm-spread", c), at = $(".cm-at", c), dots = $$(".cm-dots button", c);
+      const wide = () => c.clientWidth >= 760;
+      const views = () => { if (!wide()) return Array.from({ length: n }, (_, k) => [k]); const v = [[0]]; for (let k = 1; k < n; k += 2) v.push(k + 1 < n ? [k, k + 1] : [k]); return v; };
+      let page = 0, dir = 1;
+      const draw = () => { const V = views(), vi = V.findIndex((v) => v.includes(page)), v = V[vi];
+        sp.className = "cm-spread" + (v.length > 1 ? " two" : "") + (dir > 0 ? " fwd" : " back");
+        sp.innerHTML = v.map((k) => `<i class="cm-pg" role="img" aria-label="${k ? "Page " + k : "Cover"}" style="--k:${k};background-image:url('${esc(c.dataset.src)}')"></i>`).join("");
+        at.textContent = v.map((k) => (k ? k : "Cover")).join("–") + (v[0] ? ` / ${n - 1}` : "");
+        dots.forEach((d) => { const on = v.includes(+d.dataset.p); d.classList.toggle("on", on); d.setAttribute("aria-selected", on); });
+        $$(".cm-go, .cm-hit", c).forEach((b) => { b.disabled = (+b.dataset.go < 0 && vi === 0) || (+b.dataset.go > 0 && vi === V.length - 1); }); };
+      const go = (d) => { const V = views(), vi = V.findIndex((v) => v.includes(page)), ni = Math.max(0, Math.min(V.length - 1, vi + d)); if (ni === vi) return; dir = d; page = V[ni][0]; draw(); haptic("tick"); };
+      let swiped = false;
+      c.addEventListener("click", (e) => { if (swiped) { swiped = false; return; } const g = e.target.closest("[data-go]"); if (g) { go(+g.dataset.go); return; } const d = e.target.closest("[data-p]"); if (d) { dir = +d.dataset.p >= page ? 1 : -1; page = +d.dataset.p; draw(); } });
+      let x0 = null; const view = $(".cm-view", c);
+      view.addEventListener("pointerdown", (e) => { x0 = e.clientX; }); view.addEventListener("pointerup", (e) => { if (x0 !== null && Math.abs(e.clientX - x0) > 40) { swiped = true; go(e.clientX < x0 ? 1 : -1); setTimeout(() => { swiped = false; }, 400); } x0 = null; });
+      c.tabIndex = 0; c.addEventListener("keydown", (e) => { if (e.key === "ArrowRight") go(1); if (e.key === "ArrowLeft") go(-1); });
+      let w0 = wide(); const ro = new ResizeObserver(() => { if (wide() !== w0) { w0 = wide(); draw(); } }); ro.observe(c); cleanup.push(() => ro.disconnect());
+      draw();
+    });
+  }
+  // The gesture deck: one video, played chapter by chapter; tabs show progress and jump
+  function gestures() {
+    $$("[data-gest]").forEach((g) => {
+      const v = $("video", g), tabs = $$(".gs-t", g), txt = $(".gs-txt", g), num = $(".gs-cap .mono", g);
+      let texts = []; try { texts = JSON.parse($(".gs-data", g).textContent); } catch (e) {}
+      let cur = 0, seen = false;
+      const rng = (i) => [+tabs[i].dataset.from, +tabs[i].dataset.to];
+      const set = (i, seek) => { cur = i; tabs.forEach((t, k) => { t.classList.toggle("on", k === i); t.setAttribute("aria-selected", k === i); if (k !== i) t.style.setProperty("--p", k < i ? 1 : 0); });
+        txt.textContent = texts[i] || ""; num.textContent = pad2(i + 1); if (seek) { try { v.currentTime = rng(i)[0] + 0.02; } catch (e) {} } };
+      const play = () => { const pr = v.play(); pr && pr.catch(() => {}); };
+      v.addEventListener("timeupdate", () => { const [a, z] = rng(cur), t = v.currentTime;
+        if (t < a - 0.3 || t > z + 0.3) { let k = tabs.findIndex((_, i) => { const [x, y] = rng(i); return t >= x && t < y; }); if (k >= 0 && k !== cur) set(k); return; }
+        tabs[cur].style.setProperty("--p", Math.min(1, Math.max(0, (t - a) / (z - a))));
+        if (t >= z - 0.05) { const n = (cur + 1) % tabs.length; set(n, n === 0); } });
+      v.addEventListener("ended", () => { set(0, true); if (seen) play(); });
+      g.addEventListener("click", (e) => { const t = e.target.closest(".gs-t"); if (!t) return; set(+t.dataset.i, true); play(); haptic("tick"); });
+      const io = new IntersectionObserver((es) => es.forEach((en) => { seen = en.isIntersecting; if (seen && !matchMedia("(prefers-reduced-motion: reduce)").matches) play(); else v.pause(); }), { threshold: 0.35 });
+      io.observe(v);
+    });
+  }
+  function atelierScene(step) {
+    const curtain = (fill) => `<g class="as-curt">${[0, 1, 2, 3, 4, 5].map((k) => `<path d="M${118 + k * 22} 58 q 6 90 -4 170 h 22 q 10 -80 4 -170 z" fill="${fill}" opacity="${.85 - (k % 2) * .18}"/>`).join("")}<rect x="112" y="52" width="150" height="7" rx="3" fill="#7A5A8C"/></g>`;
+    const room = `<rect width="480" height="300" fill="url(#asWall)"/><rect y="228" width="480" height="72" fill="url(#asFloor)"/>
+      <rect x="120" y="60" width="136" height="150" rx="4" fill="url(#asSky)" stroke="#fff" stroke-width="6"/><path d="M188 60v150M120 135h136" stroke="#fff" stroke-width="5"/>
+      <rect x="292" y="168" width="150" height="56" rx="16" fill="#E9DDF2"/><rect x="300" y="150" width="134" height="34" rx="14" fill="#F3EAF8"/><rect x="302" y="222" width="8" height="12" fill="#C8B6D6"/><rect x="424" y="222" width="8" height="12" fill="#C8B6D6"/>
+      <path d="M66 90v138" stroke="#C7B39A" stroke-width="3"/><path d="M46 86h40l-8-20H54z" fill="#F7D9B5"/><ellipse cx="66" cy="230" rx="22" ry="4" fill="#E2D1C0"/>`;
+    const defs = `<defs><linearGradient id="asWall" x2="0" y2="1"><stop offset="0" stop-color="#FBEFE6"/><stop offset="1" stop-color="#F2E2EC"/></linearGradient><linearGradient id="asFloor" x2="0" y2="1"><stop offset="0" stop-color="#E9D7C6"/><stop offset="1" stop-color="#DCC6B4"/></linearGradient>
+      <linearGradient id="asSky" x2="0" y2="1"><stop offset="0" stop-color="#CFE3F7"/><stop offset="1" stop-color="#F7E6D2"/></linearGradient><linearGradient id="asNight" x2="0" y2="1"><stop offset="0" stop-color="#2B2950"/><stop offset="1" stop-color="#5B4A7A"/></linearGradient>
+      <pattern id="asPat" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="#E07A4F"/><circle cx="7" cy="7" r="3" fill="#F6C1A0"/></pattern></defs>`;
+    const glass = (x, y, w, h, inner) => `<g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="rgba(255,255,255,.72)" stroke="#fff"/>${inner}</g>`;
+    const sw = ["#E07A4F", "#7A5A8C", "#4F7FD0", "#E8B04B", "#5FA88A", "#C9536B", "#9CA3AF", "#F2C6A0"];
+    let over = "";
+    if (step === "scan") over = `<g class="as-mesh" stroke="#4F7FD0" stroke-width="1" fill="none" opacity=".85">${Array.from({ length: 12 }, (_, k) => `<path d="M0 ${228 + k * 6} H480"/>`).join("")}${Array.from({ length: 13 }, (_, k) => `<path d="M${240 + (k - 6) * 22} 228 L${240 + (k - 6) * 60} 300"/>`).join("")}</g>
+      <rect x="114" y="54" width="148" height="162" rx="6" fill="rgba(79,127,208,.12)" stroke="#4F7FD0" stroke-width="2" stroke-dasharray="6 4"/><rect x="286" y="146" width="162" height="84" rx="14" fill="rgba(79,127,208,.10)" stroke="#4F7FD0" stroke-width="2" stroke-dasharray="6 4"/>
+      <g font-family="Inter, sans-serif" font-size="10" font-weight="600"><rect x="140" y="38" width="94" height="18" rx="9" fill="#4F7FD0"/><text x="187" y="51" fill="#fff" text-anchor="middle">Window · 1.8 m</text><rect x="326" y="130" width="70" height="18" rx="9" fill="#4F7FD0"/><text x="361" y="143" fill="#fff" text-anchor="middle">Sofa</text></g>
+      <rect class="as-sweep" x="0" y="0" width="480" height="3" fill="#4F7FD0" opacity=".9"/>`;
+    if (step === "pick") over = glass(250, 40, 200, 150, `<text x="266" y="62" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#3B2B4A">Fabrics</text>${sw.map((c, k) => `<circle cx="${276 + (k % 4) * 40}" cy="${86 + Math.floor(k / 4) * 38}" r="14" fill="${c}"${k === 0 ? ' stroke="#3B2B4A" stroke-width="3"' : ""}/>`).join("")}<rect x="266" y="158" width="168" height="20" rx="10" fill="#E07A4F"/><text x="350" y="172" font-family="Inter, sans-serif" font-size="10" font-weight="600" fill="#fff" text-anchor="middle">Terracotta linen · Apply</text>`) + `<circle class="as-hand" cx="276" cy="86" r="20" fill="none" stroke="#fff" stroke-width="2"/>`;
+    if (step === "hang") over = curtain("url(#asPat)") + `<g font-family="Inter, sans-serif" font-size="10" font-weight="600"><rect x="276" y="70" width="128" height="40" rx="10" fill="rgba(255,255,255,.8)"/><text x="288" y="87" fill="#3B2B4A">Terracotta linen</text><text x="288" y="101" fill="#7A6A86" font-weight="500">1.8 × 2.2 m · true scale</text></g>`;
+    if (step === "compare") over = `<g>${curtain("url(#asPat)")}</g><g clip-path="url(#asHalf)"><rect width="480" height="300" fill="rgba(30,26,70,.55)"/><rect x="120" y="60" width="136" height="150" fill="url(#asNight)" opacity=".85"/>${curtain("#4F7FD0")}<circle cx="66" cy="80" r="40" fill="rgba(247,217,181,.35)"/></g><clipPath id="asHalf"><rect x="240" width="240" height="300"/></clipPath>
+      <path d="M240 0v300" stroke="#fff" stroke-width="3"/><circle cx="240" cy="150" r="14" fill="#fff"/><path d="M234 150h12M236 146l-4 4 4 4M244 146l4 4-4 4" stroke="#3B2B4A" stroke-width="1.6" fill="none"/>
+      <g font-family="Inter, sans-serif" font-size="10" font-weight="700"><rect x="14" y="14" width="68" height="20" rx="10" fill="#fff"/><text x="48" y="28" fill="#3B2B4A" text-anchor="middle">Day · A</text><rect x="398" y="14" width="68" height="20" rx="10" fill="#3B2B4A"/><text x="432" y="28" fill="#fff" text-anchor="middle">Night · B</text></g>`;
+    if (step === "save") over = curtain("url(#asPat)") + glass(150, 236, 180, 44, `<circle cx="174" cy="258" r="12" fill="#5FA88A"/><path d="M168 258l4 4 8-8" stroke="#fff" stroke-width="2.4" fill="none"/><text x="194" y="255" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#3B2B4A">Saved: Living room</text><text x="194" y="269" font-family="Inter, sans-serif" font-size="9.5" fill="#7A6A86">Share, or order the fabric</text>`);
+    return `<svg class="as-scene as-${step}" viewBox="0 0 480 300" role="img" aria-label="Illustration: ${esc(step)}">${defs}${room}${over}</svg>`;
   }
   function caseStudy(p, c) {
     const st = styleOf(p, c), kind = c.kind || (st === "slate" ? "film" : kindOf(p)), nS = c.sections.length;
@@ -1634,7 +2145,7 @@
         ${titleOf(p)}
         <p class="lead">${esc(c.subhead)}</p>
         ${actions(p)}
-        ${c.heroCut ? `<div class="cs-hero-cut"><img src="${esc(c.heroCut)}" alt="${esc(p.title)} on a phone" decoding="async"></div>` : c.laptop ? mbp(c.laptop, p) : `<div class="cs-hero-media">${cover(p, { src: p.hero || p.cover, label: "Hero image to come", natural: true })}</div>`}
+        ${c.heroFilm ? heroFilm(c.heroFilm, p) : c.heroCut ? `<div class="cs-hero-cut"><img src="${esc(c.heroCut)}" alt="${esc(p.title)} on a phone" decoding="async"></div>` : c.laptop ? mbp(c.laptop, p) : `<div class="cs-hero-media">${cover(p, { src: p.hero || p.cover, label: "Hero image to come", natural: true })}</div>`}
       </section>
 
       <section class="wrap" aria-label="At a glance">
@@ -1655,7 +2166,7 @@
 
       <div class="story">
         ${c.sections.map((s, si) => { const used = st === "level" && secImg(s); const blocks = (s.blocks || []).filter((b, k) => !(used && !s.image && k === (s.blocks || []).findIndex((x) => x.type === "images") && b.items.length === 1));
-          return `${secHead(s, si, nS, p, c)}${(s.show || []).map((b) => block(b, p)).join("")}${used && s.image ? "" : figure(s.image || s.figure, p)}${blocks.map((b) => block(b, p)).join("")}${s.still ? `<figure class="still wide" data-reveal><img src="${esc(s.still.src)}" alt="${esc(s.still.caption || "")}" loading="lazy"><figcaption class="mono">${esc(s.still.caption || "")}</figcaption></figure>` : ""}`; }).join("")}
+          return `${actBand(s.act)}${secHead(s, si, nS, p, c)}${(s.show || []).map((b) => block(b, p)).join("")}${used && s.image ? "" : figure(s.image || s.figure, p)}${blocks.map((b) => block(b, p)).join("")}${s.still ? `<figure class="still wide" data-reveal><img src="${esc(s.still.src)}" alt="${esc(s.still.caption || "")}" loading="lazy"><figcaption class="mono">${esc(s.still.caption || "")}</figcaption></figure>` : ""}`; }).join("")}
         ${!c.sections.length ? `<section class="story-sec"><p class="notice">The full write-up for ${esc(p.title)} is on its way.</p></section>` : ""}
         ${autoConcl(c) ? conclusionBlock(p, c, nS, nS + 1) : ""}
         ${c.iterations ? secHead({ key: "iterations", kicker: "Iterations", title: c.iterationsTitle || "What each version taught us.", paras: [], phase: c.iterationsPhase }, nS, nS + 1, p, c) : ""}
@@ -1694,13 +2205,14 @@
         ${actions(p)}
         <div class="cs-hero-media">${cover(p, { src: p.hero || p.cover, label: p.video ? "Video" : "Image to come", natural: true })}</div>
       </section>
+      ${p.protoFirst ? protoBlock(p) : ""}
       ${kind === "visual" ? `<div class="showcase">${((S.showcase || {})[p.id] || []).map((b) => block(b, p)).join("")}</div>` + galleryBlock(p) : ""}
       <div class="wrap entry-grid">
         <aside class="side">${glanceRows(p)}</aside>
         <div class="body">${secs.length ? secs.map((s) => `<section><h2>${esc(s.title)}</h2><p>${esc(s.text)}</p></section>`).join("") : used.size ? "" : `<p class="muted">Notes on this project are on their way.</p>`}</div>
       </div>
       ${kind === "visual" ? "" : `<div class="showcase">${((S.showcase || {})[p.id] || []).map((b) => block(b, p)).join("")}</div>`}
-      ${protoBlock(p)}
+      ${p.protoFirst ? "" : protoBlock(p)}
       ${kind === "visual" ? "" : galleryBlock(p)}
       ${pager(p)}
     </main>`;
@@ -1884,12 +2396,15 @@
   }
 
   /* ---------- WRITING ---------- */
+  function papers() {
+    return S.writing.map((w) => { const b = byId[w.basedOn]; return `<article class="paper"><span class="mono muted">${esc(w.venue)}</span>
+        <div style="display:grid;gap:12px"><h2>${esc(w.title)}</h2><p class="muted">${esc(w.abstract || "Abstract to be added once the camera-ready version is final.")}</p>${b ? `<a class="more" href="${href(b)}">Based on ${esc(b.title)}</a>` : ""}</div>
+        <div style="display:grid;gap:10px;justify-items:start"><span class="chip blue">${esc(w.status)}</span>${w.href ? `<a class="btn" href="${esc(w.href)}" target="_blank" rel="noopener">Read the paper</a>` : ""}</div></article>`; }).join("");
+  }
   function writing() {
     return `<main id="main">
       <div class="wrap page-head"><span class="label">Writing</span><h1>Papers and notes.</h1><p class="lead">Research that grew out of the work.</p></div>
-      <div class="wrap">${S.writing.map((w) => { const b = byId[w.basedOn]; return `<article class="paper"><span class="mono muted">${esc(w.venue)}</span>
-        <div style="display:grid;gap:12px"><h2>${esc(w.title)}</h2><p class="muted">${esc(w.abstract || "Abstract to be added once the camera-ready version is final.")}</p>${b ? `<a class="more" href="${href(b)}">Based on ${esc(b.title)}</a>` : ""}</div>
-        <div style="display:grid;gap:10px;justify-items:start"><span class="chip blue">${esc(w.status)}</span>${w.href ? `<a class="btn" href="${esc(w.href)}" target="_blank" rel="noopener">Read the paper</a>` : ""}</div></article>`; }).join("")}</div>
+      <div class="wrap">${papers()}</div>
     </main>`;
   }
 
@@ -1906,6 +2421,7 @@
       <section class="wrap section" style="padding-top:24px" aria-labelledby="j-h"><div class="section-head"><div><span class="label">Journey</span><h2 id="j-h">How I got here.</h2></div><a class="more" href="#resume">Résumé</a></div>
         <div class="timeline">${S.journey.map((j) => `<div class="tl"><span class="yr">${esc(j.years)}</span><span class="rail" aria-hidden="true"></span><div class="body"><h3>${esc(j.place)}</h3><p class="muted">${esc(j.line)}</p></div></div>`).join("")}</div>
       </section>
+      ${(S.writing || []).length ? `<section class="wrap section" id="sec-writing" aria-labelledby="w-h"><div class="section-head"><div><span class="label">Writing</span><h2 id="w-h">Papers and notes.</h2></div></div>${papers()}</section>` : ""}
       ${contactBlock()}
     </main>`;
   }
@@ -1991,6 +2507,7 @@
   /* ---------- utilities ---------- */
   document.addEventListener("error", (e) => {
     const t = e.target; if (!t || !/^(IMG|VIDEO)$/.test(t.tagName) || t.closest(".rf-fr, .disc-ghost, .fs-frame, .tvfx")) return;
+    if (t.closest("[data-soft]")) { t.remove(); return; }   // a designed fallback sits underneath; just let it show
     const file = (t.getAttribute("src") || "").split("/").pop(), kind = t.tagName === "VIDEO" ? "video" : t.dataset.ph || (t.closest(".dev, .ws-media, .figs.phones, .hp-media") ? "screen" : "visual");
     const w = document.createElement("span"); w.innerHTML = si(kind, file); const n = w.firstChild; t.classList.forEach((c) => n.classList.add(c)); t.replaceWith(n);
   }, true);
@@ -2633,9 +3150,9 @@
       let works; try { works = JSON.parse($(".gds-data", g).textContent); } catch (e) { return; }
       const lb = $(".gds-lb", g), peek = $(".gds-peek", g); let cur = 0, mf = "";
       const vis = () => works.map((w, i) => i).filter((i) => !mf || works[i].m === mf);
-      const open = (i) => { cur = i; const w = works[i]; $(".gds-lb-ims", lb).innerHTML = w.img.map((src) => `<img src="${esc(src)}" alt="${esc(w.t)}">`).join("");
+      const open = (i) => { cur = i; const w = works[i]; $(".gds-lb-ims", lb).innerHTML = (w.vid ? `<video src="${esc(w.vid)}" controls playsinline autoplay></video>` : "") + w.img.map((src) => `<img src="${esc(src)}" alt="${esc(w.t)}">`).join("");
         $(".gds-lb-k", lb).textContent = `${pad2(i + 1)} · ${w.m} · ${w.s}`; $("h3", lb).textContent = w.t; $("p", lb).textContent = w.d; lb.hidden = false; document.documentElement.classList.add("gds-lock"); $(".gds-x", lb).focus(); };
-      const close = () => { lb.hidden = true; document.documentElement.classList.remove("gds-lock"); };
+      const close = () => { lb.hidden = true; $(".gds-lb-ims", lb).innerHTML = ""; document.documentElement.classList.remove("gds-lock"); };
       g.addEventListener("click", (e) => {
         const f = e.target.closest(".gds-f button"); if (f) { mf = f.dataset.m; $$(".gds-f button", g).forEach((x) => x.classList.toggle("on", x === f)); $$("[data-w][data-m]", g).forEach((x) => { x.hidden = !!mf && x.dataset.m !== mf; if (x.parentElement.tagName === "LI") x.parentElement.hidden = x.hidden; }); return; }
         const v = e.target.closest(".gds-v button"); if (v) { $$(".gds-v button", g).forEach((x) => x.classList.toggle("on", x === v)); g.classList.toggle("as-index", v.dataset.v === "index"); return; }
@@ -2647,7 +3164,7 @@
       addEventListener("keydown", kd); cleanup.push(() => removeEventListener("keydown", kd));
       // On the index, the piece follows the pointer
       const idx = $(".gds-index", g);
-      idx.addEventListener("pointermove", (e) => { const b = e.target.closest("[data-w]"); if (!b || e.pointerType !== "mouse") { peek.classList.remove("on"); return; } const w = works[+b.dataset.w], src = w.img[0];
+      idx.addEventListener("pointermove", (e) => { const b = e.target.closest("[data-w]"); if (!b || e.pointerType !== "mouse") { peek.classList.remove("on"); return; } const w = works[+b.dataset.w], src = w.img[0]; if (!src) { peek.classList.remove("on"); return; }
         if (peek.dataset.src !== src) { peek.src = src; peek.dataset.src = src; } const r = g.getBoundingClientRect(); peek.style.transform = `translate(${e.clientX - r.left + 24}px, ${e.clientY - r.top - 90}px) rotate(-3deg)`; peek.classList.add("on"); });
       idx.addEventListener("pointerleave", () => peek.classList.remove("on"));
       cleanup.push(close);
@@ -2939,16 +3456,56 @@
     wrist: '<svg viewBox="0 0 40 40"><path d="M14 34V22c0-6 3-11 7-11s6 4 6 9v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="11" y="4" width="18" height="6" rx="3" fill="currentColor" opacity=".9"/><path d="M14 26h13" stroke="currentColor" stroke-width="2"/></svg>',
     gaze: '<svg viewBox="0 0 40 40"><path d="M4 20s6-9 16-9 16 9 16 9-6 9-16 9S4 20 4 20z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="20" cy="20" r="4.5" fill="currentColor"/></svg>'
   };
+  // Film pages open like a projector starting: a leader counts down 3, 2, 1, then the letterbox opens on the film
+  function filmLeader() {
+    const h = $("[data-fh]"); if (!h) return;
+    if (reduced) { h.classList.add("fh-go"); return; }
+    const num = $(".fh-num", h); let k = 3; h.classList.add("fh-count");
+    const step = () => { if (!h.isConnected) return; k--; if (k > 0) { num.textContent = k; num.classList.remove("tick"); void num.offsetWidth; num.classList.add("tick"); t = setTimeout(step, 620); } else { h.classList.remove("fh-count"); h.classList.add("fh-go"); } };
+    let t = setTimeout(step, 620); cleanup.push(() => clearTimeout(t));
+  }
+  // Prototype noodles between neighbouring frames, redrawn when the canvas changes size
+  function figCanvases() {
+    $$("[data-fgc]").forEach((f) => {
+      const svg = $(".fgc-wires", f), cv = $(".fgc-canvas", f);
+      const draw = () => { const r0 = cv.getBoundingClientRect(), arts = $$(".fgc-art", f).map((a) => a.getBoundingClientRect()); svg.setAttribute("width", r0.width); svg.setAttribute("height", r0.height);
+        svg.innerHTML = `<defs><marker id="fgcA" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#0D99FF"/></marker></defs>` + arts.slice(0, -1).map((a, i) => { const b = arts[i + 1];
+          const x1 = a.right - r0.left, y1 = a.top + a.height * .5 - r0.top, x2 = b.left - r0.left - 4, y2 = b.top + b.height * .5 - r0.top;
+          if (Math.abs(y2 - y1) > 20) return "";
+          return `<path d="M${x1} ${y1} C ${x1 + 40} ${y1}, ${x2 - 40} ${y2}, ${x2} ${y2}" marker-end="url(#fgcA)"/>`; }).join(""); };
+      const ro = "ResizeObserver" in window ? new ResizeObserver(draw) : null; ro && ro.observe(cv); $$("img", f).forEach((im) => im.addEventListener("load", draw));
+      draw(); cleanup.push(() => ro && ro.disconnect());
+    });
+  }
+  function acts() {
+    const as = $$("[data-act]"); if (!as.length) return;
+    if (reduced || !("IntersectionObserver" in window)) { as.forEach((a) => a.classList.add("in")); return; }
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .35 });
+    as.forEach((a) => io.observe(a)); cleanup.push(() => io.disconnect());
+  }
   function bays() {
     $$("[data-bay]").forEach((y) => {
-      const fs = $$(".bay-scr figure", y), ts = $$(".bay-t", y), cs = $$("[data-bay-go]", y), ph = $(".bay-ph", y), tc = $(".bay-tcv", y), tl = $(".bay-tl", y), n = fs.length; let cur = 0;
-      const show = (k) => { cur = (k + n) % n; fs.forEach((f, i) => f.classList.toggle("on", i === cur)); ts.forEach((t, i) => t.classList.toggle("on", i === cur)); cs.forEach((c, i) => c.setAttribute("aria-selected", i === cur));
-        const c = cs[cur]; ph.style.transform = `translateX(${(c.offsetLeft + c.offsetWidth * 0.5).toFixed(0)}px)`; if (tc) tc.textContent = c.dataset.tc || tc.textContent;
+      const fs = $$(".bay-scr figure", y), ts = $$(".bay-t", y), cs = $$("[data-bay-go]", y), ph = $(".bay-ph", y), tc = $(".bay-tcv", y), tl = $(".bay-tl", y), n = fs.length;
+      const card = $(".bay-card", y), cn = $(".bay-cn", y), ct = $(".bay-ct", y), pb = $("[data-bay-play]", y);
+      let cur = 0, playing = !reduced, vis = false, raf = 0, last = 0, pos = 0;   // pos: playhead position along the timeline, 0..1
+      const lens = cs.map((c) => parseFloat(c.style.flexGrow) || 1), tot = lens.reduce((a, b) => a + b, 0), starts = lens.map((_, i) => lens.slice(0, i).reduce((a, b) => a + b, 0) / tot);
+      const setPh = () => { const w = tl.scrollWidth; ph.style.transform = `translateX(${(pos * w).toFixed(0)}px)`; };
+      const show = (k, jump) => { const was = cur; cur = (k + n) % n; fs.forEach((f, i) => f.classList.toggle("on", i === cur)); ts.forEach((t, i) => t.classList.toggle("on", i === cur)); cs.forEach((c, i) => c.setAttribute("aria-selected", i === cur));
+        const c = cs[cur]; if (tc) tc.textContent = c.dataset.tc || tc.textContent;
+        if (jump) { pos = starts[cur] + .002; setPh(); }
+        if (card && (was !== cur || jump)) { cn.textContent = pad2(cur + 1); ct.textContent = c.dataset.tc || ""; card.classList.remove("on"); void card.offsetWidth; card.classList.add("on"); }
         if (tl.scrollWidth > tl.clientWidth) tl.scrollTo({ left: c.offsetLeft - tl.clientWidth / 2 + c.offsetWidth / 2, behavior: reduced ? "auto" : "smooth" }); };
-      cs.forEach((c, i) => c.addEventListener("click", () => { show(i); haptic("tick"); }));
-      $$("[data-bay-step]", y).forEach((b) => b.addEventListener("click", () => show(cur + +b.dataset.bayStep)));
-      const rs = () => show(cur); addEventListener("resize", rs); cleanup.push(() => removeEventListener("resize", rs));
-      requestAnimationFrame(() => show(0));
+      // playback: the playhead runs through the sequence, about four seconds per unit of clip length
+      const tick = (now) => { raf = 0; if (!playing || !vis || !y.isConnected) return; const dt = last ? Math.min(.1, (now - last) / 1000) : 0; last = now;
+        pos += dt / (tot * 4.2); if (pos >= 1) pos = 0; let k = 0; starts.forEach((s0, i) => { if (pos >= s0) k = i; }); if (k !== cur) show(k); setPh(); raf = requestAnimationFrame(tick); };
+      const run = () => { if (!raf && playing && vis) { last = 0; raf = requestAnimationFrame(tick); } };
+      const setPlay = (v) => { playing = v; y.classList.toggle("playing", v); if (pb) pb.setAttribute("aria-label", v ? "Pause playback" : "Play"); if (v) run(); };
+      cs.forEach((c, i) => c.addEventListener("click", () => { show(i, true); haptic("tick"); }));
+      $$("[data-bay-step]", y).forEach((b) => b.addEventListener("click", () => show(cur + +b.dataset.bayStep, true)));
+      pb && pb.addEventListener("click", () => { setPlay(!playing); haptic("tick"); });
+      const io = "IntersectionObserver" in window ? new IntersectionObserver(([e]) => { vis = e.isIntersecting; run(); }, { threshold: .35 }) : null; io && io.observe(y);
+      const rs = () => setPh(); addEventListener("resize", rs); cleanup.push(() => { removeEventListener("resize", rs); io && io.disconnect(); cancelAnimationFrame(raf); });
+      requestAnimationFrame(() => { show(0, true); setPlay(playing); });
     });
   }
   function lids() {
@@ -3452,7 +4009,7 @@
     const vh = () => innerHeight;
     const hero = $(".hero");
     if (hero) {
-      const h1 = $(".hero h1"), act = $(".hero .actions") || $(".hero .h5-ask"), orb = $("#orbit");
+      const h1 = $(".hero h1"), act = $(".hero .actions") || $(".hero .h6-side"), orb = $("#orbit");
       items.push(() => { const r = hero.getBoundingClientRect(); const p = clamp01(-r.top / Math.max(1, r.height));
         h1.style.transform = `translate3d(0,${(-p * 90).toFixed(1)}px,0)`; h1.style.opacity = (1 - p * 0.95).toFixed(3);
         if (act) act.style.transform = `translate3d(0,${(-p * 50).toFixed(1)}px,0)`; if (act) act.style.opacity = (1 - p * 1.2).toFixed(3);
@@ -3750,7 +4307,7 @@
     if (r.page === "work") workPage();
     if (areaOf(r.page)) wkHand();
     if (r.page === "films") { dvd(); mapSync(); scenes(); const fp = $("[data-fl-play]"); if (fp) fp.addEventListener("click", () => { const tv = $("#tv"); goTo($(".dvd")); setTimeout(() => { if (tv) { tv.focus({ preventScroll: true }); const pa = $('[data-act="playall"]', tv); if (pa) pa.click(); } }, 700); }); }
-    footerFx(); howBoards(); xrRooms(); if (r.page === "xr-design") xrBoot(); reveal(); countUp(); splitHeads(); scrubs(); screenStates(); tilts(); gaze(); roiDials(); panos();
+    footerFx(); howBoards(); xrRooms(); xrSpaceFx(); xrScroll(); revenFx(); filmLeader(); figCanvases(); acts(); heroFilms(); gestures(); comics(); if (r.page === "xr-design") xrBoot(); reveal(); countUp(); splitHeads(); scrubs(); screenStates(); tilts(); gaze(); roiDials(); panos();
     pins(); charts(); compares(); cbsims(); tins(); boxes(); watches(); fgames(); rgames(); moos(); buildits(); pipelines(); flowmaps(); decks(); fiestaHero(); folios(); brailles(); reqmaps(); tgsuites(); rgxs(); rlvs(); ggxs(); geoplays(); mbps(); annots(); vrscenes(); bays(); lids(); nmviews(); shcs(); videos(); visualHero();
     if (r.page === "p") { const pr = S.projects.find((x) => x.id === r.id); if (pr) xrHero(pr); }
     if (r.page === "p") { const md = $(".local-nav .mode"); if (md && !reduced) { md.classList.add("nudge"); const tt = setTimeout(() => md.classList.remove("nudge"), 2600); cleanup.push(() => clearTimeout(tt)); } }
@@ -3786,93 +4343,66 @@
     }
   }
 
-  /* ---------- Films: the TV switches on to static, tunes into a camera and a running reel,
-     counts down 3-2-1, then the screen cracks and falls away into the page. One piece, one screen. ---------- */
+  /* ---------- Films: a cinema opening in about four seconds. Grey grain, a run of hard cuts through
+     the films, the leader counts 3, 2, 1, a white frame, the title, then the letterbox opens onto the page. ---------- */
   let fxIntro = false, fxEnd = null;
   function filmIntro() {
     if (fxEnd) fxEnd();
     fxIntro = true;
     const root = document.documentElement;
     let seen = false; try { seen = sessionStorage.getItem("reel") === "1"; sessionStorage.setItem("reel", "1"); } catch (e) { /* private window */ }
-    const SP = seen ? 0.5 : 1;
-    const F = S.films, thumbs = [...F.places, ...(F.trailers || []), ...(F.extra || [])].map((x) => x.thumb).filter(Boolean);
-    const frames = Array.from({ length: 12 }, (_, i) => thumbs[i % Math.max(1, thumbs.length)]);
-    const reel = (cls) => `<svg class="rl ${cls}" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="57" class="rl-rim"/><circle cx="60" cy="60" r="${cls === "l" ? 50 : 34}" class="rl-tape"/>${[0, 60, 120, 180, 240, 300].map((a) => `<circle cx="${(60 + 30 * Math.cos(a * Math.PI / 180)).toFixed(1)}" cy="${(60 + 30 * Math.sin(a * Math.PI / 180)).toFixed(1)}" r="10" class="rl-hole"/>`).join("")}<circle cx="60" cy="60" r="8" class="rl-hub"/></svg>`;
-    // the screen breaks into wedges around a point just above the middle
-    const C = [50, 47], A = [0, 38, 81, 118, 162, 205, 247, 290, 328, 360], R = 160;
-    const pt = (a, r) => [C[0] + Math.cos(a * Math.PI / 180) * r, C[1] + Math.sin(a * Math.PI / 180) * r];
-    const shards = A.slice(0, -1).map((a, k) => { const b = A[k + 1], m = (a + b) / 2, j1 = pt(a + 6, 22 + (k % 3) * 9), j2 = pt(m - 4, 48 + (k % 2) * 14), p1 = pt(a, R), p2 = pt(b, R);
-      return { poly: [C, j1, p1, p2, pt(b - 5, 30 + (k % 2) * 12)].map(([x, y]) => `${x.toFixed(1)}% ${y.toFixed(1)}%`).join(","), m, j: [j1, j2] }; });
-    const cracks = A.slice(0, -1).map((a, k) => { const q = [C, pt(a + 6, 22 + (k % 3) * 9), pt(a + 2, 60), pt(a, 120)]; return `<polyline points="${q.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ")}"/>`; }).join("");
+    const SP = seen ? 0.6 : 1;
+    const F = S.films, pics = [...new Set([...F.places, ...(F.trailers || []), ...(F.coursework || []), ...(F.extra || [])].map((x) => x.thumb).filter(Boolean))].slice(0, 9);
     const fx = document.createElement("div");
-    fx.className = "tvfx"; fx.style.setProperty("--sp", SP);
-    fx.setAttribute("role", "dialog"); fx.setAttribute("aria-label", "Loading the films");
-    fx.innerHTML = `<div class="tv-screen">
-        <canvas class="tv-noise" width="160" height="90" aria-hidden="true"></canvas>
-        <div class="tv-film" aria-hidden="true">
-          <div class="rf-deck">${reel("l")}${reel("r")}<i class="rf-tape-line"></i></div>
-          <div class="rf-strip"><div class="rf-track">${[...frames, ...frames].map((src) => `<span class="rf-fr">${src ? `<img src="${esc(src)}" alt="">` : ""}</span>`).join("")}</div><i class="rf-gate"></i></div>
-        </div>
-        <div class="tv-title"><span class="mono">Now showing</span><b id="tv-w">Welcome to the films.</b><span class="rf-sub">Travel films, trailers and coursework, on one reel.</span>
-          <div class="rf-load mono"><span id="rf-msg">Tuning in</span><span id="rf-pct">0%</span><span class="rf-bar"><i id="rf-bar"></i></span></div></div>
-        <div class="rf-leader" aria-hidden="true"><i class="rf-sweep"></i><span id="rf-n">3</span></div>
-        <div class="tv-vf mono" aria-hidden="true"><i class="vf c1"></i><i class="vf c2"></i><i class="vf c3"></i><i class="vf c4"></i>
-          <span class="vf-tl"><i class="rec"></i>REC</span><span class="vf-tr">SDR FILMS · REEL 01</span><span class="vf-bl" id="rf-tc">00:00:00:00</span><span class="vf-br">ISO 800 · 24 FPS · ▮▮▮▯</span></div>
-        <svg class="tv-crack" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${cracks}</svg>
-        <i class="tv-scan" aria-hidden="true"></i><i class="tv-roll" aria-hidden="true"></i><i class="tv-glitch" aria-hidden="true"></i>
-      </div>
-      <div class="tv-shards" aria-hidden="true">${shards.map((x) => `<i style="clip-path:polygon(${x.poly});--dx:${(Math.cos(x.m * Math.PI / 180) * 46).toFixed(1)}vw;--dy:${(Math.sin(x.m * Math.PI / 180) * 40 + 18).toFixed(1)}vh;--rot:${((x.m % 2 ? 1 : -1) * (14 + (x.m % 17))).toFixed(0)}deg"></i>`).join("")}</div>
-      <div class="rf-flash" aria-hidden="true"></div>
+    fx.className = "cinefx"; fx.style.setProperty("--sp", SP);
+    fx.setAttribute("role", "dialog"); fx.setAttribute("aria-label", "Opening the films");
+    fx.innerHTML = `<canvas class="cx-grain" width="192" height="108" aria-hidden="true"></canvas>
+      <div class="cx-cuts" aria-hidden="true">${pics.map((src, i) => `<img class="cx-cut" src="${esc(src)}" alt="" style="--i:${i}">`).join("")}</div>
+      <div class="cx-leader" aria-hidden="true"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="92"/><circle cx="100" cy="100" r="74"/><path d="M0 100h200M100 0v200"/></svg><i class="cx-sweep"></i><b id="cx-n">3</b></div>
+      <div class="cx-title"><span class="mono">Srijith D Raj</span><b>Films</b><span class="mono cx-sub">Travel · Trailers · Coursework</span></div>
+      <i class="cx-flash" aria-hidden="true"></i>
+      <i class="cx-bar t" aria-hidden="true"></i><i class="cx-bar b" aria-hidden="true"></i>
+      <span class="cx-tc mono" id="cx-tc" aria-hidden="true">00:00:00:00</span><span class="cx-rl mono" aria-hidden="true">REEL 01</span>
       <button type="button" class="rf-skip mono">Skip intro</button>`;
     document.body.appendChild(fx);
     root.dataset.fx = "hold";
-    const timers = []; let raf = 0, nraf = 0;
+    const timers = []; let raf = 0, graf = 0;
     const later = (ms, f) => timers.push(setTimeout(f, ms * SP));
     let rendered = false; const show = () => { if (!rendered) { rendered = true; render(); } };
     let done = false;
     const finish = (quick) => {
       if (done) return; done = true;
-      timers.forEach(clearTimeout); cancelAnimationFrame(raf); cancelAnimationFrame(nraf); show();
+      timers.forEach(clearTimeout); cancelAnimationFrame(raf); cancelAnimationFrame(graf); show();
       delete root.dataset.fx; fxIntro = false; fxEnd = null; removeEventListener("keydown", key);
-      if (quick) { fx.classList.add("out"); setTimeout(() => fx.remove(), 260); return; }
-      fx.classList.add("break"); haptic("shatter");
-      setTimeout(() => fx.remove(), 1000);
+      fx.classList.add(quick ? "out" : "open"); setTimeout(() => fx.remove(), quick ? 260 : 900);
     };
     const key = (e) => { if (e.key === "Escape" || e.key === "Enter" || e.key === " ") { e.preventDefault(); finish(true); } };
     addEventListener("keydown", key);
     fxEnd = () => finish(true);
     $(".rf-skip", fx).addEventListener("click", () => finish(true));
     $(".rf-skip", fx).focus({ preventScroll: true });
-    // static: a small canvas of noise, scaled up
-    const cv = $(".tv-noise", fx), cx = cv.getContext("2d"), img = cx.createImageData(160, 90);
-    const noise = () => { const d = img.data; for (let i = 0; i < d.length; i += 4) { const v = (Math.random() * 255) | 0; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255; } cx.putImageData(img, 0, 0); nraf = requestAnimationFrame(noise); };
-    nraf = requestAnimationFrame(noise);
-    const glitch = () => { fx.classList.remove("glitch"); void fx.offsetWidth; fx.classList.add("glitch"); };
-    // 1. the set switches on into static
-    requestAnimationFrame(() => fx.classList.add("on")); haptic("tap");
-    later(520, () => { fx.classList.add("vf-on"); glitch(); });
-    later(900, glitch);
-    // 2. it tunes into the camera: reels turn, film runs through the gate, the title decodes
-    const tc = $("#rf-tc", fx), bar = $("#rf-bar", fx), pct = $("#rf-pct", fx), msg = $("#rf-msg", fx);
-    const MSG = ["Tuning in", "Threading the reel", "Rolling", "Speed"];
-    let t0 = performance.now();
-    const tick = (now) => {
-      const fr = Math.max(0, Math.floor((now - t0) / 40)); tc.textContent = `00:00:${pad2(Math.floor(fr / 25) % 60)}:${pad2(fr % 25)}`;
-      const k = Math.max(0, Math.min(1, (now - t0 - 1150 * SP) / (1700 * SP))), e = 1 - Math.pow(1 - k, 2.2);
-      bar.style.width = (e * 100).toFixed(1) + "%"; pct.textContent = Math.round(e * 100) + "%"; msg.textContent = MSG[Math.min(3, Math.floor(e * 3.2))];
-      raf = requestAnimationFrame(tick);
-    };
+    // grey grain, redrawn a few times a second like film
+    const cv = $(".cx-grain", fx), cx = cv.getContext("2d"), img = cx.createImageData(192, 108); let gl = 0;
+    const grain = (now) => { if (now - gl > 55) { gl = now; const d = img.data; for (let i = 0; i < d.length; i += 4) { const v = 70 + ((Math.random() * 110) | 0); d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255; } cx.putImageData(img, 0, 0); } graf = requestAnimationFrame(grain); };
+    graf = requestAnimationFrame(grain);
+    const tc = $("#cx-tc", fx), t0 = performance.now();
+    const tick = (now) => { const fr = Math.floor((now - t0) / 41.7); tc.textContent = `00:00:${pad2(Math.floor(fr / 24) % 60)}:${pad2(fr % 24)}`; raf = requestAnimationFrame(tick); };
     raf = requestAnimationFrame(tick);
-    later(1150, () => { glitch(); fx.classList.add("tuned"); haptic("tick"); decode($("#tv-w", fx), 800 * SP); });
-    later(400, show);
-    // 3. a hard cut to the leader: 3, 2, 1
-    const n = $("#rf-n", fx);
-    later(2950, () => { glitch(); fx.classList.add("count"); n.textContent = "3"; haptic("tick"); });
-    later(3330, () => { n.textContent = "2"; fx.classList.add("flick"); haptic("tick"); setTimeout(() => fx.classList.remove("flick"), 90); });
-    later(3710, () => { n.textContent = "1"; fx.classList.add("flick"); haptic("tick"); setTimeout(() => fx.classList.remove("flick"), 90); });
-    // 4. impact: the glass cracks, flares, and falls away to show the page
-    later(4060, () => { fx.classList.add("crack"); haptic("heavy"); });
-    later(4300, () => finish(false));
+    const flash = (ms = 70) => { fx.classList.add("fl"); setTimeout(() => fx.classList.remove("fl"), ms); };
+    requestAnimationFrame(() => fx.classList.add("on")); haptic("tap");
+    later(380, show);
+    // hard cuts through the films
+    const cuts = $$(".cx-cut", fx), CUT = 200, C0 = 420;
+    cuts.forEach((c, k) => later(C0 + k * CUT, () => { cuts.forEach((x) => x.classList.toggle("on", x === c)); if (k % 3 === 2) flash(50); if (k % 2 === 0) haptic("tick"); }));
+    const cEnd = C0 + cuts.length * CUT;
+    // the leader: 3, 2, 1
+    const n = $("#cx-n", fx);
+    later(cEnd, () => { cuts.forEach((x) => x.classList.remove("on")); fx.classList.add("count"); n.textContent = "3"; haptic("tick"); });
+    later(cEnd + 340, () => { n.textContent = "2"; haptic("tick"); });
+    later(cEnd + 680, () => { n.textContent = "1"; haptic("tick"); });
+    // white frame, the title, then the letterbox opens
+    later(cEnd + 1020, () => { flash(90); fx.classList.remove("count"); fx.classList.add("titled"); haptic("heavy"); });
+    later(cEnd + 1700, () => finish(false));
   }
 
   /* ---------- global events ---------- */
@@ -3881,6 +4411,7 @@
     if (pic) { const list = $$("img.lb-able", $("#main")); haptic("tap"); lightbox(list, list.indexOf(pic)); return; }
     const t = e.target.closest("button, a");
     if (!t) return;
+    if (t.matches("[data-goproto]")) { const sec = $("#sec-prototype"); if (sec) { goTo(sec); const b = $("[data-proto]", sec); b && setTimeout(() => b.click(), 500); } return; }
     if (t.matches("[data-proto]")) {
       const fr = t.closest("[data-figma]"), url = fr.dataset.figma;
       fr.innerHTML = EMBED_OK ? `<iframe src="https://www.figma.com/embed?embed_host=share&url=${encodeURIComponent(url)}" title="Live prototype" allowfullscreen loading="lazy"></iframe>`
@@ -3907,7 +4438,7 @@
     if (t.matches("[data-copy]")) return copy(t.dataset.copy);
     if (t.matches("[data-menu]")) {
       const m = document.createElement("div"); m.className = "mobile-menu"; m.setAttribute("data-lenis-prevent", ""); m.setAttribute("role", "dialog"); m.setAttribute("aria-modal", "true"); m.setAttribute("aria-label", "Menu");
-      m.innerHTML = `<div class="top"><span class="wordmark">${esc(S.owner.name)}</span><button class="icon-btn" type="button" aria-label="Close menu" data-close>${icon.close}</button></div><nav>${[...NAV.slice(0, 1), ...(S.areas || []).map((x) => [x.slug, x.label]), ...NAV.slice(1), ["films", "Films"], ["resume", "Résumé"]].map(([k, l]) => `<a href="#${k}">${l}</a>`).join("")}</nav>`;
+      m.innerHTML = `<div class="top"><span class="wordmark">${esc(S.owner.name)}</span><button class="icon-btn" type="button" aria-label="Close menu" data-close>${icon.close}</button></div><nav>${[...NAV, ["films", "Films"], ["resume", "Résumé"]].map(([k, l]) => `<a href="#${k}">${l}</a>`).join("")}</nav>`;
       m.addEventListener("click", (ev) => { if (ev.target.closest("a, [data-close]")) m.remove(); });
       document.body.appendChild(m); $("[data-close]", m).focus(); return;
     }

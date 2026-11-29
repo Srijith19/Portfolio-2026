@@ -11,7 +11,7 @@ SITE.projects = [
     role: "", team: "", tools: "Figma, Illustrator", readMins: 8,
     summary: "A production manager for home-textile factories that makes people faster, not fewer: a desktop for the office, a phone app for the floor.",
     outcome: "One live record of every order, shared by the office desktop and the floor phone app.",
-    cover: "assets/img/projects/texgenie/cover.webp", focus: "50% 50%", hero: "assets/img/projects/texgenie/hero.webp", gallery: [] },
+    cover: "assets/img/projects/texgenie/cover.webp", focus: "50% 50%", hero: "assets/img/projects/texgenie/cover.webp", gallery: [] },
 
   { id: "immerse-editor-pro", title: "Immerse Editor Pro", year: "2026", sortYear: 2026, context: "IIT Jodhpur", chapter: "IIT Jodhpur", note: "M.Des thesis",
     discipline: "XR", also: ["UX", "Film"], theme: "Moving image and space", depth: "Case study", status: "Thesis",
@@ -30,12 +30,12 @@ SITE.projects = [
     cover: "", hero: "", gallery: [] },
 
   { id: "atelier-xr", title: "Atelier XR", year: "2025", sortYear: 2025, context: "IIT Jodhpur", chapter: "IIT Jodhpur",
-    discipline: "XR", also: ["UX"], theme: "Systems and commerce", depth: "Case study", status: "In progress",
-    role: "", team: "", tools: "Figma, Unity", readMins: 4,
+    discipline: "XR", also: ["UX"], theme: "Systems and commerce", depth: "Case study", status: "Prototype", tone: "atelier",
+    role: "", team: "", tools: "Figma, Unity", readMins: 6,
     // figma: "https://www.figma.com/proto/…",  ← paste the prototype's share link here for a live prototype on the page
-    summary: "A mixed-reality home-textile studio for trying curtains and linens in your own room before buying.",
-    outcome: "Personalised visualisation and design exploration, in the room the textiles are for.",
-    cover: "assets/img/projects/atelier-xr/cover.webp", focus: "50% 45%", hero: "", gallery: [] },
+    summary: "A mixed-reality studio for trying curtains and linens in your own room, at true size, before buying.",
+    outcome: "A working hand-gesture prototype: palm-up studio, swipe to restyle, grab to copy, pinch to capture.",
+    cover: "assets/img/projects/atelier-xr/cover.webp", focus: "50% 50%", hero: "", gallery: [] },
 
   { id: "who-vr", title: "WHO VR", year: "2025", sortYear: 2025, context: "IIT Jodhpur", chapter: "IIT Jodhpur", note: "Immersive Media Experience Design Lab",
     videos: [{ label: "Watch the teaser", runtime: "0:40", q: "WhoVR Teaser" }],
@@ -53,7 +53,7 @@ SITE.projects = [
     outcome: "Chapter 1: a playable level with hand-tracked katana and axe combat, enemy AI and cinematic cutscenes.",
     cover: "assets/img/projects/reven-vr/cover.webp", focus: "42% 50%", hero: "assets/img/projects/reven-vr/hero.webp", gallery: [], video: "" },
 
-  { id: "vannavision", title: "VannaVision", year: "", sortYear: null, context: "IIT Jodhpur", chapter: "IIT Jodhpur",
+  { id: "vannavision", title: "VannaVision", year: "2025", sortYear: 2025, context: "IIT Jodhpur", chapter: "IIT Jodhpur",
     discipline: "XR", also: [], theme: "Care and access", depth: "Entry", status: "In development",
     role: "", team: "", tools: "Meta Quest",
     summary: "A colour-blindness simulator for Meta Quest: see the room the way a colour-blind person does.",
@@ -72,7 +72,13 @@ SITE.projects = [
     summary: "A three-week course in form: 21 shapes cut from a square, the transition from square to shape in 21 steps, laser-cut acrylic, thermocol forms, and a family of forms taken from supercars.",
     cover: "assets/img/projects/3d-visualization/acrylic-3.webp", focus: "50% 50%", hero: "assets/img/projects/3d-visualization/studio-wall.webp", gallery: [] },
 
-  { id: "kego-care", title: "Kego Care", year: "", sortYear: null, context: "Freelance", chapter: "Practice",
+  { id: "grumbles-and-gratitude", title: "Grumbles and Gratitude", year: "2024", sortYear: 2024, context: "IIT Jodhpur", chapter: "IIT Jodhpur", note: "Comic, guided by Orijit Sen",
+    discipline: "Visual", also: [], theme: "Moving image and space", depth: "Entry", status: "Coursework",
+    role: "", team: "With Edwin, Meghna, Bhoomika and Apurva", tools: "",
+    summary: "An eight-page comic set on a railway platform while a train runs late: everyone waiting envies someone else's life.",
+    cover: "assets/img/projects/grumbles-and-gratitude/cover.webp", focus: "50% 35%", hero: "", gallery: [] },
+
+  { id: "kego-care", title: "Kego Care", year: "2025", sortYear: 2025, context: "Freelance", chapter: "Practice",
     discipline: "UX", also: [], theme: "Care and access", depth: "Entry", status: "Completed",
     role: "", team: "", tools: "",
     summary: "An app and design system for urology and pelvic-floor health.",
@@ -85,7 +91,7 @@ SITE.projects = [
     cover: "", hero: "", gallery: [] },
 
   { id: "shoetime", title: "ShoeTime", year: "2023", sortYear: 2023, context: "PES University", chapter: "PES University", note: "Reviewed by faculty from IISc Bengaluru",
-    discipline: "UX", also: [], theme: "Everyday interfaces", depth: "Case study", status: "Coursework", readMins: 6,
+    discipline: "UX", also: [], theme: "Everyday interfaces", depth: "Case study", status: "Coursework", readMins: 6, tone: "sneaker",
     role: "", team: "", tools: "Figma, Google Forms",
     links: [{ label: "Try the prototype", href: "https://tiny.cc/ShoeTime" }, { label: "Documentation film", href: "https://tiny.cc/ShoeTimeD" }],
     summary: "Making online shoe shopping more reliable and exciting, from a survey of 220+ people and 15+ interviews.",
@@ -99,7 +105,8 @@ SITE.projects = [
     summary: "Redesigning India's biggest internship app from the student's side, built on a survey, market research and a three-platform benchmark.",
     outcome: "Four ranked needs, a new information architecture and a high-fidelity prototype with nine ways to browse internships, an internship calendar and fraud reporting.",
     cover: "assets/img/projects/internshala/cover.webp", focus: "55% 50%", hero: "assets/img/projects/internshala/hero.webp",
-    thumbs: ["assets/img/projects/internshala/s-companies.webp", "assets/img/projects/internshala/s-home.webp"], gallery: [] },
+    thumbs: ["assets/img/projects/internshala/n-comp.webp", "assets/img/projects/internshala/n-home.webp"], gallery: [],
+    figma: { url: "https://www.figma.com/proto/P21qouqccDA6BsiQngmqHA/Major-Project?page-id=0%3A1&node-id=2%3A2&viewport=241%2C48%2C1&scaling=scale-down&starting-point-node-id=2%3A2&show-proto-sidebar=1", title: "Try the 2021 prototype.", ratio: "phone" } },
 
   { id: "jiosaavn", title: "JioSaavn redesign", year: "", sortYear: null, context: "Personal project", chapter: "PES University",
     discipline: "UX", also: ["Visual"], theme: "Everyday interfaces", depth: "Entry", status: "Concept",
@@ -139,16 +146,16 @@ SITE.projects = [
     cover: "assets/img/projects/kalviexpert/cover.webp", focus: "50% 50%", hero: "",
     gallery: [ { src: "assets/img/projects/kalviexpert/mobile.webp", natural: true, caption: "The mobile layout" } ] },
 
-  { id: "native-packaging", title: "Native groceries packaging", year: "", sortYear: null, context: "Packaging design", chapter: "Practice",
+  { id: "native-packaging", title: "Native groceries packaging", year: "2023", sortYear: 2023, context: "Packaging design", chapter: "Practice",
     discipline: "Visual", also: ["Physical"], theme: "Everyday interfaces", depth: "Glimpse", status: "",
     role: "Packaging designer", team: "", tools: "Illustrator",
     summary: "Boxes, labels and wraps for a traditional groceries brand, with a grandmother on the lid and village life running round the base.",
     cover: "assets/img/projects/packaging/cover.webp", focus: "50% 50%", hero: "", gallery: [] },
 
   { id: "gpay-wrist", title: "GPay for Apple Watch", year: "2022", sortYear: 2022, context: "PES University", chapter: "PES University",
-    discipline: "UX", also: ["Visual"], theme: "Everyday interfaces", depth: "Entry", status: "Concept",
+    discipline: "UX", also: ["Visual"], theme: "Everyday interfaces", depth: "Entry", status: "Concept", tone: "wrist",
     role: "", team: "", tools: "Figma, NFC",
-    links: [{ label: "Try the prototype", href: "https://tiny.cc/GpayAW" }],
+    links: [{ label: "Try the prototype", href: "https://tiny.cc/GpayAW" }], protoFirst: true,
     summary: "A concept for paying with UPI from a smartwatch over NFC, with no phone needed.",
     cover: "assets/img/projects/gpay-wrist/cover.webp", focus: "80% 50%", hero: "assets/img/projects/gpay-wrist/watch.webp",
     gallery: [
@@ -178,7 +185,7 @@ SITE.projects = [
     summary: "A no-cost, movement-based game that teaches Class 4 and 5 students shapes and angles. Six shape zones chalked on the ground, a catcher in the middle, and a caller who asks which shapes have right angles.",
     cover: "assets/img/projects/shape-chase/cover.webp", focus: "30% 50%", hero: "assets/img/projects/shape-chase/cover.webp", gallery: [] },
 
-  { id: "fredrick-runs", title: "Fredrick Runs", year: "", sortYear: null, context: "PES University", chapter: "PES University", note: "A game from D/SDR",
+  { id: "fredrick-runs", title: "Fredrick Runs", year: "2021", sortYear: 2021, context: "PES University", chapter: "PES University", note: "A game from D/SDR",
     videos: [{ label: "Watch the gameplay", href: "https://tiny.cc/FDR" }],
     discipline: "Game", also: ["Visual"], theme: "Play and worlds", depth: "Entry", status: "Coursework",
     role: "Game designer", team: "", tools: "Scratch",
@@ -187,7 +194,7 @@ SITE.projects = [
     thumbs: ["assets/img/projects/fredrick-runs/level-1.webp", "assets/img/projects/fredrick-runs/level-3.webp"],
     gallery: [] },
 
-  { id: "namma-metro", title: "Namma Metro map for colour blindness", year: "", sortYear: null, context: "PES University", chapter: "PES University",
+  { id: "namma-metro", title: "Namma Metro map for colour blindness", year: "2021", sortYear: 2021, context: "PES University", chapter: "PES University",
     discipline: "Visual", also: ["UX"], theme: "Care and access", depth: "Glimpse", status: "Coursework",
     role: "", team: "Srijith D Raj, Dara Shashank, Vishwak Tummala", tools: "",
     links: [{ label: "The role of colour in a map", href: "https://tiny.cc/NMR" }],
@@ -211,7 +218,7 @@ SITE.projects = [
 
   // Added from the 2nd–4th year folders and the Instructional Design deck
   { id: "uxplore", title: "UXplore", year: "2025", sortYear: 2025, context: "IIT Jodhpur", chapter: "IIT Jodhpur", note: "Instructional Design",
-    discipline: "XR", also: ["UX"], theme: "Care and access", depth: "Entry", status: "Coursework",
+    discipline: "XR", also: ["UX"], theme: "Care and access", depth: "Entry", status: "Coursework", tone: "lagoon",
     role: "", team: "Edwin, Nischay, Bhoomika and Srijith", tools: "Figma, AR",
     summary: "An instructional design project: using the SAM model, constructivism and situated learning to teach beginners the laws of UX, by making them feel each law in AR and in 2D.",
     cover: "assets/img/projects/uxplore/hick-ungrouped.webp", focus: "50% 50%", hero: "assets/img/projects/uxplore/hero.webp", gallery: [] },

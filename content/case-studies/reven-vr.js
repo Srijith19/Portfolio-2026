@@ -2,6 +2,33 @@
    insights, hmw, scamper, stats, table, split, credits. See README.md. */
 SITE.caseStudies["reven-vr"] = {
   style: "level",              // sections open like a game's chapter cards
+  custom: "reven",
+  trailerYt: "",               // YouTube id of the trailer, e.g. "dQw4w9WgXcQ"; until then the trailer plays from assets/video/reven/
+  gameplayYt: "",              // YouTube id of the gameplay walkthrough
+  gameplay: "",                // the gameplay walkthrough, as a web-sized mp4 in assets/video/reven/, plays beside the trailer             // this one has its own game-style page (revenPage in app.js)
+  // The story, told as subtitles over a clip from the trailer, one line per scroll step
+  storyLines: [
+    "Raven lived a quiet life, hiding his past as a deadly assassin.",
+    "The night his girlfriend was taken, his old self woke up.",
+    "His eyes snapped open, burning red.",
+    "The mafia had no idea who they had crossed.",
+    "He moved like a ghost, to the abandoned amusement park where they held her."
+  ],
+  // Which panel of the previs sheet (previz.webp, 4+4+3 frames) plays as the cutscene for each story line
+  cutCrops: [
+    "width:406%;height:339%;left:-103%;top:-101%",
+    "width:407%;height:336%;left:-307%;top:0",
+    "width:407%;height:339%;left:-307%;top:-101%",
+    "width:393%;height:339%;left:-197%;top:-101%",
+    "width:305%;height:247%;left:-205%;top:-147%"
+  ],
+  // The park, walked location by location; each plays a clip cut from the trailer (assets/video/reven/)
+  locations: [
+    { name: "The gate", clip: "gate", map: [50, 92], text: "Tungsten lights flicker over the entrance. A “No weapons allowed” sign hints at what's inside." },
+    { name: "The plaza", clip: "ferris", map: [50, 56], text: "Food stalls and ticket booths still stand. The Ferris wheel turns over an empty, watchful crowd." },
+    { name: "The circus arena", clip: "arena", map: [50, 14], text: "Once full of cheers, now a combat arena: spotlights over empty seats as henchmen rise from the dark." },
+    { name: "The midway", clip: "horde", map: [86, 78], text: "Game booths and carnival tents, and the mafia's men waiting between them." }
+  ],
   tone: "night",
   headline: "Peace was never meant for men like him.",
   subhead: "A hand-tracked VR action game: katana and axe combat, cinematic cutscenes, and an amusement park taken over by the mafia.",
@@ -39,9 +66,7 @@ SITE.caseStudies["reven-vr"] = {
       blocks: [
         { type: "holo", title: "The park", items: [
           { src: "assets/img/projects/reven-vr/env-map.webp", caption: "The park's layout" },
-          { src: "assets/img/projects/reven-vr/gate.webp", caption: "The entrance gate" },
-          { src: "assets/img/projects/reven-vr/park.webp", caption: "The plaza, held by the mafia" },
-          { src: "assets/img/projects/reven-vr/park-wide.webp", caption: "Circus tents, rides and stalls" }
+          { src: "assets/img/projects/reven-vr/gate.webp", caption: "The entrance gate" }
         ] }
       ] },
 

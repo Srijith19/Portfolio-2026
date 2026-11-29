@@ -80,10 +80,10 @@ SITE.caseStudies["internshala"] = {
       blocks: [
         { type: "personas", items: [
           { name: "Rahul", meta: "20 · Student, IIT Madras (2020–24) · Mumbai", quote: "I'm a design enthusiast and I've been working a lot on my design skills. Now I want a part-time or in-office job as a designer, to get experience working to industry standards, and some stipend.",
-            groups: [ { title: "Likes and goals", points: ["Working as a design professional", "Creative work", "Technology products", "Travelling, rock music"] }, { title: "Frustrations", points: ["Complicated apps", "Cluttered design", "A messy workspace", "Forgetting important information"] } ],
+            groups: [ { title: "Likes and goals", points: ["Working as a design professional", "Creative work", "Technology products", "Travelling, rock music"] }, { title: "Frustrations", points: ["Complicated apps", "Cluttered design", "A messy workspace", "Forgetting important information"] }, { title: "Key traits", points: ["Self-taught, with the basics of theory", "Highly motivated and keen to learn", "Works smart"] } ],
             skills: ["Photoshop", "Illustrator", "InDesign", "Figma"] },
-          { name: "Rohan", meta: "20 · Student, IIT Madras (2020–24) · Delhi", quote: "I love solving complex algorithms and I'm good at Java and C++. I want a career in business management, so I want experience in the management industry and in-depth exposure to it.",
-            groups: [ { title: "Likes and goals", points: ["Coding and app development", "Investing and finance", "Social media", "Calm music"] }, { title: "Frustrations", points: ["Confusing UX", "Trusting unknown sources too easily", "Long working hours", "Plans that never get executed"] } ],
+          { name: "Samir", meta: "20 · Student, IIT Kharagpur (2020–24)", quote: "I love solving complex algorithms and I'm good at Java and C++. I want a career in business management, so I want experience in the management industry and in-depth exposure to it.",
+            groups: [ { title: "Likes and goals", points: ["Coding and app development", "Investing and finance", "Social media", "Calm music"] }, { title: "Frustrations", points: ["Confusing UX", "Trusting unknown sources too easily", "Long working hours", "Plans that never get executed"] }, { title: "Key traits", points: ["A techie", "Likes working on complex problems", "Keeps trying new things"] } ],
             skills: ["Python", "Java / C++", "Algorithms", "Video editing"] }
         ] }
       ] },
@@ -115,6 +115,61 @@ SITE.caseStudies["internshala"] = {
           { title: "Finding the right role is complicated", text: "Too few categories and a buggy filter make it hard to find a role that suits your skills or qualification." },
           { title: "Finding one in your field is tough", text: "Paid, part-time and remote internships in a specific field are buried among everything else." },
           { title: "Finding a company you can trust is difficult", text: "Fraudulent companies are loosely monitored, and there's no clear way to report them." }
+        ] }
+      ] },
+
+    { key: "snps", phase: 2, nav: "Problem statements", kicker: "Define · Solution-neutral problem statements", title: "Two problems, stated before any solution.", paras: [
+      "Before ideating, each problem was written three ways without hinting at an answer, so the team couldn't jump to a favourite feature. Only then did we write what a solution would have to do."
+    ], quote: "",
+      blocks: [
+        { type: "lists", items: [
+          { tag: "1", title: "Finding the right internship is hard", points: ["Finding the preference you want is hard", "Finding an internship in your field of interest is hard", "…and when you do find one, it's tough to get"] },
+          { tag: "2", title: "Applying to a genuine company is difficult", points: ["Applying to a company you can trust is difficult", "Telling a trustworthy organisation from a fraud is difficult", "For many students, it's the biggest hurdle of all"] }
+        ] },
+        { type: "lists", title: "What a solution would have to do", items: [
+          { tag: "→1", title: "For statement 1", points: ["Add preferences and fields of interest intelligently, following the ones that are booming", "Research which fields students want most", "Introduce more, newer and more exciting preferences"] },
+          { tag: "→2", title: "For statement 2", points: ["A complete verification system to track and filter out fraudulent companies", "Act on genuine complaints students raise about a company or group of companies", "Research companies properly as they join"] }
+        ] }
+      ] },
+
+    { key: "ideation", phase: 3, nav: "Ideation", kicker: "Ideate · Four techniques", title: "Four ways to generate ideas, one structure to keep.", paras: [
+      "We ideated four different ways, each catching what the others missed. Brainstorming surfaced problems the research hadn't, mind mapping sorted everything under three umbrella terms, sketchstorming turned features into icons and logos, and brain dumping settled the look."
+    ], quote: "",
+      blocks: [
+        { type: "causes", items: [
+          { title: "Brainstorming", text: "An open session where everyone said every idea and suggestion. It tied the research to what the app already did, and found new problems nobody had listed." },
+          { title: "Mind mapping", text: "Everything collected so far, arranged around one topic. It split neatly under three umbrella terms: internships, training and fraud protection." },
+          { title: "Sketchstorming", text: "Ideating with pictures: quick sketches of logos, icons and screens for paid internships, a genuinity indicator, a leaderboard and location-based offers." },
+          { title: "Brain dumping", text: "Every visual idea for the brand on one board: logo marks, the purples that came before the cyan, and the app's main icons." }
+        ] },
+        { type: "images", items: [ { src: "assets/img/projects/internshala/mindmaps.webp", caption: "Mind maps: internships and training on the left, fraud protection on the right" } ] },
+        { type: "images", items: [ { src: "assets/img/projects/internshala/sketchstorm.webp", caption: "Sketchstorming: icons and screens for paid internships, a genuinity indicator, a leaderboard and location-based offers" } ] }
+      ] },
+
+    { key: "cardsort", phase: 3, nav: "Card sorting", kicker: "Ideate · Card sorting", title: "Students sorted the features. Fraud protection won everywhere.", paras: [
+      "Every feature idea went on a card. Four students, aged 19 and 20, sorted the cards into important, miscellaneous and not important. The table shows where a selection of the cards landed for each of them."
+    ], quote: "",
+      blocks: [
+        { type: "table", cols: ["Card", "P1", "P2", "P3", "P4"], note: "✓ important · ~ miscellaneous · ✕ not important · blank: not sorted", rows: [
+          ["Fraud protection", "✓", "✓", "✓", "✓"],
+          ["Paid internships", "✓", "", "✓", "✓"],
+          ["Skill-based internships", "✓", "✓", "✕", "~"],
+          ["Star companies", "✕", "✓", "~", "✓"],
+          ["Training, paid and free", "✕", "~", "✓", "✓"],
+          ["Qualification-based internships", "✕", "~", "~", "✓"],
+          ["Genuinity indicator", "✕", "✓", "✕", "~"],
+          ["Report a complaint", "✓", "✓", "", "✕"],
+          ["Location-based offers", "~", "~", "✕", "~"],
+          ["Job calendar", "✕", "✕", "✓", "~"],
+          ["Leaderboard", "✕", "✕", "✓", "~"],
+          ["Tutorials on the app", "✓", "~", "✕", "✕"],
+          ["Résumé builder", "✕", "✕", "✕", "✕"]
+        ] },
+        { type: "insights", title: "What the sort told us", items: [
+          "Trust comes first. Fraud protection was the one card every student called important.",
+          "Students want skills, not just qualifications. Most listings are filtered by qualification, but they asked for skill-based internships and apprenticeships where they can learn and earn.",
+          "New users get lost. Features go unused because nobody explains them, so the redesign opens with an app tour.",
+          "The shortlist: fraud protection with a genuinity indicator, location-based offers, recommendations from the skills on your résumé, and skill-based internships."
         ] }
       ] },
 
@@ -152,7 +207,7 @@ SITE.caseStudies["internshala"] = {
           colours: ["#4CC9EE", "#F2F2F2", "#FFFFFF", "#6A93C9", "#D6D0CF", "#00B4D8", "#000000", "#2E8BFF"] }
       ] },
 
-    { key: "prototype", phase: 4, nav: "Prototype", kicker: "Prototype", title: "The redesign.", paras: [
+    { key: "redesign", phase: 4, nav: "Redesign", kicker: "Prototype", title: "The redesign.", paras: [
       "Home greets you with your next interview from the calendar, the progress of your current internship, and roles picked for you. Internships open nine ways: by category, skill, qualification, location, pay, remote, part-time, star companies or what's new. Every listing shows pay, place and length as tags, so paid, part-time and remote roles are visible at a glance.",
       "I've brought the screens up to today's standards, with the same structure and the same cyan: bigger type, one action per screen, a small floating tab bar, and fraud protection you can see, with a verified badge on every company and a report button on every listing."
     ], quote: "",
@@ -172,7 +227,8 @@ SITE.caseStudies["internshala"] = {
       "The original app opened on promotions and one search box. The redesign opens on what the student came for, turns one long list into nine ways to browse, puts pay first, and makes trust visible on every listing."
     ], quote: "",
       blocks: [
-        { type: "split", items: [ { title: "Before and after", text: "Left, the 2021 home screen. Right, the redesign: the student's own plans first, then roles that fit them.", img: "assets/img/projects/internshala/before-after.webp" } ] }
+        { type: "split", items: [ { title: "Before and after", text: "Left, the 2021 home screen. Right, the redesign: the student's own plans first, then roles that fit them.", img: "assets/img/projects/internshala/before-after.webp" } ] },
+        { type: "images", items: [ { src: "assets/img/projects/internshala/hifi-2021.webp", caption: "The high-fidelity screens as submitted in 2021: splash, home, internships, skill-based browsing, training, a masterclass, a company page, help, profile and menu" } ] }
       ] }
   ],
   conclusion: {

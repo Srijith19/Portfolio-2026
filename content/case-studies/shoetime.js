@@ -1,7 +1,8 @@
 /* Case study: shoetime. Section blocks: text, images, chips, causes, voices,
    insights, hmw, scamper, stats, table, split, credits. See README.md. */
 SITE.caseStudies["shoetime"] = {
-  style: "panel",              // every section opens on its own card, like a research report
+  style: "steps",              // sections sit on a research → define → design → validate track
+  phases: ["Research", "Define", "Design", "Validate"],
   headline: "Shoes you can trust from a screen.",
   subhead: "A new-age footwear shopping experience: every brand in one place, collections that follow seasons and trends, honest sizing and verified products.",
   tldr: [
@@ -17,9 +18,8 @@ SITE.caseStudies["shoetime"] = {
     "Every listing carries proof that it's authentic."
   ],
   sections: [
-    { key: "overview-s", kicker: "Overview", title: "Between what people want, what's feasible and what pays.", paras: [
-      "ShoeTime is a user-centred online shoe store concept that sits between what people want, what's technologically feasible and what's economically viable. It aims for a seamless multi-brand experience that shows shoes by evolving themes and trends all year round, through collections inspired by seasons, pop culture and lifestyle.",
-      "It also serves the business: it promotes bulk purchases and highlights unique product lines with trend-based marketing. And it answers the main pain points (poor sizing information, low trust in brands, and weak discovery) with high-quality visuals, standard size guides and smart filters."
+    { key: "overview-s", phase: 0, kicker: "Overview", title: "Between what people want, what's feasible and what pays.", paras: [
+      "ShoeTime is a concept for an online shoe store that sits between what people want, what's technically feasible and what pays. Every brand in one place, collections that change with the seasons and the culture, sizing you can trust, and proof that every pair is genuine."
     ], quote: "",
       blocks: [
         // Redrawn from the original process slide (assets/img/projects/shoetime/process.webp)
@@ -34,9 +34,8 @@ SITE.caseStudies["shoetime"] = {
         ] }
       ] },
 
-    { key: "secondary-s", kicker: "Secondary research", title: "A fast-growing market, and a crowded one.", paras: [
-      "Projections put the Indian footwear market at USD 45.54 billion by 2032, growing at a CAGR of 12.39% from 2023. Online was expected to bring in USD 6.96 billion in 2023, about 26.1% of India's fashion e-commerce.",
-      "The market is competitive: Ajio leads online footwear; Flipkart and Amazon compete on range, price and delivery; Bata, Liberty and Metro Brands combine strong offline presence with growing online stores. Demand is hard to forecast because it moves with culture, seasons and fashion."
+    { key: "secondary-s", phase: 0, act: { n: "01", kind: "research", word: "Who buys shoes, and how.", line: "A crowded market, 220 shoppers and 15 conversations." }, kicker: "Secondary research", title: "A fast-growing market, and a crowded one.", paras: [
+      "A fast-growing market (projected at USD 45.54 billion by 2032) that is also crowded: Ajio leads online, Flipkart and Amazon compete on range and price, and Bata, Liberty and Metro sell from their own stores. Demand moves with culture, seasons and fashion, so it's hard to forecast."
     ], quote: "",
       blocks: [
         { type: "chips", title: "Trends shaping the market", items: ["The athleisure boom", "Customisation and personalisation", "Social media and celebrity endorsements"] },
@@ -48,7 +47,7 @@ SITE.caseStudies["shoetime"] = {
         ] }
       ] },
 
-    { key: "survey", show: [
+    { key: "survey", phase: 0, show: [
         { type: "chart", title: "What 220 shoppers said", charts: [
           { kind: "hbar", title: "What they buy most", sub: "By type of shoe", unit: "%", max: 100, n: "220+", source: "ShoeTime survey", note: "More than one answer allowed", data: [ { l: "Sport shoes", v: 41.8, hl: 1 }, { l: "Sandals", v: 37.7 }, { l: "Sneakers", v: 36.8 } ] },
           { kind: "donut", title: "Do photos match the shoe?", sub: "Trust in product photos", unit: "%", center: "40%", centerLabel: "trust them", n: "220+", source: "ShoeTime survey", data: [ { l: "Trust the photos", v: 40 }, { l: "Not sure", v: 45.6 }, { l: "Unhappy with the match", v: 14.4 } ] },
@@ -67,9 +66,8 @@ SITE.caseStudies["shoetime"] = {
         ] }
       ] },
 
-    { key: "persona", kicker: "Persona", title: "Stand out, and survive hostel life.", paras: [
-      "Our persona is a 22-year-old engineering student in Bengaluru who balances classes with a busy social life. He shops online for fashion, gadgets and shoes, follows Instagram trends and his friends, and sees shoes as an expression of style, not just something to wear.",
-      "He wants trendy, durable shoes for college and casual wear, good deals within a student budget, and new brands without hours of searching. He's frustrated by sizing that changes between brands, inconsistent photos and vague material details, not finding every brand in one place, and not knowing which shoes suit college life or how to care for them."
+    { key: "persona", phase: 0, kicker: "Persona", title: "Stand out, and survive hostel life.", paras: [
+      "Shashank, 22, an engineering student in Bengaluru. Shoes are part of how he dresses, not just something to wear, and the trust problems in the survey are his problems: sizes that change between brands, photos that don't match, and no one place that has everything."
     ], quote: "",
       blocks: [
         // The persona, redrawn for the web (was persona.webp)
@@ -84,7 +82,7 @@ SITE.caseStudies["shoetime"] = {
         ] }
       ] },
 
-    { key: "stakeholders", kicker: "Stakeholder study", title: "Everyone with a stake in the shoe.", paras: [
+    { key: "stakeholders", phase: 1, kicker: "Stakeholder study", title: "Everyone with a stake in the shoe.", paras: [
       "We mapped the roles and relationships of everyone in online footwear, so that the design would serve the market as well as the user."
     ], quote: "",
       blocks: [
@@ -95,8 +93,8 @@ SITE.caseStudies["shoetime"] = {
         ] }
       ] },
 
-    { key: "requirements", kicker: "Requirements", title: "Eight requirements, four that mattered most.", paras: [
-      "Surveys, stakeholder insights and market analysis turned into eight requirements. Demand turned out to be driven by trends and culture: seasons, films and lifestyle. People mostly shop on third-party sites without knowing where multi-brand collections exist. They're unhappy with sizing and with how materials are shown. Bulk buying is rare, but value and combo offers are welcome, and authenticity matters."
+    { key: "requirements", phase: 1, act: { n: "02", kind: "problem", word: "Trust is missing.", line: "People doubt the fit, the photos and whether the pair is genuine, and they buy only once a year.", from: "Survey, persona, stakeholders" }, kicker: "Requirements", title: "Eight requirements, four that mattered most.", paras: [
+      "Survey, interviews, persona and stakeholder map turned into eight requirements. Four of them carried the most weight, and every screen traces back to one of them."
     ], quote: "",
       blocks: [
         { type: "table", cols: ["", "Requirement", "What it means"], rows: [
@@ -118,13 +116,21 @@ SITE.caseStudies["shoetime"] = {
         ] }
       ] },
 
-    { key: "design-s", kicker: "Designing the solution", title: "What a shoe store people trust looks like.", paras: [
-      "ShoeTime was my attempt to work out what a shoe marketplace customers actually prefer should be: how to organise it, how the shoes should be shown, and what gives people the confidence to buy without trying them on.",
-      "The answers came straight from the four requirements. Collections that follow seasons, films and occasions instead of a flat catalogue. Sizes in every format, with a note on how each brand runs. Close-ups and a 360° view in place of touch. A verified badge on every pair. And combo offers that make a once-a-year purchase feel like good value.",
-      "I've taken the screens to today's standards: one main action per screen, a small floating navigation bar, and the shoes, not the interface, bringing the colour. Scroll through it."
+    { key: "design-s", phase: 2, act: { n: "03", kind: "solution", word: "A store you can trust.", line: "Collections that follow the year, sizes in every format, and proof on every pair.", from: "Four requirements" }, kicker: "Designing the solution", title: "What a shoe store people trust looks like.", paras: [
+      "Each of the four requirements became something you can see on screen: collections that follow the year, sizes in every format, close-ups and a 360° view in place of touch, and a verified badge on every pair. Scroll through the app below."
     ], quote: "",
       blocks: [
-        { type: "story", layout: "center", device: "phone", title: "The app", steps: [
+        { type: "story", layout: "center", device: "phone", title: "The app, screen by screen", steps: [
+          { label: "Sign in", title: "Every brand. The right size.", points: ["Email or phone, no password", "Your size saved once"], text: "Sign-in leads with the promise the research asked for: every brand in one place, and the right size. Signing in saves your size and favourites, so the next visit starts where you left off.", img: "assets/img/projects/shoetime/s-login.webp" },
+          { label: "Home", title: "The season comes first.", points: ["Seasonal collection up top", "Occasion chips", "Verified on every card"], text: "Home opens on what's relevant now, like a monsoon collection that's waterproof and grippy, then occasions to shop by, then what's trending. Every card carries a verified badge, because trust was the biggest gap.", img: "assets/img/projects/shoetime/s-home.webp" },
+          { label: "Collections", title: "Shop by season, film and mood.", points: ["Seasons, films, sport, festive", "Updated through the year"], text: "Requirement one: time and trend-based categories. Collections change with the year, so a shopper who buys once a year finds something new each time, and the store can push the lines it wants to sell.", img: "assets/img/projects/shoetime/s-collect.webp" },
+          { label: "Product", title: "Everything you'd check in a shop.", points: ["360° view and material close-up", "Size in UK, EU or cm", "How this model fits"], text: "Requirement three: detailed information. The 360° view and close-ups stand in for touching the shoe. Sizes switch between UK, EU and centimetres, and a note says how this model runs compared with your usual size.", img: "assets/img/projects/shoetime/s-product.webp" },
+          { label: "Size guide", title: "Find your size, once.", points: ["Measure your foot", "How each brand runs"], text: "Sizing was the most common reason people didn't trust online shoe shopping. Measure your foot once, see it in every system, and see which brands run small or large.", img: "assets/img/projects/shoetime/s-size.webp" },
+          { label: "Results", title: "Shoes for the office.", points: ["Search by occasion", "Combo offers in context"], text: "Requirement four: value. People search by what the shoe is for, and combo offers appear where they make sense, like two office pairs for someone starting a new job.", img: "assets/img/projects/shoetime/s-results.webp" },
+          { label: "Filters", title: "Narrow it down, fast.", points: ["Occasion, size, colour, price", "Verified sellers only"], text: "Personalised filters cut search fatigue: occasion first, then size, colour and a price range that shows where most shoes sit. A single switch hides anything that isn't verified.", img: "assets/img/projects/shoetime/s-filter.webp" },
+          { label: "Saved", title: "Wait for the right price.", points: ["Price-drop alerts", "Combos on saved pairs"], text: "Saved pairs watch their own price and suggest a combo when two of them go well together, so the once-a-year purchase feels like a good deal.", img: "assets/img/projects/shoetime/s-saved.webp" }
+        ] },
+        { type: "shelf", title: "All eight screens", items: [
           { label: "Sign in", title: "Every brand. The right size.", points: ["Email or phone, no password", "Your size saved once"], text: "Sign-in leads with the promise the research asked for: every brand in one place, and the right size. Signing in saves your size and favourites, so the next visit starts where you left off.", img: "assets/img/projects/shoetime/s-login.webp" },
           { label: "Home", title: "The season comes first.", points: ["Seasonal collection up top", "Occasion chips", "Verified on every card"], text: "Home opens on what's relevant now, like a monsoon collection that's waterproof and grippy, then occasions to shop by, then what's trending. Every card carries a verified badge, because trust was the biggest gap.", img: "assets/img/projects/shoetime/s-home.webp" },
           { label: "Collections", title: "Shop by season, film and mood.", points: ["Seasons, films, sport, festive", "Updated through the year"], text: "Requirement one: time and trend-based categories. Collections change with the year, so a shopper who buys once a year finds something new each time, and the store can push the lines it wants to sell.", img: "assets/img/projects/shoetime/s-collect.webp" },
@@ -136,7 +142,7 @@ SITE.caseStudies["shoetime"] = {
         ] }
       ] },
 
-    { key: "conclusion", kicker: "Conclusion", title: "Trust is the product.", paras: [
+    { key: "conclusion", phase: 3, kicker: "Conclusion", title: "Trust is the product.", paras: [
       "Why it was done: online shoe shopping in India was split across brand sites and marketplaces, and people didn't trust what they saw. They doubted the fit, the photos and whether the pair was genuine, and because most people buy shoes once a year, a bad purchase stings.",
       "How it was solved: by designing around confidence rather than catalogue size. Collections that change with the year, sizes in every format with a note on how each brand runs, close-ups and 360° views in place of touch, a verified badge on every pair, and offers that reward buying more than one.",
       "How it ended: as a high-fidelity prototype of a multi-brand store, reviewed by faculty from IISc Bengaluru."

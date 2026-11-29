@@ -23,7 +23,7 @@ SITE.caseStudies["who-vr"] = {
     "Over 30 people watched it in headsets at Immersive Realities."
   ],
   sections: [
-    { key: "brief", kicker: "Brief", title: "Start with the edit, not the story.", paras: [
+    { key: "brief", act: { n: "I", kind: "film", label: "Act one", word: "Writing it.", line: "A brief, a story, a structure and a script." }, kicker: "Brief", title: "Start with the edit, not the story.", paras: [
       "We set out to explore the 360° film medium by reversing the usual process. We started not with a story but with experiments suited to our skills and our time. Most VR narratives rely on minimal editing, often single shots. Inspired by Lev Kuleshov's theory of montage, that meaning comes from how images are combined rather than from any one image, we set out to experiment with editing in 360°.",
       "We brainstormed techniques like match cuts, dolly zooms, time-lapse and reverse motion, narrowed the list to what was feasible, and built the story around them. Editing became the creative core of the film.",
       "The brief: a 360° film with spatial audio, at least five minutes long, made in two weeks by a team of four with different levels of filmmaking experience."
@@ -63,7 +63,7 @@ SITE.caseStudies["who-vr"] = {
         ] }
       ] },
 
-    { key: "spatial", prop: "viewfinder", kicker: "Spatial design", title: "Every scene, wireframed in 360°.", paras: [
+    { key: "spatial", act: { n: "II", kind: "film", label: "Act two", word: "Shooting it.", line: "Wireframes in 360°, a lit set, test shots and the shoot." }, prop: "viewfinder", kicker: "Spatial design", title: "Every scene, wireframed in 360°.", paras: [
       "Before the shoot we wireframed the spatial design of every scene, placing the main characters and key elements around the viewer. Pre-visualising this way helped us avoid mistakes and plan each scene properly. It was essential for effects like the match cut.",
       "We split the sphere into zones: a content zone in front, peripheral zones from 70° to 105° on either side, and a curiosity zone behind the viewer."
     ], quote: "",
@@ -104,7 +104,7 @@ SITE.caseStudies["who-vr"] = {
     ], quote: "",
       blocks: [
         { type: "images", items: [ { src: "assets/img/projects/who-vr/zones-shot.webp", caption: "View zones over an equirectangular frame: curiosity, peripheral, main" } ] },
-        { type: "hscroll", title: "On set", items: [
+        { type: "contact", title: "On set", items: [
           { src: "assets/img/projects/who-vr/bts-rig.webp", caption: "A DIY camera rig for a stable motion shot" },
           { src: "assets/img/projects/who-vr/bts-measure.webp", caption: "Measuring between the camera and the actor" },
           { src: "assets/img/projects/who-vr/bts-gel.webp", caption: "Colouring the glass blue for the gel effect" },
@@ -116,7 +116,7 @@ SITE.caseStudies["who-vr"] = {
         ] }
       ] },
 
-    { key: "post", kicker: "Post-production", title: "Eight tricks borrowed from cinema.", paras: [
+    { key: "post", act: { n: "III", kind: "film", label: "Act three", word: "Cutting it.", line: "Eight tricks from cinema, spatial audio, and what broke." }, kicker: "Post-production", title: "Eight tricks borrowed from cinema.", paras: [
       "This is where the experiment lived. By blending editing and VFX in unconventional ways (freezing and reversing time, stitching realities, projecting digital content into physical space, and putting text into the environment) we tried to widen what's possible in virtual storytelling."
     ], quote: "",
       blocks: [
@@ -146,7 +146,7 @@ SITE.caseStudies["who-vr"] = {
         ] }
       ] },
 
-    { key: "poster", prop: "poster", kicker: "Poster", title: "A Penrose staircase inside his head.", paras: [
+    { key: "poster", act: { n: "IV", kind: "outcome", word: "Showing it.", line: "A poster, a screening in headsets, and what we learnt." }, prop: "poster", kicker: "Poster", title: "A Penrose staircase inside his head.", paras: [
       "We looked at posters that show a character's introspection, like The Lighthouse (2019), where the events happen inside the character's head.",
       "Ours shows the protagonist with his head open, and inside it an endless Penrose staircase: the loops of self-doubt he walks along the rim of his mind, never reaching a conclusion, until he decides to take a deep dive, into the water of the swimming pool. The poster teases the theme and the setting at once."
     ], quote: "",

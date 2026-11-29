@@ -57,9 +57,11 @@ SITE.showcase = {
   ],
 
   "gpay-wrist": [
+    { type: "act", n: "01", kind: "problem", word: "The phone is in the way.", line: "UPI is everywhere in India, but paying with it still means taking out your phone." },
     { type: "words", text: "Pay with UPI from your wrist, over NFC, *with no phone needed*." },
     { type: "note", entry: 0 },
-    { type: "story", layout: "center", device: "watch", title: "On the wrist", steps: [
+    { type: "act", n: "02", kind: "solution", word: "Pay from the wrist.", line: "NFC at the counter, a keypad you can hit, and a slide so nothing is paid by accident.", from: "One question" },
+    { type: "figcanvas", title: "On the wrist", steps: [
       { label: "Unlock", title: "Press the side button.", points: ["Wakes straight into Google Pay"], text: "The watch opens on Google Pay. One press of the side button and you're in.", img: "assets/img/projects/gpay-wrist/w-01.webp" },
       { label: "PIN", title: "Your UPI PIN, on a keypad you can hit.", points: ["Large keys for a small screen"], text: "Big round keys sized for a fingertip on a 45 mm screen, with four dots that fill as you type.", img: "assets/img/projects/gpay-wrist/w-16.webp" },
       { label: "Home", title: "Everything one tap away.", points: ["Pay by NFC", "Pay a contact", "Switch bank"], text: "Three big actions down the side, your people in a grid, and your history underneath.", img: "assets/img/projects/gpay-wrist/w-02.webp" },
@@ -119,6 +121,12 @@ SITE.showcase = {
     { type: "concl", why: "On the existing map, several lines that are easy to tell apart with normal vision become hard to separate for colour-blind riders, and the map gives them nothing else to go on.", how: "We tested every line through colour-blindness filters, swapped the colours that collapsed, made the lines thicker, gave the terminals bold type, and marked important places with symbols as well as colour.", ended: "We ran the redesigned map back through the same filters. The lines that had merged now read as separate lines, and the thicker strokes and bold terminals still carry the map where colour can't." }
   ],
 
+  "grumbles-and-gratitude": [
+    { type: "note", entry: 0 },
+    { type: "comic", src: "assets/img/projects/grumbles-and-gratitude/pages.webp", n: 9, ar: "1000 / 1394", title: "Read it", caption: "Tap the sides of the page, swipe, or use the arrow keys to turn." },
+    { type: "note", entry: 1, side: "right" },
+    { type: "note", entry: 2 }
+  ],
   "3d-visualization": [
     { type: "slide", side: "Duration : 3 Weeks", title: "Course Details", cols: "1.15fr .85fr", areas: "'a a' 'b c'", items: [
       { a: "a", k: "Brief", big: true, t: "Form explorations with higher degrees of freedom to understand the various dimensions of volume and space and come up with visualizations on paper and in 3D space to develop an ability to observe surroundings, understanding composition and appreciation of appearance." },
@@ -191,7 +199,8 @@ SITE.showcase = {
   "akai-tsuki": [
     { type: "words", kicker: "The world", text: "The City of the Red Moon: a hidden mountain city, *frozen in time* under a crimson moon." },
     { type: "note", entry: 0 },
-    { type: "hscroll", title: "Renders", items: [
+    { type: "act", n: "I", kind: "film", label: "Act one", word: "Painted first.", line: "Concept art set the moon, the palette and the architecture." },
+    { type: "contact", title: "Renders", items: [
       { src: "assets/img/projects/akai-tsuki/render-gate.webp", caption: "The gate", ar: "1276 / 718" },
       { src: "assets/img/projects/akai-tsuki/render-street.webp", caption: "The street", ar: "1276 / 694" },
       { src: "assets/img/projects/akai-tsuki/render-hall.webp", caption: "The hall", ar: "1276 / 694" },
@@ -210,7 +219,7 @@ SITE.showcase = {
     ] },
     { type: "note", entry: 4, side: "right" },
     { type: "note", entry: 2 },
-    { type: "hscroll", title: "Concepts and stills", items: [
+    { type: "contact", title: "Concepts and stills", items: [
       { src: "assets/img/projects/akai-tsuki/concept-torii.webp", caption: "Concept: the torii", ar: "645 / 429" },
       { src: "assets/img/projects/akai-tsuki/concept-1.webp", caption: "Concept", ar: "385 / 342" },
       { src: "assets/img/projects/akai-tsuki/concept-2.webp", caption: "Concept", ar: "411 / 333" },
@@ -218,7 +227,8 @@ SITE.showcase = {
       { src: "assets/img/projects/akai-tsuki/still-2.webp", caption: "Still", ar: "1191 / 706" },
       { src: "assets/img/projects/akai-tsuki/still-3.webp", caption: "Still", ar: "1191 / 680" }
     ] },
-    { type: "hscroll", title: "Inside the city, from the build", items: [
+    { type: "act", n: "II", kind: "film", label: "Act two", word: "Then built.", line: "The city made walkable: streets, halls and the throne room, lit by the moon." },
+    { type: "contact", title: "Inside the city, from the build", items: [
       { src: "assets/img/projects/akai-tsuki/shot-01.webp", caption: "Under the red moon", ar: "16 / 9" },
       { src: "assets/img/projects/akai-tsuki/shot-05.webp", caption: "The street of pagodas", ar: "16 / 9" },
       { src: "assets/img/projects/akai-tsuki/shot-08.webp", caption: "Dusk over the rooftops", ar: "16 / 9" },
@@ -247,7 +257,7 @@ SITE.showcase = {
     { type: "fgame", dir: "assets/img/projects/fredrick-runs", title: "Run, Johnny.", text: "The four backdrops, the character and the traffic from the Scratch game, rebuilt to play right here. As the level rises, the traffic speeds up. Points multiply until you're hit. Boosters arrive from level 2." },
     { type: "note", entry: 2 },
     { type: "video", title: "The original, in Scratch", src: "assets/video/fredrick-runs.mp4", ar: "1920 / 1032", caption: "Gameplay from the Scratch build." },
-    { type: "hscroll", title: "Four backdrops, one run", items: [
+    { type: "contact", title: "Four backdrops, one run", items: [
       { src: "assets/img/projects/fredrick-runs/bg-city.webp", caption: "Level 1 · City side", ar: "5 / 4" },
       { src: "assets/img/projects/fredrick-runs/bg-beach.webp", caption: "Level 2 · Beach side", ar: "5 / 4" },
       { src: "assets/img/projects/fredrick-runs/bg-seashore.webp", caption: "Level 3 · Seashore", ar: "5 / 4" },
@@ -268,7 +278,7 @@ SITE.showcase = {
       { text: "The obstacles weren't tough enough.", who: "Players 3 and 4" }
     ] },
     { type: "note", entry: 5, side: "right" },
-    { type: "hscroll", title: "Wireframes and the poster", items: [
+    { type: "contact", title: "Wireframes and the poster", items: [
       { src: "assets/img/projects/fredrick-runs/wire-start.webp", caption: "Wireframe: the start", ar: "1356 / 1098" },
       { src: "assets/img/projects/fredrick-runs/wire-seashore.webp", caption: "Wireframe: the seashore", ar: "1362 / 1105" },
       { src: "assets/img/projects/fredrick-runs/wire-forest.webp", caption: "Wireframe: the forest", ar: "1413 / 1099" },
@@ -283,6 +293,7 @@ SITE.showcase = {
     { type: "images", items: [
       { src: "assets/img/projects/rasta-la-vista/concept.webp", caption: "How do you teach the next generation about India's geography in a way that's engaging and fun?" }
     ] },
+    { type: "act", n: "01", kind: "research", word: "Study the games we love.", line: "A strategy, a process, nine days, and five board games taken apart." },
     { type: "rlv", kind: "strategy", title: "Design strategy", items: [
       { t: "Educational", d: "Demystify public transport for all ages through an intuitive game: route planning, resource management and the trade-offs between buses, trains and ferries, so a child feels like an empowered adventurer.", k: "Attention to detail" },
       { t: "Strategic", d: "A satisfying puzzle that scales with the player. A child should feel clever in their choices, while a seasoned gamer feels the weight of long-term decisions, all within the same framework.", k: "Satisfaction" },
@@ -303,9 +314,11 @@ SITE.showcase = {
       { t: "Scotland Yard", d: "Crossing paths adds tension and surprise; the chance of meeting others on the board keeps play social and unpredictable.", k: "routes that cross" },
       { t: "Monopoly", d: "Developing and owning spaces creates a sense of progression, so travel becomes a story of ownership and collection.", k: "claiming places" } ] },
     { type: "note", entry: 2, side: "right" },
+    { type: "act", n: "02", kind: "solution", word: "A board that changes.", line: "Hexagon tiles that rebuild India's map every game.", from: "Catan, Scotland Yard, Monopoly" },
     { type: "rlv", kind: "boards", title: "Core mechanic: a board that changes", proof: "assets/img/projects/rasta-la-vista/board-proof.webp", final: "assets/img/projects/rasta-la-vista/map-final.webp" },
     { type: "images", items: [ { src: "assets/img/projects/rasta-la-vista/lofi.webp", caption: "Paper prototypes and the first playtests" } ] },
     { type: "note", entry: 3 },
+    { type: "act", n: "03", kind: "outcome", word: "Hand it to players.", line: "Paper prototypes, playtests, and what changed because of them." },
     { type: "rlv", kind: "feedback", title: "What players told us", good: ["The game was engaging", "The rules were easy to understand", "The rearrangeable map was appreciated"], bad: ["Too few player-to-player conflicts early in the game", "Players kept making mistakes when rearranging the map, even with colour coding", "Unvisited places were hard to spot at a glance"] },
     { type: "rlv", kind: "iterations", title: "Iterations", items: [
       { t: "Adding action cards", d: "Action cards brought more player-to-player conflict. They can be drawn throughout the game and change its course at crucial moments.", img: "assets/img/projects/rasta-la-vista/deck/act-4.webp" },
@@ -453,6 +466,7 @@ SITE.showcase = {
   ]
   ,
   uxplore: [
+    { type: "act", n: "01", kind: "problem", word: "Read, not felt.", line: "Beginners read the laws of UX instead of feeling them, so they struggle to apply them." },
     { type: "note", entry: 0 },
     { type: "table", title: "Learning objectives, written as ABCD and placed on Bloom's ladder", hl: -1, cols: ["", "Behaviour", "Condition", "Degree", "Bloom's level"], rows: [
       ["Hick's Law", "Identify the faster menu variant, and justify it", "Using AR overlays on real walls", "Four in five correct", "Analyse"],
@@ -475,6 +489,7 @@ SITE.showcase = {
       ["Immediate feedback", "Live timers, points and badges after every step"],
       ["Progressive disclosure", "AR instructions revealed one step at a time, so nothing overloads"]
     ] },
+    { type: "act", n: "02", kind: "solution", word: "Feel each law.", line: "Lessons on a tablet: in AR in your own room, or as 2D simulations.", from: "SAM, constructivism, Bloom" },
     { type: "story", layout: "center", device: "tablet", title: "One lesson, start to finish", steps: [
       { label: "Start", title: "Learn UX laws the interactive way.", text: "A calm teal opening, then a welcome that offers to explain more or to start learning straight away.", img: "assets/img/projects/uxplore/splash.webp" },
       { label: "Mode", title: "Choose how you want to learn.", text: "Spatial mode learns through your real environment with the camera; 2D learning runs guided on-screen activities.", img: "assets/img/projects/uxplore/mode.webp" },
@@ -495,7 +510,7 @@ SITE.showcase = {
       ["Self-regulation", "Learners set the pace, retry lessons and can switch to 2D"]
     ] },
     { type: "note", entry: 4, side: "right" },
-    { type: "hscroll", title: "The story, storyboarded", items: [
+    { type: "images", title: "The story, storyboarded", items: [
       { src: "assets/img/projects/uxplore/story-1.webp", caption: "From the chaos of learning UX to the first AR lesson", ar: "1398 / 715" },
       { src: "assets/img/projects/uxplore/story-2.webp", caption: "From Hick's Law in action to the learner's transformation", ar: "1469 / 715" }
     ] },
@@ -509,14 +524,16 @@ SITE.showcase = {
       { t: "Anil Fireworks", m: "Poster", s: "Sem 3", img: ["assets/img/projects/graphic-design-days/anil-poster.webp"], d: "A poster for a Sivakasi fireworks maker: the name set big, a whole shop of crackers stacked under it, and a sky going off above." },
       { t: "Krrish, in one mask", m: "Poster", s: "Sem 4", img: ["assets/img/projects/graphic-design-days/poster-krrish.webp"], d: "A film poster reduced to a single strong image: the hero's mask, cut from black against a blue sky." },
       { t: "Schindler's List, in one fist", m: "Poster", s: "Sem 4", img: ["assets/img/projects/graphic-design-days/poster-schindler.webp"], d: "The same brief, opposite mood: a raised fist breaking the symbol it stands against, in black and white." },
-      { t: "Hey you! Stop using plastic bags", m: "Packaging", s: "Sem 4", img: ["assets/img/projects/graphic-design-days/bag-front.webp", "assets/img/projects/graphic-design-days/bag-back.webp"], d: "The brown-bag project: a paper bag that argues against plastic, with an alien who'd rather you reused it, front and back." },
-      { t: "Life as a Typophile", m: "Typography", s: "Sem 4", img: ["assets/img/projects/graphic-design-days/typophile-8.webp", "assets/img/projects/graphic-design-days/typophile-11.webp", "assets/img/projects/graphic-design-days/typophile-12.webp", "assets/img/projects/graphic-design-days/typophile-13.webp"], d: "One page of text about typophiles, set again and again to explore hierarchy: size, weight, direction and colour doing the work." },
+      { t: "Say no to plastic", m: "Packaging", s: "Sem 4", img: ["assets/img/projects/graphic-design-days/bag-front.webp", "assets/img/projects/graphic-design-days/bag-back.webp"], d: "The brown-bag project: a kraft paper bag that argues against the plastic one. The front is a hand lifting a plastic bag full of dead trees, a drowned body and whales, over the line 'Recycle, reuse or refuse'. The back keeps it short: it's not late yet, be the change." },
+      { t: "Life as a Typophile", m: "Typography", s: "Sem 4", img: ["assets/img/projects/graphic-design-days/typophile.webp"], d: "One page of text about typophiles, set four times over to explore hierarchy: size, weight, direction and colour doing the work." },
       { t: "Lakshmi style", m: "Typography", s: "Sem 3", img: ["assets/img/projects/graphic-design-days/alphabet.webp"], d: "An alphabet, numerals and symbols built from a style of my own." },
       { t: "Letters from crackers", m: "Typography", s: "Sem 3", img: ["assets/img/projects/graphic-design-days/physical-1.webp", "assets/img/projects/graphic-design-days/physical-2.webp"], d: "Physical type: numerals laid out with firecrackers and photographed." },
-      { t: "Found letters", m: "Typography", s: "Sem 3", img: ["assets/img/projects/graphic-design-days/found-1.webp", "assets/img/projects/graphic-design-days/found-2.webp"], d: "Letters hiding in the world: the corners of a football pitch and a goalpost." },
+      { t: "LOVE, found on a sports ground", m: "Typography", s: "Sem 3", img: ["assets/img/projects/graphic-design-days/love.webp"], d: "Letters hiding in the world, photographed where they stood: a goalpost for the L, a cart wheel for the O, a pitch marking for the V and a fence gate for the E." },
       { t: "Letter abstraction", m: "Typography", s: "Sem 4", img: ["assets/img/projects/graphic-design-days/letter-abstract.webp"], d: "Letterforms cut, rotated and recombined until they become pattern." },
       { t: "Signs for new places", m: "Signage", s: "Sem 4", img: ["assets/img/projects/graphic-design-days/road-signs.webp"], d: "Road signs for places that don't have them yet: a gaming zone, a VR zone, kite flying and EV charging." },
-      { t: "A cube of pop art", m: "Illustration", s: "Sem 3", img: ["assets/img/projects/graphic-design-days/pop-1.webp", "assets/img/projects/graphic-design-days/pop-3.webp", "assets/img/projects/graphic-design-days/pop-5.webp", "assets/img/projects/graphic-design-days/pop-6.webp"], d: "Faces for a graphic cube in the spirit of pop art: halftone dots, flat colour, bursts and patterns." },
+      { t: "A cube of pop art", m: "Illustration", s: "Sem 3", img: ["assets/img/projects/graphic-design-days/pop.webp"], d: "Four faces for a graphic cube in the spirit of pop art: halftone dots, flat colour, bursts and patterns." },
+      { t: "One wardrobe, five styles", m: "Illustration", s: "2021–22", img: ["assets/img/projects/graphic-design-days/wardrobe-pop.webp", "assets/img/projects/graphic-design-days/wardrobe-psychedelic.webp", "assets/img/projects/graphic-design-days/wardrobe-kawaii.webp", "assets/img/projects/graphic-design-days/wardrobe-neon.webp", "assets/img/projects/graphic-design-days/wardrobe-pastel.webp"], d: "The same half-open wardrobe drawn five ways: pop art on a halftone burst, psychedelic marbling, ink hatching against manga speed lines, glowing neon line art, and pastel crayon over painted board." },
+      { t: "Type on the beat", m: "Motion", s: "2021–22", vid: "assets/video/kinetic-type.mp4", img: [], d: "Kinetic typography for a song: every line gets its own face and colour on a crumpled-paper ground, then swings, stretches and snaps in time with the music. Open it to play with sound." },
       { t: "Squares under tension", m: "Composition", s: "Sem 3", img: ["assets/img/projects/graphic-design-days/shapes.webp"], d: "Squares turned, stacked and broken to show stability, chaos, tension and peace." },
       { t: "Silhouettes", m: "Illustration", s: "Sem 3", img: ["assets/img/projects/graphic-design-days/icons.webp"], d: "Everyday things cut down to black silhouettes." },
       { t: "A rhyme in six frames", m: "Illustration", s: "Sem 3", img: ["assets/img/projects/graphic-design-days/rhymes.webp"], d: "A nursery rhyme told in six small black-and-white frames." },

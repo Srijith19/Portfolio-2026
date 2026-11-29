@@ -40,7 +40,7 @@ SITE.caseStudies["dignity"] = {
       "We worked through a double diamond. Discover: an introduction to the space, secondary research, a field visit and interviews. Define: affinity mapping, deriving key insights, an action priority matrix, a user persona and the problem statement. Ideate: brain dumping, brainstorming, SCAMPER, prototypes and iteration. Design: a high-fidelity prototype, demonstration and feedback."
     ], quote: "" },
 
-    { key: "discover", phase: 0, show: [
+    { key: "discover", act: { n: "01", kind: "research", word: "Seeing it first.", line: "A ward, a curtain, and what bedridden patients and their caregivers go through every day." }, phase: 0, show: [
         { type: "words", text: "Patients are conscious of every sound and smell, when *the only thing separating them* from other patients is a curtain." }
       ],
       kicker: "Understanding the problem", title: "Only a curtain between them and everyone else.", paras: [
@@ -129,39 +129,13 @@ SITE.caseStudies["dignity"] = {
         ] }
       ] },
 
-    { key: "define", phase: 1, kicker: "Defining the goal", title: "Who we were designing for, and what for.", paras: [
+    { key: "define", act: { n: "02", kind: "problem", word: "Naming the problem.", line: "A bedpan takes away a patient's comfort, a caregiver's hygiene, and both of their dignity.", from: "Six insights from AIIMS Jodhpur" }, phase: 1, kicker: "Defining the goal", title: "Who we were designing for, and what for.", paras: [
       "We turned the six insights into an action matrix of desired experiences, barriers and actions, then ranked the actions on an action priority matrix of urgency and importance.",
       "An empathy map and a persona kept us honest. Shanti is a 33-year-old construction worker who supports her family, values privacy and self-reliance, cannot afford expensive products and cannot read a user manual."
     ], quote: "Everyday is hard, but my strength is what keeps my family fed and sheltered.",
       blocks: [
         // The action matrix, redrawn for the web (was action-matrix.webp). Open a row to see it.
-        { type: "amatrix", title: "Action matrix", chosen: "A product that caters to immobile and unconscious patients to defecate with minimal contact, mitigates infection risks, promotes hygiene and aids safe disposal, while giving clear guidance on how it should be used or disposed of.", rows: [
-          { insight: "Poor disposal methods and ignored protocols create environmental and health hazards, and risky, insanitary conditions.",
-            want: ["Minimise the caregiver's contact with faecal matter", "Protocols followed strictly to keep the environment clean", "A discreet, respectful approach to disposal", "Intuitive, specific ways to dispose"],
-            bar: ["No automated systems in place", "Lack of monitoring", "Workers from marginalised communities accept the conditions without complaint", "Little awareness of sustainable practices", "No discreet options available at scale"],
-            act: ["A guidance and monitoring tool that spreads awareness of how to practise safe disposal", "A faecal management and disposal system that is discreet and minimises the need for guidance, at low cost"] },
-          { insight: "Gaps in the knowledge and training of attendants, caregivers and cleaning staff compromise patient care. Missed signs of infection lead to further complications.",
-            want: ["Infections caused by a lack of caregiving knowledge are prevented", "Less cognitive load, more intuitive patient care", "Smooth communication between stakeholders, and better patient care", "A support system that encourages talking about these issues"],
-            bar: ["Little access to structured education or training", "Adapting to new ways is difficult", "Caregivers lack a signal when a patient needs attention", "Too much information causes confusion"],
-            act: ["Well-defined indicators and intuitive tools that are easy to understand and help patient care run smoothly", "Interactive, engaging ways to learn and remember essential processes", "An ergonomic product that is easy to use and understand, reducing physical and cognitive load"] },
-          { insight: "Patients often feel shame, embarrassment and disgust in front of others. This deepens their discomfort, costs them their dignity, and makes them hesitate to ask for timely care.",
-            want: ["Patients feel safe and respected, with more privacy", "The least possible exposure of private parts", "Independent ways of defecating"],
-            bar: ["No privacy in shared wards and facilities", "Fear of being a bother"],
-            act: ["An automated, structured system for defecation that lets patients stay independent and keep their privacy", "Empathetic support systems and spaces that protect privacy and improve communication"] },
-          { insight: "Expensive as they are, diapers are often the only option for some patients, especially the elderly. Many people don't know how to use them, which leads to sleepless nights, discomfort, dependency and infections that can be fatal.",
-            want: ["An indication when the patient has soiled their diaper", "Comfortable solutions that don't chafe or cause rashes"],
-            bar: ["Disgust and discomfort for caregivers who clean and change diapers every 5 to 6 hours", "No guidance on how to use diapers, or what precautions to take"],
-            act: ["A human-centred product for bedridden patients with varied mobility and needs, reducing the risk of infection and secondary trauma, easing caregiver burnout, and keeping hygiene affordable", "A product for immobile patients that prevents infections from late changes and helps safe disposal, with clear guidance on how to use it"] },
-          { insight: "Standard bedpan sizes cause discomfort for different bodies and mobility levels. The strain slows recovery and can lead to secondary trauma, infection and caregiver burnout. One size does not fit all.",
-            want: ["As little stress as possible while defecating", "Help for caregivers who log-roll or handle patients with injuries"],
-            bar: ["No custom options for different types of patient"],
-            act: ["A product that caters to immobile and unconscious patients to defecate with minimal contact, mitigates infection risks, promotes hygiene and aids safe disposal, while giving clear guidance on how it should be used or disposed of."] },
-          { insight: "The taboo around defecation stops open conversation about the well-being of patients and caregivers. People stay silent about their discomfort, and hygiene and sanitation are neglected.",
-            want: ["A sense of mutual respect"],
-            bar: ["No public awareness programmes", "Few signs around", "A deep-rooted cultural taboo"],
-            act: ["Public awareness campaigns that challenge the taboo"] }
-        ] },
-        // The action priority matrix, redrawn for the web (was priority-matrix.webp)
+        // The full action matrix (desired experience, barriers, actions per insight) lived here; trimmed to keep the page visual
         { type: "priority", title: "Action priority matrix", chosen: "A product that caters to immobile and unconscious patients to defecate with minimal contact, mitigates infection risks, promotes hygiene and aids safe disposal, while giving clear guidance on how it should be used or disposed of.", quads: [
           ["A human-centred product for bedridden patients with varied mobility and needs, reducing the risk of infection and secondary trauma, easing caregiver burnout, and keeping hygiene affordable", "An automated, structured system for defecation that lets patients stay independent and keep their privacy", "Well-defined indicators and intuitive tools that are easy to understand and help patient care run smoothly", "A product that caters to immobile and unconscious patients to defecate with minimal contact, mitigates infection risks, promotes hygiene and aids safe disposal, while giving clear guidance on how it should be used or disposed of."],
           ["Interactive, engaging ways to learn and remember essential processes", "Empathetic support systems and spaces that protect privacy and improve communication", "A faecal management and disposal system that is discreet and minimises the need for guidance, at low cost"],
@@ -170,20 +144,20 @@ SITE.caseStudies["dignity"] = {
         ] },
         // Empathy mapping and the persona, redrawn for the web (were empathy.webp and persona.webp)
         { type: "empathy", title: "Empathy mapping: what does Shanti see, hear, do and think?", cols: [
-          { k: "see", title: "See", groups: [
+          { k: "see", tags: ["A construction site", "Makeshift homes", "Cracks and lizards", "Local stalls", "TV serials and pamphlets"], title: "See", groups: [
             { t: "Immediate environment", d: "A construction site and machines. Children, cement, dirt and iron rods. Makeshift homes, lizards and cracks. A dingy environment, alcohol bottles, steel bars and torn clothes." },
             { t: "Marketplace", d: "Fights, plastic and tarps. What she has to buy, local stalls and shops, low-cost aluminium utensils and bangles." },
             { t: "Watches and reads", d: "Serials, news, fliers and posters. Groups of women doing chores outside their homes, accidents, congested living space, pamphlets and children's storybooks." } ] },
-          { k: "hear", title: "Hear", groups: [
+          { k: "hear", tags: ["Gossip and banter", "“Be safe”", "Long water queues", "Shouting bosses", "Fake promises online"], title: "Hear", groups: [
             { t: "Others say", d: "An authoritative tone, gossip, day-to-day problems, screams. Children's stories, banter, complaints, “be safe”. Stories of domestic violence, affairs and money problems." },
             { t: "From friends", d: "Marriage problems, long queues for water, electricity issues, rations, back pain, newborn-baby stories, worry about children's future, how they used to live." },
             { t: "From bosses and colleagues", d: "Shouting, manipulative tactics, dismissal, regular inspection, what to cook, warnings, leaving work, encouragement." },
             { t: "From social media", d: "Political conflicts, labour-rights movements, fake content, entertainment, dream-world reels, fraudulent promises, government schemes and religious content." } ] },
-          { k: "do", title: "Do", groups: [
+          { k: "do", tags: ["Heavy lifting", "Chores and cooking", "Saves what she can", "Cares for her family", "Hesitates to ask"], title: "Do", groups: [
             { t: "She does", d: "Heavy lifting, working in dirt and a risky environment, household chores and cooking, talking to relatives on calls, saving." },
             { t: "Attitudes in public", d: "Frustrated and rebellious, confident in her surroundings, intimidated, hiding from the world." },
             { t: "Towards others", d: "Caring towards her family, ignorant of authority, hesitant to say what she needs." } ] },
-          { k: "think", title: "Think", groups: [
+          { k: "think", tags: ["“I can’t afford to fall sick”", "“Will I be paid on time?”", "Afraid to speak up", "Hopeful for her children"], title: "Think", groups: [
             { t: "The problem as it is", d: "Helpless and frustrated, mentally drained, afraid of speaking up, hopeless, undervalued, afraid of passing it on, job insecurity, fear and uncertainty about the future, loneliness, no support." },
             { t: "About safety", d: "Worried about herself and her children, afraid of speaking up, vulnerable, no accessibility, fear of harassment, protective of her children, no protective gear; safety is not a priority." },
             { t: "Worries", d: "Will she be paid on time? She can't afford to fall sick. Stuck in a loop, bound to work for survival, trapped, and hopeful for her children." } ] }
@@ -211,29 +185,29 @@ SITE.caseStudies["dignity"] = {
           ] }
       ] },
 
-    { key: "ideate", phase: 2, kicker: "Ideate", title: "Brain dumping, then SCAMPER.", paras: [
-      "We began with brain dumping to generate a wide range of ideas freely, exploring possibilities without constraints before refining them into feasible solutions. Then we pushed them further with SCAMPER."
+    { key: "ideate", act: { n: "03", kind: "solution", word: "Designing it out.", line: "From a wall of wild ideas to five iterations and a design now considered for a patent.", from: "One persona, one goal" }, phase: 2, kicker: "Ideate", title: "Brain dumping, then SCAMPER.", paras: [
+      "Ideas first, freely and on paper. Then SCAMPER pushed each one further."
     ], quote: "",
       blocks: [
         { type: "images", items: [ { src: "assets/img/projects/dignity/brain-dump.webp", caption: "Brain dumping" } ] },
         { type: "scamper", items: [
-          { l: "S", w: "Substitute", d: "Replace a component, material or process with an alternative.", t: "Explored different ways to transfer waste: vacuum suction, pressure pumps, gravity-based collection and self-balancing mechanisms to prevent spillage.", img: "assets/img/projects/dignity/scamper-s.webp" },
-          { l: "C", w: "Combine", d: "Merge two ideas, functions or elements to create something new.", t: "Merged an underwear-like structure with a vacuum pump and a containment system that converts waste into liquid for easier transfer and minimal material.", img: "assets/img/projects/dignity/scamper-c.webp" },
-          { l: "A", w: "Adapt", d: "Modify or adjust an existing idea to fit a new use or context.", t: "Considered a non-invasive urinal design instead of traditional invasive methods, making it more user-friendly.", img: "assets/img/projects/dignity/scamper-a.webp" },
-          { l: "M", w: "Modify", d: "Alter aspects like size, shape or function for improvement.", t: "Redesigned the waste transfer: a smaller pipe, a detachable container near the rectal area, and an ergonomic structure for comfort.", img: "assets/img/projects/dignity/scamper-m.webp" },
-          { l: "P", w: "Put to another use", d: "Find a new purpose for an existing product or idea.", t: "Examined its use in water-leakage management and other sanitary solutions, broadening its usability.", img: "assets/img/projects/dignity/scamper-p.webp" },
-          { l: "E", w: "Eliminate", d: "Remove redundant steps or barriers that make caregiving harder.", t: "Removed the conventional diaper structure for strap-based support around the thighs: a better fit, less skin contact and more breathability.", img: "assets/img/projects/dignity/scamper-e.webp" },
-          { l: "R", w: "Reverse", d: "Restructure workflows or interactions to improve accessibility and dignity.", t: "Instead of suction, explored a water-flow system where water carries waste downward while helping with self-cleaning.", img: "assets/img/projects/dignity/scamper-r.webp" }
+          { l: "S", w: "Substitute", d: "Replace a component, material or process with an alternative.", t: "Vacuum, pressure, gravity: other ways to move waste.", img: "assets/img/projects/dignity/scamper-s.webp" },
+          { l: "C", w: "Combine", d: "Merge two ideas, functions or elements to create something new.", t: "Underwear-like fit + vacuum pump + sealed container.", img: "assets/img/projects/dignity/scamper-c.webp" },
+          { l: "A", w: "Adapt", d: "Modify or adjust an existing idea to fit a new use or context.", t: "A non-invasive urinal instead of invasive methods.", img: "assets/img/projects/dignity/scamper-a.webp" },
+          { l: "M", w: "Modify", d: "Alter aspects like size, shape or function for improvement.", t: "Smaller pipe, detachable container, ergonomic shape.", img: "assets/img/projects/dignity/scamper-m.webp" },
+          { l: "P", w: "Put to another use", d: "Find a new purpose for an existing product or idea.", t: "Reused for leak management and other sanitary needs.", img: "assets/img/projects/dignity/scamper-p.webp" },
+          { l: "E", w: "Eliminate", d: "Remove redundant steps or barriers that make caregiving harder.", t: "Thigh straps instead of a full diaper: less skin contact.", img: "assets/img/projects/dignity/scamper-e.webp" },
+          { l: "R", w: "Reverse", d: "Restructure workflows or interactions to improve accessibility and dignity.", t: "Water flow instead of suction, cleaning as it carries.", img: "assets/img/projects/dignity/scamper-r.webp" }
         ] }
       ] }
   ],
   iterations: [
-    { title: "Iteration 1: inflatable slide-in mat", text: "Inflates to gently lift the patient and guide waste into a container with minimal skin contact. An attachment positions the patient naturally, and suction moves waste to a sealed disposal bag.", pros: ["Minimal skin contact for better hygiene", "Considers turning an unconscious patient"], cons: ["The inflated height may cause discomfort", "Bulkier than desired"], img: "assets/img/projects/dignity/iter-1.webp" },
-    { title: "Iteration 1.1: body-shaped mattress", text: "A human-body-shaped ergonomic mattress, easier to lie on, but with no room to collect waste without suction.", pros: ["Enhanced comfort and support"], cons: ["Inefficient waste collection without suction"], img: "assets/img/projects/dignity/iter-11.webp" },
-    { title: "Iteration 2: diaper with gentle suction", text: "Directs faecal matter into a container, with a water inlet to clean the area afterwards. A hands-free, hygienic solution.", pros: ["Hands-free, hygienic waste removal", "Integrated cleaning"], cons: ["Complex to maintain and clean", "Bulk could affect comfort"], img: "assets/img/projects/dignity/iter-2.webp" },
-    { title: "Iteration 3: anatomical support with a soft tube", text: "A soft-ended tube guides waste straight to a container, with an inflatable support for comfort. The risk of internal injury led us to discard it, but its no-contact advantage shaped later iterations.", pros: ["Minimal contact, fewer diaper changes", "Few materials, so cost-effective"], cons: ["Invasive, with a risk of internal injury", "Needed extensive research to validate"], img: "assets/img/projects/dignity/iter-3.webp", more: ["assets/img/projects/dignity/iter-3-proto.webp", "assets/img/projects/dignity/iter-3-digital.webp"] },
-    { title: "Iteration 4: multi-layer smart diaper", text: "A hydrophobic layer seals around the opening, over an absorbent layer and a detachable container for easy, hygienic disposal.", pros: ["Leak-proof", "Secure fit with layered absorption"], cons: ["Hard to remove and dispose of", "Complicated to put on"], img: "assets/img/projects/dignity/iter-4.webp" },
-    { title: "Iteration 5: stripped to the essentials", text: "Iteration 4 without its unnecessary wearable parts, keeping the core collection system.", pros: ["More cost-effective with less material"], cons: ["Hard to secure around the legs and while turning", "Builds up heat", "Hard to adapt for patients"], img: "assets/img/projects/dignity/iter-5.webp" }
+    { title: "Iteration 1: inflatable slide-in mat", text: "Inflates to lift the patient; suction carries waste to a sealed bag.", pros: ["Minimal skin contact for better hygiene", "Considers turning an unconscious patient"], cons: ["The inflated height may cause discomfort", "Bulkier than desired"], img: "assets/img/projects/dignity/iter-1.webp" },
+    { title: "Iteration 1.1: body-shaped mattress", text: "A body-shaped mattress: comfortable, but no room to collect waste.", pros: ["Enhanced comfort and support"], cons: ["Inefficient waste collection without suction"], img: "assets/img/projects/dignity/iter-11.webp" },
+    { title: "Iteration 2: diaper with gentle suction", text: "Suction to a container, with water to clean afterwards.", pros: ["Hands-free, hygienic waste removal", "Integrated cleaning"], cons: ["Complex to maintain and clean", "Bulk could affect comfort"], img: "assets/img/projects/dignity/iter-2.webp" },
+    { title: "Iteration 3: anatomical support with a soft tube", text: "A soft tube straight to a container. Dropped for injury risk; kept the no-contact idea.", pros: ["Minimal contact, fewer diaper changes", "Few materials, so cost-effective"], cons: ["Invasive, with a risk of internal injury", "Needed extensive research to validate"], img: "assets/img/projects/dignity/iter-3.webp", more: ["assets/img/projects/dignity/iter-3-proto.webp", "assets/img/projects/dignity/iter-3-digital.webp"] },
+    { title: "Iteration 4: multi-layer smart diaper", text: "A sealing layer, an absorbent layer and a detachable container.", pros: ["Leak-proof", "Secure fit with layered absorption"], cons: ["Hard to remove and dispose of", "Complicated to put on"], img: "assets/img/projects/dignity/iter-4.webp" },
+    { title: "Iteration 5: stripped to the essentials", text: "Iteration 4 with the extra wearable parts removed.", pros: ["More cost-effective with less material"], cons: ["Hard to secure around the legs and while turning", "Builds up heat", "Hard to adapt for patients"], img: "assets/img/projects/dignity/iter-5.webp" }
   ],
   finale: { title: "Final concept", text: "The final design brings together the best parts of every iteration and removes their drawbacks. It remains confidential while it is considered for a patent filing, so this page celebrates the messy journey and the wild what-ifs that shaped it.", image: "assets/img/projects/dignity/final.webp" }
 };

@@ -199,3 +199,90 @@ window.SITE = {
   entries: {},
   films: {}
 };
+
+/* Bento cards on the UX and XR pages: what the problem was, how I went about it, and two pictures from the work.
+   Words come from each project's own page. pics: two images from the project folder. */
+SITE.bento = {
+  texgenie: { problem: "In large home-textile firms, plans and updates travel by phone call, paper and chat. Orders slow down and mistakes are found late.", how: "Interviews with owners of large home-textile firms, then a desktop for the office, a phone app for the floor, and Genie to write reports and flag delays.", pics: ["floor-looms.webp", "p-home.webp"] },
+  dignity: { problem: "Bedridden patients defecate into a bedpan: unergonomic for them, unhygienic for caregivers, with only a curtain for privacy.", how: "A double-diamond process: a field visit and interviews at AIIMS Jodhpur, affinity mapping, a persona, SCAMPER and five prototype iterations.", pics: ["aiims.webp", "affinity-wall.webp"] },
+  shoetime: { problem: "No single platform has every brand, and without trying the shoe on, people doubt the fit and the quality.", how: "A survey of 220+ people, 15+ interviews, a stakeholder study and a morphological matrix, ending in a high-fidelity multi-brand store.", pics: ["process.webp", "s-product.webp"] },
+  "gpay-wrist": { problem: "Paying by UPI still means taking out your phone.", how: "A watch app that pays through your UPI ID over NFC, pays contacts and switches bank accounts, using the hardware the watch already has.", pics: ["watch.webp", "screens-a.webp"] },
+  internshala: { problem: "Finding an internship that fits is hard: buggy filters, unpaid listings crowd the feed, and fraudulent companies slip through.", how: "A SWOT, competitor analysis, a student survey and two personas, then a new information architecture, a design system and a prototype.", pics: ["ia.webp", "n-browse.webp"] },
+  "atelier-xr": { problem: "Home textiles are chosen from swatches and photos, but colour, drape and scale only make sense in the room they're for.", how: "A mixed-reality studio that places curtains and linens in your own space, at true scale and in your own light.", pics: [] },
+  "immerse-editor-pro": { problem: "Immersive films are made with flat tools. Decisions happen on a distorted frame, across five or six apps.", how: "Interviews with 16 people across 7 teams, an evaluation of 7 tools, six design principles, then one system across desktop and VR.", pics: ["edit.webp", "vr-grade.webp"] },
+  "reven-vr": { problem: "Most VR games are slow puzzles or casual play. Raw, adrenaline-fuelled action is still rare.", how: "A story-led level in an eerie amusement park, hand-tracked melee weapons, enemies that surround you, and haptics on every hit.", pics: ["storyboard.webp", "gate.webp"] },
+  "who-vr": { problem: "Most VR films use a single shot. Does montage, one of cinema's basic tools, survive in 360°?", how: "Effects first, then a story around them: a script, a 360° wireframe for every scene, test shoots and a 12-day production.", pics: ["bts-rig.webp", "post-match.webp"] },
+  uxplore: { problem: "Beginners read about the laws of UX instead of experiencing them, so they struggle to apply them.", how: "A tablet course with a spatial mode that puts each lesson in your room and a 2D mode for the analytical laws, built with SAM.", pics: ["hick.webp", "ipad.webp"] }
+};
+
+/* The small squares of each project's thumbnail, in order: top right, middle right, then the bottom row left to right.
+   File names from the project's image folder. Fewer than five? The rest are close-ups cropped from the cover. */
+// Thumbnail tiles per project: [a screen, a telling detail, the process], '*' means fill the tile
+SITE.thumbPics = {
+  "texgenie": ["p-money.webp", "floor-looms.webp*", "d-money.webp"],
+  "immerse-editor-pro": ["graphics-panels.webp", "console.webp", "colour.webp"],
+  "who-vr": ["poster.webp", "bts-rig.webp*", "timeline-board.webp"],
+  "reven-vr": ["ui.webp", "gate.webp*", "storyboard.webp"],
+  "reading-room": ["switch.webp", "desk.webp*", "env-lake.webp"],
+  "3d-visualization": ["acrylic-1.webp", "render-bend.webp", "studio-wall.webp"],
+  "shoetime": ["s-product.webp", "s-size.webp", "process.webp"],
+  "internshala": ["n-home.webp", "mindmaps.webp", "hifi-2021.webp"],
+  "jiosaavn": ["phones.webp", null, "section.webp"],
+  "dignity": ["brain-dump.webp", "final.webp", "departments.webp"],
+  "savoury-skies": ["board.webp", null, null],
+  "native-packaging": ["box-side.webp", "sticker-kids.webp", "wrap-1-h.webp"],
+  "gpay-wrist": ["w-01.webp", "watch.webp", "screens-a.webp"],
+  "akai-tsuki": ["concept-torii.webp*", "wordmark.webp", "board-storm.webp"],
+  "rasta-la-vista": ["render.webp*", "t-ferry.webp", "map-final.webp"],
+  "shape-chase": ["illo.webp", "ideas.webp", "sketches.webp"],
+  "fredrick-runs": ["level-1.webp*", "sprite-run.png", "wire-city.webp"],
+  "namma-metro": ["map-mid.webp", null, "map-before.webp"],
+  "uxplore": ["ipad.webp", "fitts.webp", "journey.webp"],
+  "graphic-design-days": ["poster-krrish.webp", "typophile-11.webp", "road-signs.webp"],
+  "geometrica": ["card-front.webp", "answers-shapes.webp", "board-3d.webp"],
+  "green-grocer": ["s-home.webp", "logo.webp", "rickshaw-road.webp"],
+  "spatial-design": ["render-side.webp*", "facade.webp", "plan.webp"],
+  "evoke": ["concept.webp", "branding.webp", "moodboard.webp"],
+  "classhour": ["magnetic.webp", "eye.webp", "refraction.webp"],
+  "youtube-redesign": ["playlist.webp", "wellbeing.webp", "new-feature.webp"],
+  "conversational-ux": ["replika.webp", null, "journey.webp"],
+  "smart-device": ["renders.webp", null, null],
+  "kalviexpert": ["mobile.webp", null, null]
+};
+// Projects whose first tile is an upright screen get a tall slot for it
+SITE.thumbTall = ["texgenie", "who-vr", "3d-visualization", "shoetime", "internshala", "dignity", "savoury-skies", "native-packaging", "gpay-wrist", "graphic-design-days", "green-grocer", "kalviexpert"];
+// Colours taken from each cover, shown as a swatch tile where a project has no picture for that slot
+SITE.thumbPal = {
+  "texgenie": ["#05468D", "#F1F3F4", "#3169A6", "#AEBECB", "#738293"],
+  "immerse-editor-pro": ["#2D2E32", "#1A1516", "#421B0C", "#707175", "#ABCCDB"],
+  "atelier-xr": ["#ED690E", "#2B44C8", "#F1D2D2", "#E5CDDF", "#E9B150"],
+  "who-vr": ["#96B9D9", "#888277", "#AF9B78", "#628FB6", "#61605D"],
+  "reven-vr": ["#090808", "#151312", "#1F2323", "#483836", "#AB311B"],
+  "reading-room": ["#3E3A35", "#141210", "#695F52", "#AD834D", "#E0DACE"],
+  "3d-visualization": ["#C9B32C", "#EAD342", "#A58D1C", "#7C6518", "#31260D"],
+  "shoetime": ["#120E0B", "#EDEAE6", "#29241F", "#635851", "#A1A2A4"],
+  "internshala": ["#587BA9", "#6B93CA", "#435874", "#171F29", "#DFE0E0"],
+  "jiosaavn": ["#010101", "#EDEEED", "#22282A", "#455F5C", "#97ABA4"],
+  "dignity": ["#FEFEFC", "#BAC8C8", "#94918D", "#E9ECE4", "#363133"],
+  "cookr": ["#FEFEFD", "#E6E2D4", "#F3C50C", "#BBB092", "#565851"],
+  "savoury-skies": ["#259FA7", "#BCC5C4", "#2B281F", "#937B5C", "#24676A"],
+  "kalviexpert": ["#ECF3F5", "#FAFCFE", "#F3F8FD", "#AEC0C5", "#399588"],
+  "native-packaging": ["#E8E1D8", "#B4956B", "#7E5B4A", "#CBC0B4", "#EBE4DC"],
+  "gpay-wrist": ["#FDFEFE", "#EFF2F5", "#D3D8E1", "#494C5A", "#92A1BF"],
+  "akai-tsuki": ["#2F0916", "#BB1908", "#990F06", "#5F0A08", "#F51507"],
+  "rasta-la-vista": ["#010101", "#95927B", "#C1C5CB", "#282727", "#625F52"],
+  "shape-chase": ["#BDB6A3", "#191B1B", "#59626A", "#3B434B", "#908E84"],
+  "fredrick-runs": ["#1B1A24", "#372E3A", "#63395D", "#A15A81", "#D1A0B6"],
+  "namma-metro": ["#FDFDFE", "#F1F1F2", "#DFDBD2", "#B7BCB6", "#7B851F"],
+  "space-plan": ["#DCF0F1", "#B4D2BF", "#FAF5EB", "#8A8D80", "#F3E57A"],
+  "smart-device": ["#66554A", "#BA895D", "#B2BBBF", "#F0F3F2", "#397BBD"],
+  "uxplore": ["#C5A692", "#AB886E", "#E1D8CF", "#95673E", "#56463B"],
+  "graphic-design-days": ["#DFC9B2", "#8C4B10", "#CD9C63", "#B37B41", "#6E350B"],
+  "geometrica": ["#F0D8A9", "#D7CC91", "#CFAB6A", "#B3CAAF", "#FDFCFA"],
+  "green-grocer": ["#020303", "#444742", "#1B241F", "#BDC0BF", "#787D76"],
+  "youtube-redesign": ["#1D1D1F", "#060606", "#383236", "#9D9D9D", "#595359"],
+  "conversational-ux": ["#7D8BEF", "#0B0E10", "#28292A", "#112B3A", "#46474E"],
+  "spatial-design": ["#605645", "#4A4434", "#7A7B73", "#313234", "#B6B7B8"],
+  "evoke": ["#FEFEFE", "#443F3B", "#7E7973", "#ABABA7", "#CAD0D4"],
+  "classhour": ["#C59FFB", "#D6BCFA", "#FBF9FC", "#AB78F8", "#ADAE7D"]
+};

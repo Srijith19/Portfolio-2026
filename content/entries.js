@@ -3,6 +3,10 @@
    Each entry is a list of { title, text } paragraphs.
    ========================================================================== */
 SITE.entries = {
+  "graphic-design-days": [
+    { title: "What it was", text: "Two semesters of Graphic Design and Advanced Graphic Design at PES University: composition and silhouettes first, then type, posters, packaging, signage and a little motion." },
+    { title: "How I made it", text: "Illustrator and Photoshop for print, After Effects for the animated type, and paper, scissors and found objects for the physical pieces." }
+  ],
   "who-vr": [
     { title: "What it was", text: "A 360° short film made as a team at IIT Jodhpur's Immersive Media Experience Design Lab, to test one question: do cinema's editing tricks still work when the viewer chooses where to look?" },
     { title: "How I made it", text: "Cut in Premiere Pro, finished in After Effects, with the sound mixed in Reaper so audio could lead the eye across the sphere." }
@@ -21,6 +25,11 @@ SITE.entries = {
     { title: "What it is", text: "A concept for reading in mixed reality, made for my statement of purpose when I applied to the M.Des in XR Design at IIT Jodhpur in 2024. The headset keeps your real desk, books and room, and adds what a reading room needs on top of them." },
     { title: "What's in the room", text: "Floating windows for environments and music, a pinboard with the calendar and sticky notes, widgets for reminders, weather, notes and stocks, reading progress tagged onto the real books on the desk, a virtual bookshelf on the wall, and a light switch you can turn off from where you sit." },
     { title: "Changing the room", text: "Pick an environment and the walls give way to a lake, a mountain at dusk or a coast at sunset, while the desk, the laptop and the books stay where they are. Hide the windows and only the place and the desk remain." }
+  ],
+  "grumbles-and-gratitude": [
+    { title: "The story", text: "A train is running late, and a platform full of strangers waits it out over chai. A soldier runs into an old schoolmate who gave up the javelin, a student is chasing exams with his parents' hopes on his back, people trade complaints about sleep and work, and two friends grumble about breakfast. Each of them, quietly, thinks someone else has it better." },
+    { title: "How it ends", text: "The last page pulls back from the platform to the whole city and leaves one question hanging over it: is anyone ever satisfied with life?" },
+    { title: "How we made it", text: "Made by five of us at IIT Jodhpur's School of Design, guided by the graphic novelist Orijit Sen. The whole comic is drawn in one muted olive palette, so the platform reads as one long, slow afternoon." }
   ],
   "3d-visualization": [
     { title: "The course", text: "A three-week course in the M.Des in XR Design at IIT Jodhpur, 2024. The document is rebuilt here page by page." }

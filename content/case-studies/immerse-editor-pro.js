@@ -29,7 +29,7 @@ SITE.caseStudies["immerse-editor-pro"] = {
     { label: "Audio", img: "assets/img/projects/immerse-editor-pro/audio.webp" }, { label: "Graphics", img: "assets/img/projects/immerse-editor-pro/graphics.webp" }, { label: "Media", img: "assets/img/projects/immerse-editor-pro/media.webp" }, { label: "Export", img: "assets/img/projects/immerse-editor-pro/export.webp" }
   ],
   sections: [
-    { key: "paradox", kicker: "The central paradox", title: "We are creating three-dimensional experiences with two-dimensional tools.", paras: [
+    { key: "paradox", act: { n: "01", kind: "problem", word: "Flat tools, round worlds.", line: "Immersive films are cut on flat, distorted frames, across five or six apps." }, kicker: "The central paradox", title: "We are creating three-dimensional experiences with two-dimensional tools.", paras: [
       "Immersive media is everywhere now: 360° cameras are cheap, headsets are in homes, and festivals like Venice Immersive and Sundance's New Frontier have made VR cinema a serious medium. But the tools for making it were built for flat frames.",
       "Editors cut equirectangular footage on a flat timeline, guess at how it will feel, export, put on a headset, find a problem, and start again. That gap is costing creators half their production time."
     ], quote: "And that gap is costing creators half their production time.",
@@ -48,7 +48,7 @@ SITE.caseStudies["immerse-editor-pro"] = {
         ] }
       ] },
 
-    { key: "secondary", kicker: "Secondary research", title: "Immersive media needs immersive editing tools.", paras: [
+    { key: "secondary", act: { n: "02", kind: "research", word: "Is it real?", line: "A literature review, 16 people in 7 teams, 7 tools tested, and one film made the hard way." }, kicker: "Secondary research", title: "Immersive media needs immersive editing tools.", paras: [
       "A literature review on VR editing, attention, narrative, continuity, comfort, interactivity and AI revealed a clear gap, and it shaped every decision in the framework."
     ], quote: "",
       blocks: [
@@ -106,7 +106,7 @@ SITE.caseStudies["immerse-editor-pro"] = {
         ] }
       ] },
 
-    { key: "framework", kicker: "The response", title: "The Spatial-First Editing Framework. Edit where you consume.", paras: [
+    { key: "framework", act: { n: "03", kind: "solution", word: "Edit where you watch.", line: "A spatial-first framework, and one editor across a desktop and a headset.", from: "Four validated failures" }, kicker: "The response", title: "The Spatial-First Editing Framework. Edit where you consume.", paras: [
       "Six principles, each tracing directly to a validated failure. Every feature in the system exists because a specific problem demanded it."
     ], quote: "",
       blocks: [
@@ -159,8 +159,8 @@ SITE.caseStudies["immerse-editor-pro"] = {
       "Media, Edit, Colour, Audio, Graphics and Effects, and Export, each with its own workspace, all on one project. Precision work that suits a keyboard, mouse and trackpad stays here. Here they are in the order an editor meets them."
     ], quote: "",
       blocks: [
-        // One app window: scrolling moves through the workspaces, with the title and notes changing beside it
-        { type: "appframe", wide: true, title: "Six workspaces", app: "Immerse Editor Pro", items: [
+        // Each workspace in turn, presented like a pro app's product page: kicker, headline, the whole screen, then its panels
+        { type: "fcp", wide: true, title: "Six workspaces", app: "Immerse Editor Pro", items: [
           { label: "Start", title: "Pick up where you left off.", text: "The home dashboard opens on recent projects, with Import Media and New Project one click away. A side rail shows the GPU, storage, cloud sync and licence, and which headset, 360° camera and microphone are connected.",
             img: "assets/img/projects/immerse-editor-pro/home.webp" },
           { label: "Media", title: "Every clip, with the metadata 360° needs.", text: "Bins for 360° footage, audio, effects and AI assets, a pool of clips to search, a source monitor, and a metadata inspector showing projection, resolution, frame rate, codec, proxy, colour space, bit depth and audio channels before a clip reaches the timeline.",
@@ -206,7 +206,7 @@ SITE.caseStudies["immerse-editor-pro"] = {
         ] }
       ] },
 
-    { key: "validation", kicker: "Concept validation", title: "Three practitioners. One direction confirmed.", paras: [
+    { key: "validation", act: { n: "04", kind: "outcome", word: "Does it hold?", line: "Three practitioners walked through both environments." }, kicker: "Concept validation", title: "Three practitioners. One direction confirmed.", paras: [
       "Three practitioners with different levels of editing experience went through guided walkthroughs of both the desktop and the VR environments."
     ], quote: "",
       blocks: [

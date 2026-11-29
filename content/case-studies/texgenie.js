@@ -32,7 +32,7 @@ SITE.caseStudies["texgenie"] = {
     "Genie suggests. People decide."
   ],
   sections: [
-    { key: "context", kicker: "Context", title: "India furnishes the world's homes.", paras: [
+    { key: "context", act: { n: "01", kind: "research", word: "First, the floor.", line: "How a home textile is made, who an order touches, and what software already exists." }, kicker: "Context", title: "India furnishes the world's homes.", paras: [
       "India is the sixth largest textile and apparel exporter in the world. Home textiles and garments made up 9.79% of the country's exports in 2020–21, around $41.3 billion, shipped mostly to the United States, Europe and the Middle East.",
       "Bed linen, towels, curtains and rugs come from a mix of handwoven craft and capital-heavy mills. Yet with so much manual work and so many units involved, efficiency has lagged behind competitors like China, Bangladesh and Vietnam.",
       "I began the thesis with a literature review: how the industry is growing, how a product is made, and what holds the sector back."
@@ -129,7 +129,7 @@ SITE.caseStudies["texgenie"] = {
             { t: "Human error on the floor", d: [0, 0, 0, 0, 1], hl: true } ],
           questions: ["Can you share your overall experience in the industry?", "What common problems have you faced over the years?", "How much of an advantage is automated infrastructure?", "How do you manage manpower? Is it easy or hard?", "How well is the manufacturing process documented?", "How far are records and communication digitised?", "Do you use any software to manage the business?", "How supportive is the government to the industry?"] }
       ] },
-    { key: "problem", kicker: "Problem", emph: true, title: "The work was skilled. The information around it wasn't.", paras: [
+    { key: "problem", act: { n: "02", kind: "problem", word: "Where it hurts.", line: "The work on the floor is skilled. The information around it travels by phone call and paper.", from: "Market, SWOT and interviews" }, kicker: "Problem", emph: true, title: "The work was skilled. The information around it wasn't.", paras: [
       "Combining the SWOT and the interviews, two problem statements came out. The first, supply shortages and infrastructure, sits beyond what a designer can fix. The second I could do something about:",
       "Raw material prices and government support were outside anyone's control. The highlighted rows in the interviews weren't: they were all about information failing to move between people."
     ], quote: "The home-textile industry in India faces a lack of efficiency in manual work, due to poor communication.",
@@ -141,7 +141,7 @@ SITE.caseStudies["texgenie"] = {
           { title: "Many apps, none for them", text: "Owners try tools for each task, but nothing is a one-stop solution made for their needs." }
         ] }
       ] },
-    { key: "idea", kicker: "Idea", title: "Make people faster, not fewer.", paras: [
+    { key: "idea", act: { n: "03", kind: "solution", word: "Faster people, not fewer.", line: "One platform for the floor and the office, with an assistant that suggests and never decides.", from: "Four causes" }, kicker: "Idea", title: "Make people faster, not fewer.", paras: [
       "The usual answer to inefficiency is automation that replaces people. In this industry that would throw away the craft that makes the product worth buying, and one owner warned that digitisation can never be total here.",
       "So the design brief: a digital platform with a clean experience, specific and customisable for home-textile manufacturing, that organises the work people already do instead of replacing them.",
       "I mind-mapped the research into needs, turned the needs into functions, and scored each function against the stakeholders who would use it."
@@ -250,7 +250,7 @@ SITE.caseStudies["texgenie"] = {
       "Try it."
     ], quote: "",
       show: [ { type: "tgsuite", mode: "duo", title: "Both screens, one order", caption: "Press the big button on the phone and watch the desktop." } ] },
-    { key: "conclusion", kicker: "Testing and conclusion", nav: "Conclusion", title: "They wished it already existed.", paras: [
+    { key: "conclusion", act: { n: "04", kind: "outcome", word: "Did it land?", line: "Owners and supervisors tried it on real orders." }, kicker: "Testing and conclusion", nav: "Conclusion", title: "They wished it already existed.", paras: [
       "I tested the prototype with the stakeholders using the think-aloud method. They cared less about how it looked than about what it did, singled out documents and order tracking as the parts that would help most, and wished something like it already existed. Their comments changed the design.",
       "Why it was done: the industry's skilled work was being slowed down by the information around it. Plans, updates and records moved by phone call and paper, and nobody had designed software for the people who actually move an order through a factory.",
       "How it was solved: by organising the work people already do instead of replacing them. A desktop for the office, a phone for the floor, one live record for every order, and Genie to write, warn and listen."
