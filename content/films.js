@@ -15,17 +15,17 @@ SITE.films = {
   // Course summary videos from coursework at the School of Design, IIT Jodhpur. They live on another channel,
   // so they link to a YouTube search (`search`) until an `id` is added.
   coursework: [
-    { title: "Design Thinking Module", where: "School of Design, IIT Jodhpur", runtime: "2:35", search: "Design Thinking Module at School of Design, IIT Jodhpur", thumb: "assets/img/films/course/design-thinking.webp" },
-    { title: "Typography for Digital Media", where: "School of Design, IIT Jodhpur", runtime: "2:27", search: "Typography for Digital Media School of Design IIT Jodhpur", thumb: "assets/img/films/course/typography.webp" },
-    { title: "Elements and Principles of Design", where: "School of Design, IIT Jodhpur", runtime: "1:57", search: "Elements and Principles of Design at School of Design, IIT Jodhpur", thumb: "assets/img/films/course/elements-principles.webp" },
-    { title: "History of Art, Media and Design", where: "Batch of 2026 · School of Design, IIT Jodhpur", runtime: "1:55", search: "History of Art, Media & Design Batch of 2026 School of Design IIT Jodhpur", thumb: "assets/img/films/course/history-art.webp" }
+    { title: "Design Thinking Module", course: ["Design thinking", "Empathise · define · ideate · prototype · test"], where: "School of Design, IIT Jodhpur", runtime: "2:35", search: "Design Thinking Module at School of Design, IIT Jodhpur", thumb: "assets/img/films/course/design-thinking.webp" },
+    { title: "Typography for Digital Media", course: ["Typography", "Type on screens: hierarchy, rhythm, legibility"], where: "School of Design, IIT Jodhpur", runtime: "2:27", search: "Typography for Digital Media School of Design IIT Jodhpur", thumb: "assets/img/films/course/typography.webp" },
+    { title: "Elements and Principles of Design", course: ["Elements and principles", "Point, line, shape, colour; balance, contrast, rhythm"], where: "School of Design, IIT Jodhpur", runtime: "1:57", search: "Elements and Principles of Design at School of Design, IIT Jodhpur", thumb: "assets/img/films/course/elements-principles.webp" },
+    { title: "History of Art, Media and Design", course: ["History of art, media and design", "From cave walls to the screen"], where: "Batch of 2026 · School of Design, IIT Jodhpur", runtime: "1:55", search: "History of Art, Media & Design Batch of 2026 School of Design IIT Jodhpur", thumb: "assets/img/films/course/history-art.webp" }
   ],
   // Places I'm planning to film next: { name, region }
   planned: [],
   intro: "I travel, and I document the places I go. It started with Rajasthan.",
   // The opening of the Films page: what's here, over photos from the road. Photos live in assets/img/films/road/.
   road: {
-    title: "Films from the road.",
+    title: "The world, from my point of view.",
     text: "I carry a camera wherever I go. This is where the films end up: a series on the towns of Rajasthan, trailers for the games and VR worlds I've built, films for courses, and a few made for friends.",
     what: [ ["The road", "A series on Rajasthan, town by town"], ["Trailers", "For my games and VR worlds"], ["Coursework", "Films for courses at IIT Jodhpur"], ["Other films", "Ads, farewells and stop motion"] ],
     cols: [
@@ -45,14 +45,18 @@ SITE.films = {
   ],
   // Videos without a known id link to a search on the channel (`q`). Add `id` when you have the link.
   trailers: [
-    { title: "Reven VR", kind: "Trailer · VR game concept", year: "2025", runtime: "0:57", project: "reven-vr", q: "RevenVR Trailer", thumb: "assets/img/films/reven-trailer.webp" },
-    { title: "WHO VR", kind: "Teaser · VR 360° short film", year: "2025", runtime: "0:40", project: "who-vr", q: "WhoVR Teaser", thumb: "assets/img/films/whovr-teaser.webp" },
-    { title: "Akai Tsuki no Miyako", kind: "Cinematic trailer · Environment design", year: "", runtime: "0:46", project: "akai-tsuki", q: "AkaiTsukinoMiyako Cinematic Trailer", thumb: "assets/img/films/akai-trailer.webp" },
-    { title: "Akai Tsuki no Miyako", kind: "Environment walkthrough", year: "", runtime: "3:42", project: "akai-tsuki", q: "Akai Tsuki no Miyako Walkthrough", thumb: "assets/img/films/akai-walkthrough.webp" }
+    { title: "Reven VR", kind: "Trailer · VR game concept", year: "2025", runtime: "0:57", project: "reven-vr", id: "rq1FVaIfynw", thumb: "assets/video/reven/trailer.webp" },
+    { title: "WHO VR", kind: "Teaser · VR 360° short film", year: "2025", runtime: "0:40", project: "who-vr", id: "Yr2jwTDvUlI", thumb: "assets/img/films/whovr-teaser.webp" },
+    { title: "Akai Tsuki no Miyako", kind: "Cinematic trailer · Environment design", year: "2025", runtime: "0:46", project: "akai-tsuki", id: "S07uLUp0568", thumb: "assets/img/projects/akai-tsuki/shot-14.webp" },
+    { title: "Akai Tsuki no Miyako", kind: "Environment walkthrough", year: "2025", runtime: "3:42", project: "akai-tsuki", id: "bsofoyQD8M0", thumb: "assets/img/films/akai-walkthrough.webp" },
+    { title: "Reven VR", kind: "Gameplay glimpse · VR game concept", year: "2025", runtime: "", project: "reven-vr", id: "jvN4pIej_OA", thumb: "assets/video/reven/arena.webp" },
+    { title: "Atelier XR", kind: "Prototype film · Mixed reality", year: "2025", runtime: "1:26", project: "atelier-xr", id: "zJHU_vmrII4", thumb: "assets/img/projects/atelier-xr/cover.webp" },
+    { title: "Reading Room", kind: "Glimpse of possibilities · XR", year: "2024", runtime: "", project: "reading-room", id: "3tu4X9C2VZw", thumb: "assets/img/projects/reading-room/env-lake.webp" },
+    { title: "A VR trip", kind: "Statement of purpose · IIT Jodhpur", year: "2024", runtime: "", id: "_8i4V8OIvik", thumb: "assets/img/films/vr-trip.webp" }
   ],
   extra: [
-    { title: "Batch of '26 Farewell Film", kind: "School of Design, IIT Jodhpur", year: "2026", runtime: "2:06", music: "Like a Prayer", q: "Batch of '26 Farewell Film", thumb: "assets/img/films/farewell-26.webp" },
-    { title: "Memories", kind: "Stop motion · School of Design, IIT Jodhpur", year: "2024", runtime: "1:02", q: "Memories Stop Motion", thumb: "assets/img/films/memories.webp" },
+    { title: "Batch of '26 Farewell Film", feature: "The film closest to my heart. Two years at the School of Design, in two minutes, and I go back to it all the time.", kind: "School of Design, IIT Jodhpur", year: "2026", runtime: "2:06", music: "Like a Prayer", id: "YS7kP295VD8", thumb: "assets/img/films/farewell-26.webp" },
+    { title: "Memories", kind: "Stop motion · School of Design, IIT Jodhpur", year: "2024", runtime: "1:02", id: "P8LgrlCuMHo", thumb: "assets/img/films/memories.webp" },
     { title: "Kaalaiyan Goli Soda", kind: "Advertisement", year: "2023", runtime: "1:55", id: "qJSn8M9nNeE", thumb: "assets/img/films/goli-soda.webp" }
   ],
 };

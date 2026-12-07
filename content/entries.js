@@ -57,17 +57,13 @@ SITE.entries = {
     { title: "Sound and atmosphere", text: "Wind echoing between the cliffs. Deep drums or distant chanting. Subtle whispers near the river. Lanterns crackling softly. The occasional distant spirit call." }
   ],
   jiosaavn: [
-    { title: "Why", text: "As a music lover, JioSaavn is my go-to app. But in a quick comparison with Wynk, Spotify and YouTube Music, it fell short on user experience and content curation, and didn't position its content well. So I gave it a new touch, keeping its own brand guide." },
-    { title: "What changed", text: "New users pick their first content, so the journey is personal from the start. The important controls and navigation sit at the bottom for quick, easy reach. The search bar moves down too, and leads with genres for genre-driven exploration." }
-  ],
-  "spatial-design": [
-    { title: "The brief", text: "A spatial design course: study a brand, then redesign one of its spaces. We studied Burberry, a British luxury fashion house known for its trench coats and its check, and redesigned its store front for the festive season." },
-    { title: "What we learnt from the brand", text: "Its windows don't just show products. They tell the brand's story, use its motifs to say who it is from across the street, and often add something interactive, like screens and augmented reality, to pull people in." },
-    { title: "The design", text: "Two display windows either side of the entrance. On one side, a single dress on an AR display that lets passers-by try the look; on the other, mannequins dressed for winter beside a Christmas tree and gift boxes. Stone walls, so the windows glow." }
+    { title: "Where it started", text: "This is the first UX problem I ever took on, back in 2021. I was a JioSaavn user, and I wasn't happy with how the app worked. The visual design here isn't my best by today's standards, but solving it showed me that this kind of work was what I wanted to do." },
+    { title: "Why", text: "Music is a big part of my day and JioSaavn was my go-to app. Next to Wynk, Spotify and YouTube Music it fell short on how it worked and on how it curated and placed its content. So I gave it a new touch, keeping its own brand colours." },
+    { title: "What changed", text: "New users pick their first content, so the journey is personal from the start. The controls and navigation sit at the bottom, in reach of a thumb. Search moves down too and leads with genres. And every screen comes in dark and light." }
   ],
   "native-packaging": [
     { title: "The brand", text: "A traditional groceries brand selling handmade snacks, masalas and mixes with no artificial colours. The packaging carries that promise: a grandmother who has made them for years, and the village at work around her." },
-    { title: "Tins first", text: "The first products, two masala cashews and two cooking masalas, came in round tins, so their labels wrap all the way round: the name in Tamil and English, a photo of the food, and the cooking steps." },
+    { title: "Jars first", text: "The first products, two masala cashews and two cooking masalas, came in clear round jars with a white screw cap. The label is a band across the front, so the food shows through around it: the name in Tamil and English, a photo of the dish, and the cooking steps." },
     { title: "Then boxes", text: "The later ranges came in boxes. A single sticker on the front names the range, the grandmother sits on the lid, and the rest of the board is left plain." }
   ],
   "gpay-wrist": [

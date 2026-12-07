@@ -4,7 +4,8 @@ SITE.caseStudies["immerse-editor-pro"] = {
   style: "timeline",           // sections open on an editor's ruler: each one is a clip, and a playhead moves through it
   tone: "deep",
   headline: "The future of storytelling will not be watched. It will be inhabited.",
-  subhead: "Designing a spatial-first multimedia editing framework for XR content production: one system across desktop and VR, so immersive films are edited where they're watched.",
+  subhead: "Designing a spatial-first multimedia editing framework for XR-based content production. One system across desktop and VR, so immersive films are edited where they're watched.",
+  heroMeta: "M.Des thesis · School of Design, IIT Jodhpur · 2026",
   tldr: [
     { label: "Problem", text: "We create three-dimensional experiences with two-dimensional tools. Every decision is made on a flat, distorted frame, the pipeline is spread across five or six apps, and creators lose 30–50% of production time managing it." },
     { label: "Approach", text: "Triangulated research: a literature review, interviews with 16 people across 7 immersive filmmaking teams, an evaluation of 7 tools, and lessons from producing the 360° film WHO VR. Then six design principles, a full system design across desktop and VR, and a validation study." },
@@ -160,7 +161,7 @@ SITE.caseStudies["immerse-editor-pro"] = {
     ], quote: "",
       blocks: [
         // Each workspace in turn, presented like a pro app's product page: kicker, headline, the whole screen, then its panels
-        { type: "fcp", wide: true, title: "Six workspaces", app: "Immerse Editor Pro", items: [
+        { type: "fcp", pin: true, wide: true, title: "Six workspaces", app: "Immerse Editor Pro", items: [
           { label: "Start", title: "Pick up where you left off.", text: "The home dashboard opens on recent projects, with Import Media and New Project one click away. A side rail shows the GPU, storage, cloud sync and licence, and which headset, 360° camera and microphone are connected.",
             img: "assets/img/projects/immerse-editor-pro/home.webp" },
           { label: "Media", title: "Every clip, with the metadata 360° needs.", text: "Bins for 360° footage, audio, effects and AI assets, a pool of clips to search, a source monitor, and a metadata inspector showing projection, resolution, frame rate, codec, proxy, colour space, bit depth and audio channels before a clip reaches the timeline.",

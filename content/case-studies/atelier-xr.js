@@ -2,9 +2,10 @@
    insights, hmw, scamper, stats, table, split, credits, annot, gest, flowmap, timeline. See README.md.
    The hero is the prototype film (heroFilm). The gesture deck plays one file, cut into chapters by from/to. */
 SITE.caseStudies["atelier-xr"] = {
+  style: "rail",
   headline: "Imagine, visualise, transform.",
   subhead: "A mixed-reality studio for designing and visualising home textiles. Curtains, bedsheets and tablecloths go up in your own room, at true size, before you buy.",
-  heroFilm: { src: "assets/video/atelier/film.mp4", label: "Watch the prototype", caption: "The prototype, filmed through the headset: sign in, open the studio on your palm, then hang, recolour, copy and capture curtains on a real wall." },
+  heroOff: { src: "assets/video/atelier/film.mp4", label: "Watch the prototype", caption: "The prototype, filmed through the headset: sign in, open the studio on your palm, then hang, recolour, copy and capture curtains on a real wall." },
   tldr: [
     { label: "Problem", text: "Home textiles are chosen from swatches and photos, but colour, drape and scale only make sense in the room they're for." },
     { label: "Approach", text: "Desk research, interviews and home visits, then a mixed-reality studio driven by hand gestures, prototyped and filmed in a real room." },
@@ -14,15 +15,14 @@ SITE.caseStudies["atelier-xr"] = {
   sections: [
     { key: "overview", kicker: "Overview", nav: "Overview", title: "A design studio that lives in your room.", show: [
         { type: "words", text: "Design your own living space in mixed reality: *colours, patterns and materials, tried in real time*, where they'll actually hang." }
-      ], paras: [
+], paras: [
       "Atelier XR blends immersive visualisation with design education. Instead of guessing from a swatch, you experiment with colour, pattern and material on your own walls, windows and beds, and learn what works as you go. Home-décor shopping becomes something you do, not something you imagine."
     ], quote: "",
       blocks: [
         { type: "bleed", tone: "rounded", src: "assets/img/projects/atelier-xr/sheet.webp#s=0,0,1920,1068,1920,4429", alt: "The Atelier XR studio panel floating in a living room, with notes on layer controls, the menu bar and undo and redo", label: "High-fidelity screen" }
       ] },
 
-    { key: "landscape", act: { n: "01", kind: "research", word: "Look first.", line: "What the market, the research papers and the people buying textiles online already knew." },
-      kicker: "Exploring the landscape", nav: "Landscape", title: "The field already knew where it hurt.", paras: [
+    { key: "landscape", kicker: "The existing scenario", nav: "Scenario", title: "The field already knew where it hurt.", paras: [
       "Home textiles have a stubborn returns problem, and most of it traces back to one moment: the shopper couldn't see how the fabric would look at home. Retail research kept arriving at the same wish, a way to preview textiles in your own space, and stores that added mixed-reality previews were seeing people buy with more confidence.",
       "Two research threads shaped the build. MIT's 3DKnITS work on how knitted fabric stretches and moves informed the logic for how a curtain should fall. Work on material realism showed that trust depends on texture, which led to physically based rendering so silk, linen and velvet read differently as the light changes."
     ], quote: "",
@@ -32,6 +32,13 @@ SITE.caseStudies["atelier-xr"] = {
           { title: "Context-aware light", text: "The fabric is lit by the room it's in, sampled from the surroundings, so colour reads the way it will at home." },
           { title: "Minimal cognitive load", text: "Picking patterns from a grid beat dragging sliders in testing, so choices are laid out to tap rather than tuned." }
         ] }
+      ] },
+
+    { key: "problem", kicker: "The problem", nav: "Problem", title: "Picked from a swatch. Lived with in the room.", paras: [
+      "Small samples, printed catalogues and guesswork are still how most textiles get chosen. Shops can't show their whole range without holding stock of it, and shoppers can't see how a fabric will look across a full window, in their own evening light, next to everything else in the room. Online photos make it worse: colour, texture and drape rarely survive the screen.",
+      "So the question became: how might people explore, try and customise home textiles in the room they're for, before they spend?"
+    ], quote: "",
+      blocks: [
       ] },
 
     { key: "users", kicker: "Understanding real users", nav: "Users", title: "Colour that didn't match. Drape nobody could judge.", paras: [
@@ -62,23 +69,7 @@ SITE.caseStudies["atelier-xr"] = {
         ] }
       ] },
 
-    { key: "problem", act: { n: "02", kind: "problem", word: "Chosen flat.", line: "Curtains and linens are picked from swatches, then lived with in a room nobody saw them in.", from: "Interviews and home visits" },
-      kicker: "The problem", nav: "Problem", title: "Picked from a swatch. Lived with in the room.", paras: [
-      "Small samples, printed catalogues and guesswork are still how most textiles get chosen. Shops can't show their whole range without holding stock of it, and shoppers can't see how a fabric will look across a full window, in their own evening light, next to everything else in the room. Online photos make it worse: colour, texture and drape rarely survive the screen.",
-      "So the question became: how might people explore, try and customise home textiles in the room they're for, before they spend?"
-    ], quote: "",
-      blocks: [
-        { type: "strip", title: "User scenario: one shopper's afternoon", caption: "Pencil storyboard of the scenario, from the first search to the order.", items: [
-          { src: "assets/img/projects/atelier-xr/sheet.webp#s=0,2439,500,508,1920,4429", cap: "She wants new home textiles to make the house look better." },
-          { src: "assets/img/projects/atelier-xr/sheet.webp#s=502,2439,703,516,1920,4429", cap: "She scrolls the shopping sites and apps. Nothing matches what she has in mind." },
-          { src: "assets/img/projects/atelier-xr/sheet.webp#s=1207,2439,552,524,1920,4429", cap: "So she tries a mixed-reality studio, to see if anything there is different." },
-          { src: "assets/img/projects/atelier-xr/sheet.webp#s=0,2965,551,600,1920,4429", cap: "She tries her favourite colours and patterns, right on the window." },
-          { src: "assets/img/projects/atelier-xr/sheet.webp#s=553,2965,762,637,1920,4429", cap: "Switching in place, she finds a colour that suits the room better than her favourite." },
-          { src: "assets/img/projects/atelier-xr/sheet.webp#s=1317,2965,424,623,1920,4429", cap: "She places the order, having already seen it up." }
-        ] }
-      ] },
-
-    { key: "concept", act: { n: "03", kind: "solution", word: "Try it in the room.", line: "A mixed-reality studio that puts the fabric on your own window, at true size, in your own light.", from: "One gap" }, show: [
+    { key: "concept", show: [
         { type: "words", text: "Vision: let anyone *design their own space in mixed reality*, and choose home textiles with confidence instead of hope." }
       ],
       kicker: "The concept", nav: "Concept", title: "Three moves: imagine, visualise, transform.", paras: [
@@ -105,6 +96,15 @@ SITE.caseStudies["atelier-xr"] = {
           ["Come back later", "My Designs, a grid of saved rooms and one-tap Reapply", "Easy to pick up again"],
           ["Buy", "Price tags on the textiles, add to cart, retailer finder, Buy now", "Safe and simple"]
         ] }
+      ] },
+
+    { key: "film", kicker: "See it working", nav: "Film", title: "The concept, working in a real room.", paras: [
+      "Filmed through the headset after the concept was settled: sign in, open the studio on your palm, then hang, recolour, copy and capture blinds on a real window. The second film walks through the four gestures."
+    ], quote: "",
+      blocks: [
+        { type: "films2", title: "", items: [
+          { src: "assets/video/atelier/film.mp4", poster: "assets/img/projects/atelier-xr/wide.webp", t: "The prototype film", d: "Filmed through the headset: sign in, open the studio on your palm, then hang, recolour, copy and capture curtains on a real wall.", len: "1:26" },
+          { src: "assets/video/atelier/gestures.mp4", t: "The gestures", d: "Palm up, swipe, grab and pinch: every action is a movement you'd make anyway.", len: "" } ] }
       ] },
 
     { key: "flow", kicker: "Task flow", nav: "Flow", title: "From a bare room to a finished order.", paras: [
@@ -136,10 +136,18 @@ SITE.caseStudies["atelier-xr"] = {
         ] }
       ] },
 
-    { key: "wireframes", kicker: "From wireframe to studio", nav: "Wireframes", title: "Two layouts, then the real thing.", paras: [
+    { key: "wireframes", kicker: "Storyboard, wireframes, visualisation", nav: "Wireframes", title: "One shopper's afternoon, two layouts, then the real thing.", paras: [
       "The wireframes settled two layouts: the main studio panel, with colours, patterns, fabrics and layer controls around a welcome area and inspirations, and a large preview panel for onboarding. A menu bar and undo and redo sit under both, always in the same place."
     ], quote: "",
       blocks: [
+        { type: "strip", title: "User scenario: one shopper's afternoon", caption: "Pencil storyboard of the scenario, from the first search to the order.", items: [
+          { src: "assets/img/projects/atelier-xr/sheet.webp#s=0,2439,500,508,1920,4429", cap: "She wants new home textiles to make the house look better." },
+          { src: "assets/img/projects/atelier-xr/sheet.webp#s=502,2439,703,516,1920,4429", cap: "She scrolls the shopping sites and apps. Nothing matches what she has in mind." },
+          { src: "assets/img/projects/atelier-xr/sheet.webp#s=1207,2439,552,524,1920,4429", cap: "So she tries a mixed-reality studio, to see if anything there is different." },
+          { src: "assets/img/projects/atelier-xr/sheet.webp#s=0,2965,551,600,1920,4429", cap: "She tries her favourite colours and patterns, right on the window." },
+          { src: "assets/img/projects/atelier-xr/sheet.webp#s=553,2965,762,637,1920,4429", cap: "Switching in place, she finds a colour that suits the room better than her favourite." },
+          { src: "assets/img/projects/atelier-xr/sheet.webp#s=1317,2965,424,623,1920,4429", cap: "She places the order, having already seen it up." }
+        ] },
         { type: "bleed", tone: "rounded", src: "assets/img/projects/atelier-xr/sheet.webp#s=0,1872,1550,565,1920,4429", alt: "Greyscale wireframes of the studio panel and the preview panel on a yellow background", label: "Wireframes" },
         { type: "bleed", tone: "rounded", src: "assets/img/projects/atelier-xr/sheet.webp#s=0,1070,1458,800,1920,4429", alt: "Three patterned roller blinds placed on a real classroom wall", label: "Pre-visualisation", tags: [ { x: 24, y: 14, t: "Play with colours and patterns" }, { x: 72, y: 14, t: "Real-time experiments, helped by AI" } ], caption: "Pre-visualisation: patterns tried on the real blinds of a classroom wall before the headset build." }
       ] },

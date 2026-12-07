@@ -76,10 +76,19 @@ SITE.caseStudies["texgenie"] = {
       "The inner ring is where the daily friction lives: owners, managers, workers, suppliers and buyers passing the same order between them. That ring became TexGenie's users."
     ], quote: "",
       show: [
-        { type: "tgrings", side: true, title: "Stakeholder map", core: "Indian home-textile manufacturing",
-          inner: ["Manufacturers and producers", "Suppliers", "Customers", "Employees and labour unions", "Retailers and distributors", "Logistics providers"],
-          outer: ["Government and regulators", "Research and development", "Media and marketing", "Industry associations", "Technology providers", "Financial institutions"],
-          caption: "Primary stakeholders sit inside. Secondary and tertiary stakeholders form the outer ring." }
+        { type: "tgsys", title: "Stakeholder map", users: "TexGenie is built for this ring",
+          flow: [
+            { ic: "bale", t: "Suppliers", d: "Yarn, dyes and trims" },
+            { ic: "loom", t: "Manufacturers and producers", d: "Owners and managers who run each order", hub: true },
+            { ic: "road", t: "Logistics providers", d: "Move goods between units and to port" },
+            { ic: "ship", t: "Retailers and distributors", d: "Sell the finished goods on" },
+            { ic: "globe", t: "Customers", d: "Buyers, mostly abroad" } ],
+          floor: { ic: "worker", t: "Employees and labour unions", d: "Weavers, dyers and stitchers on the floor" },
+          outer: [
+            { k: "Set the rules", items: ["Government and regulators", "Industry associations"], d: "Export checks, tax filings and labour law." },
+            { k: "Fund and equip", items: ["Financial institutions", "Technology providers", "Research and development"], d: "Credit, machines, software and new fibres." },
+            { k: "Shape demand", items: ["Media and marketing"], d: "The trends that decide what buyers order next." } ],
+          caption: "Primary stakeholders pass the order between them. Secondary and tertiary stakeholders sit outside and set the conditions." }
       ] },
     { key: "market", kicker: "Market", title: "Plenty of software. None of it for the floor.", paras: [
       "I studied the desktop software and mobile apps textile businesses already use: Marg, MRPeasy, Bigdbiz, ERPNext and Vastra on the desktop; AlignBooks, myBillBook, Vyapar and Wrike on the phone.",
@@ -249,8 +258,11 @@ SITE.caseStudies["texgenie"] = {
       "This is the whole idea, live. The supervisor marks a step done on the phone, and the owner's desktop updates at once. Raise an issue on the phone and it lands at the top of the owner's list.",
       "Try it."
     ], quote: "",
-      show: [ { type: "tgsuite", mode: "duo", title: "Both screens, one order", caption: "Press the big button on the phone and watch the desktop." } ] },
-    { key: "conclusion", act: { n: "04", kind: "outcome", word: "Did it land?", line: "Owners and supervisors tried it on real orders." }, kicker: "Testing and conclusion", nav: "Conclusion", title: "They wished it already existed.", paras: [
+      show: [ { type: "tgpair", title: "Both screens, one order", link: "Same order, live",
+        phone: { src: "assets/img/projects/texgenie/p-voice.webp", alt: "Phone: the floor supervisor's voice note, turned into a weaving delay for PO 6522", t: "The supervisor says it once, in Tamil: Loom 4 stopped, weaving is a day late." },
+        desk: { src: "assets/img/projects/texgenie/d-order.webp", alt: "Desktop: order 6522 with weaving flagged as delayed, the voice note in the updates and Genie's suggestion to move to Loom 2", t: "The order page shows the delay, the voice note and Genie's fix: move to Loom 2 tonight." },
+        caption: "The phone and the desktop are two views of one order. Nothing is retyped." } ] },
+    { key: "conclusion", act: { n: "04", kind: "outcome", word: "Did it land?", line: "A supervisor tested it and checked how useful each part was." }, kicker: "Testing and conclusion", nav: "Conclusion", title: "They wished it already existed.", paras: [
       "I tested the prototype with the stakeholders using the think-aloud method. They cared less about how it looked than about what it did, singled out documents and order tracking as the parts that would help most, and wished something like it already existed. Their comments changed the design.",
       "Why it was done: the industry's skilled work was being slowed down by the information around it. Plans, updates and records moved by phone call and paper, and nobody had designed software for the people who actually move an order through a factory.",
       "How it was solved: by organising the work people already do instead of replacing them. A desktop for the office, a phone for the floor, one live record for every order, and Genie to write, warn and listen."

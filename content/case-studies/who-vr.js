@@ -44,9 +44,9 @@ SITE.caseStudies["who-vr"] = {
       "The interview is the film's spine, linking every sequence. The swimming pool is the transition: it cuts from the negative to the interview where the core theme is discussed, then to the positive swim that starts the uplifting sequences. The interview is also a metaphor, the logical right brain interviewing the emotional left brain."
     ], quote: "",
       blocks: [
-        { type: "images", items: [
-          { src: "assets/img/projects/who-vr/timeline-board.webp", caption: "The first sketch of the timeline, on a whiteboard" },
-          { src: "assets/img/projects/who-vr/threads.webp", caption: "Seven threads, and the order they cut together" }
+        { type: "images", layout: "row", items: [
+          { src: "assets/img/projects/who-vr/timeline-board.webp", ar: 0.628, caption: "The first sketch of the timeline, on a whiteboard" },
+          { src: "assets/img/projects/who-vr/threads.webp", ar: 0.809, caption: "Seven threads, and the order they cut together" }
         ] }
       ] },
 
@@ -90,13 +90,11 @@ SITE.caseStudies["who-vr"] = {
       "Because the point was to try techniques VR films don't usually use, we tested them in advance, especially for viewer comfort and motion sickness. We ran quick test shoots at the real locations, with the camera angles and heights we intended to use, and cut them straight away to judge the composition and how each setup would feel in a headset."
     ], quote: "",
       blocks: [
-        { type: "images", items: [
-          { src: "assets/img/projects/who-vr/test-cycle.webp", caption: "Testing motion sickness for a moving scene rigged on a cycle" },
+        { type: "panos", title: "Four frames, in 360°. Drag any of them.", caption: "The dial in each corner shows where you're looking: the content zone in front, the peripheral zones from 70° to 105°, and the curiosity zone behind you.", items: [
           { src: "assets/img/projects/who-vr/test-first.webp", caption: "A test of the first scene, setting up the 360° experience" },
-          { src: "assets/img/projects/who-vr/test-badminton.webp", caption: "Camera position for the badminton scene" }
-        ] },
-        // Drag to look around one of the test frames; the dial shows which zone you're in
-        { type: "pano", title: "Look around a test frame", src: "assets/img/projects/who-vr/test-first.webp", fov: 140, caption: "A 360° test of the first scene. Turn past 70° and you're in the peripheral zone; past 105°, the curiosity zone behind the viewer." }
+          { src: "assets/img/projects/who-vr/test-cycle.webp", caption: "Testing motion sickness for a moving scene rigged on a cycle" },
+          { src: "assets/img/projects/who-vr/test-badminton.webp", caption: "Camera position for the badminton scene" },
+          { src: "assets/img/projects/who-vr/pano-campus.webp", caption: "A 360° frame from the IIT Jodhpur campus" } ] }
       ] },
 
     { key: "shoot", prop: "cam360", kicker: "Shooting", title: "Measured to the actor's eye level, every time.", paras: [
@@ -151,9 +149,9 @@ SITE.caseStudies["who-vr"] = {
       "Ours shows the protagonist with his head open, and inside it an endless Penrose staircase: the loops of self-doubt he walks along the rim of his mind, never reaching a conclusion, until he decides to take a deep dive, into the water of the swimming pool. The poster teases the theme and the setting at once."
     ], quote: "",
       blocks: [
-        { type: "images", items: [
-          { src: "assets/img/projects/who-vr/poster-sketch.webp", caption: "The first sketch" },
-          { src: "assets/img/projects/who-vr/poster.webp", caption: "The final poster" }
+        { type: "images", layout: "row", items: [
+          { src: "assets/img/projects/who-vr/poster-sketch.webp", ar: 0.763, caption: "The first sketch" },
+          { src: "assets/img/projects/who-vr/poster.webp", ar: 0.711, caption: "The final poster" }
         ] }
       ] },
 

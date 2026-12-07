@@ -27,7 +27,7 @@ window.SITE = {
     ],
     freelance: "Write to me and we'll see how we can work together.",
     freelanceSub: "Or find me on my socials.",
-    resumePdf: "",                                // e.g. "assets/files/srijith-d-raj-resume.pdf"
+    resumePdf: "assets/files/srijith-d-raj-resume.pdf",
     portrait: "assets/img/people/srijith.webp",
     orbitPhoto: "assets/img/people/srijith-orbit.webp",   // the cut-out in the home hero; "" brings back the pictogram
     workSetup: "assets/img/people/work-setup.webp",
@@ -76,9 +76,9 @@ window.SITE = {
 
   /* ---- Home page curation ---- */
   // Home page: the UX projects shown first, two to a row.
-  homeUx: ["texgenie", "dignity", "shoetime", "gpay-wrist"],
+  homeUx: ["texgenie", "shoetime", "dignity", "gpay-wrist"],
   // The Work page's UX shelf. (The home page shows the UX Design projects listed under `areas` below.)
-  uxFeatured: ["texgenie", "dignity", "shoetime"],
+  uxFeatured: ["texgenie", "shoetime", "dignity"],
 
   // Current role, shown under the UX case studies. When Oncopilot can go public,
   // set `project: "oncopilot"` and un-hide it; this slot becomes its case study row.
@@ -96,7 +96,10 @@ window.SITE = {
   // Home page tabs, and the three discipline pages. `projects` are the ones shown, in this order; `more` are named in one small line under them.
   // homeVideo plays behind the area on the home page; video (optional) would also play on the area page.
   areas: [
-    { key: "ux", slug: "ux-design", label: "UX Design", short: "UX", disciplines: ["UX"], projects: ["texgenie", "dignity", "shoetime", "gpay-wrist", "internshala"], work: ["texgenie", "dignity", "shoetime", "gpay-wrist"], leadWide: true, more: ["kego-care", "jiosaavn", "cookr"],
+    { key: "ux", slug: "ux-design", label: "UX Design", short: "UX", disciplines: ["UX"], projects: ["texgenie", "shoetime", "dignity", "internshala"], work: ["texgenie", "shoetime", "dignity", "gpay-wrist"], leadWide: true, more: ["green-grocer", "jiosaavn", "gpay-wrist"],
+      // The UX page's ledger: each project's domain (the filter) and, where it has no bento line, the problem in one line
+      masters: ["texgenie", "shoetime", "dignity", "internshala"], subs: ["green-grocer", "jiosaavn", "gpay-wrist"],
+      domains: { texgenie: ["Enterprise"], shoetime: ["Commerce"], dignity: ["Healthcare"], "gpay-wrist": ["Fintech"], internshala: ["Careers"], "kego-care": ["Healthcare"], jiosaavn: ["Media", "I used it every day, and the way it worked kept getting in my way."], cookr: ["Commerce"], "green-grocer": ["Commerce"] },
       line: "UX projects addressing uncommon, real-world problems through research-driven design.",
       // The board in the UX page's header: each step, one line, and where it happened in my projects
       how: [
@@ -173,23 +176,40 @@ window.SITE = {
     { place: "i3 Digital Health", years: "2026–", line: "Interaction designer, working on AI tools for oncologists." }
   ],
 
+  // The résumé page recreates the PDF in owner.resumePdf, section for section. Keep the two in step.
   resume: {
-    experience: [
-      { org: "i3 Digital Health", role: "Interaction designer", years: "2026–present", place: "", line: "AI-supported oncology tools for doctors." },
-      { org: "Savoury Skies Kitchen", role: "Creative head", years: "2023–24", place: "", line: "Branding, website, stationery and social media for a subscription cloud kitchen I ran with friends." },
-      { org: "Cookr", role: "Design intern", years: "2022–23", place: "Hosur", line: "Contributed UX design across five of Cookr's own products, improving usability and satisfaction. Made Instagram and YouTube content, and designed posters and ads with the marketing team." },
-      { org: "CogniVed Solutions", role: "UI/UX design intern", years: "Sep–Dec 2022", place: "", line: "" },
-      { org: "classhour", role: "Graphic design intern", years: "Jul–Oct 2022", place: "", line: "" },
-      { org: "Engineer's Cradle", role: "UI/UX design intern", years: "Jun–Sep 2022", place: "", line: "" },
-      { org: "Freelance", role: "UI/UX and graphic design", years: "", place: "", line: "Responsive websites, ad campaign content and social media pages, working closely with companies' strategy and marketing teams." }
-    ],
+    headline: "Interaction Designer | Product & UX Design",
+    phone: "+91-6382781208",
+    summary: "A multidisciplinary Interaction Designer working across UX, XR, games, and visual media. I enjoy taking on research-driven and unconventional problems, especially in unfamiliar domains, and turning complex ideas and workflows into clear, meaningful experiences. My work spans research, information architecture, interface design, prototyping, and visual storytelling.",
     education: [
-      { org: "IIT Jodhpur", role: "M.Des, XR Design", years: "2024–2026", line: "Thesis: Immerse Editor Pro." },
-      { org: "PES University", role: "B.Des, Interaction Design", years: "2020–2024", line: "Thesis: TexGenie." }
+      { degree: "M.Des — UX / XR Design", inst: "Indian Institute of Technology, Jodhpur", cgpa: "7.6", years: "2024–2026" },
+      { degree: "B.Des", inst: "PES University, Bengaluru", cgpa: "8.6", years: "2020–2024" }
+    ],
+    experience: [
+      { org: "i3 Digital Health", role: "Interaction Designer", years: "Jul. 2026 – Present", area: "AI-supported Oncology Products for Doctors", place: "Bengaluru", points: [
+        "Designing AI-supported oncology applications used by doctors for academic and community care settings.",
+        "Working closely with oncologists to understand their workflows and translate their needs into clear digital experiences.",
+        "Owning both the experience and the visual design — user flows, interface design, high-fidelity prototypes, and specs for development." ] },
+      { org: "Cookr", role: "Design Intern", years: "Jul. 2022 – Jul. 2023", area: "Consumer & Internal product suite", place: "Hosur, Tamil Nadu", points: [
+        "Contributed to the UX and interface design of 5+ digital products, focusing on usability, accessibility, and clear user flows.",
+        "Worked with product, development, and marketing teams to translate business requirements into functional digital experiences.",
+        "Created interface designs, prototypes, videos and visual assets, iterating on feedback and evolving product requirements." ] }
+    ],
+    projects: [
+      { id: "texgenie", title: "TexGenie", sub: "A Modern ERP System for Home Textiles Manufacturing", date: "Jan. 2024", line: "Designed a framework and application prototype for digital assistance in textile manufacturing.",
+        challenge: "The Indian textile sector suffers from fragmented production and communication gaps, leading to critical infrastructure bottlenecks and operational inefficiencies.",
+        solution: "Designed a centralized B2B ERP application framework that unifies vendor communications and streamlines multi-tool operations into a single, intuitive platform, replacing fragmented workarounds with clean workflow tracking and consolidated document and inventory management.",
+        outcome: "Delivered a stakeholder-approved comprehensive prototype demonstrating how digital intervention can solve “process-driven” industrial problems." },
+      { id: "dignity", title: "Dignity First Healthcare", sub: "AIIMS Healthcare Innovation", date: "Nov. 2024", line: "Designed a physical prototype for dignified patient sanitation in collaboration with AIIMS.",
+        challenge: "Current “one-size-fits-all” sanitation tools compromise patient dignity and cause severe psychological distress and food refusal. These inefficient methods also expose caregivers and hospital staff to high infection risks.",
+        solution: "Conducted user research to understand problems in existing medical sanitation products. Turned these insights into key design goals and iterated on solutions to address patient discomfort, caregiver fatigue, and safety concerns.",
+        outcome: "Designed an ergonomically inclusive physical prototype combining key clinical features while removing existing design flaws — a validated healthcare concept focused on patient dignity and strong infection control." }
     ],
     skills: [
-      { group: "Design", items: ["Interaction design", "UX research", "Design systems", "Prototyping", "XR interaction"] },
-      { group: "Tools", items: ["Figma", "FigJam", "Unity", "Blender", "React", "Premiere Pro", "After Effects", "Reaper"] }
+      { group: "Design & Research", items: ["User Research", "User Interviews", "Information Architecture", "User Flows", "Journey Mapping", "Wireframing", "Interaction Design", "Prototyping", "Usability Testing"] },
+      { group: "Product & Systems", items: ["Complex Workflows", "Enterprise UX", "Workflow Design", "Information Systems", "Design Systems", "Responsive Interfaces"] },
+      { group: "Tools", items: ["Figma", "Adobe Suite", "DaVinci Resolve", "HTML", "CSS", "JavaScript"] },
+      { group: "Additional", items: ["Unity", "Unreal Engine", "ShapesXR", "AI-assisted Research & Prototyping"] }
     ]
   },
 
@@ -205,8 +225,8 @@ window.SITE = {
 SITE.bento = {
   texgenie: { problem: "In large home-textile firms, plans and updates travel by phone call, paper and chat. Orders slow down and mistakes are found late.", how: "Interviews with owners of large home-textile firms, then a desktop for the office, a phone app for the floor, and Genie to write reports and flag delays.", pics: ["floor-looms.webp", "p-home.webp"] },
   dignity: { problem: "Bedridden patients defecate into a bedpan: unergonomic for them, unhygienic for caregivers, with only a curtain for privacy.", how: "A double-diamond process: a field visit and interviews at AIIMS Jodhpur, affinity mapping, a persona, SCAMPER and five prototype iterations.", pics: ["aiims.webp", "affinity-wall.webp"] },
-  shoetime: { problem: "No single platform has every brand, and without trying the shoe on, people doubt the fit and the quality.", how: "A survey of 220+ people, 15+ interviews, a stakeholder study and a morphological matrix, ending in a high-fidelity multi-brand store.", pics: ["process.webp", "s-product.webp"] },
-  "gpay-wrist": { problem: "Paying by UPI still means taking out your phone.", how: "A watch app that pays through your UPI ID over NFC, pays contacts and switches bank accounts, using the hardware the watch already has.", pics: ["watch.webp", "screens-a.webp"] },
+  shoetime: { problem: "No single platform has every brand, and without trying the shoe on, people doubt the fit and the quality.", how: "A survey of 220+ people, 15+ interviews, a stakeholder study and a morphological matrix, ending in a high-fidelity multi-brand store.", pics: ["hero.webp", "persona-photo.webp"] },
+  "gpay-wrist": { problem: "Paying by UPI still means taking out your phone.", how: "A watch app that pays through your UPI ID over NFC, pays contacts and switches bank accounts, using the hardware the watch already has.", pics: ["watch.webp", "w-01.webp"] },
   internshala: { problem: "Finding an internship that fits is hard: buggy filters, unpaid listings crowd the feed, and fraudulent companies slip through.", how: "A SWOT, competitor analysis, a student survey and two personas, then a new information architecture, a design system and a prototype.", pics: ["ia.webp", "n-browse.webp"] },
   "atelier-xr": { problem: "Home textiles are chosen from swatches and photos, but colour, drape and scale only make sense in the room they're for.", how: "A mixed-reality studio that places curtains and linens in your own space, at true scale and in your own light.", pics: [] },
   "immerse-editor-pro": { problem: "Immersive films are made with flat tools. Decisions happen on a distorted frame, across five or six apps.", how: "Interviews with 16 people across 7 teams, an evaluation of 7 tools, six design principles, then one system across desktop and VR.", pics: ["edit.webp", "vr-grade.webp"] },
@@ -225,13 +245,13 @@ SITE.thumbPics = {
   "reven-vr": ["ui.webp", "gate.webp*", "storyboard.webp"],
   "reading-room": ["switch.webp", "desk.webp*", "env-lake.webp"],
   "3d-visualization": ["acrylic-1.webp", "render-bend.webp", "studio-wall.webp"],
-  "shoetime": ["s-product.webp", "s-size.webp", "process.webp"],
-  "internshala": ["n-home.webp", "mindmaps.webp", "hifi-2021.webp"],
+  "shoetime": ["persona-photo.webp", "thumb-card.webp*", "hero.webp"],
+  "internshala": ["n-home.webp", "thumb-card.webp*", "sketchstorm.webp"],
   "jiosaavn": ["phones.webp", null, "section.webp"],
   "dignity": ["brain-dump.webp", "final.webp", "departments.webp"],
   "savoury-skies": ["board.webp", null, null],
   "native-packaging": ["box-side.webp", "sticker-kids.webp", "wrap-1-h.webp"],
-  "gpay-wrist": ["w-01.webp", "watch.webp", "screens-a.webp"],
+  "gpay-wrist": ["w-01.webp", "watch.webp", "w-02.webp"],
   "akai-tsuki": ["concept-torii.webp*", "wordmark.webp", "board-storm.webp"],
   "rasta-la-vista": ["render.webp*", "t-ferry.webp", "map-final.webp"],
   "shape-chase": ["illo.webp", "ideas.webp", "sketches.webp"],
@@ -241,8 +261,7 @@ SITE.thumbPics = {
   "graphic-design-days": ["poster-krrish.webp", "typophile-11.webp", "road-signs.webp"],
   "geometrica": ["card-front.webp", "answers-shapes.webp", "board-3d.webp"],
   "green-grocer": ["s-home.webp", "logo.webp", "rickshaw-road.webp"],
-  "spatial-design": ["render-side.webp*", "facade.webp", "plan.webp"],
-  "evoke": ["concept.webp", "branding.webp", "moodboard.webp"],
+  "evoke": ["concept-sheet.webp", "model.webp*", "moodboard.webp"],
   "classhour": ["magnetic.webp", "eye.webp", "refraction.webp"],
   "youtube-redesign": ["playlist.webp", "wellbeing.webp", "new-feature.webp"],
   "conversational-ux": ["replika.webp", null, "journey.webp"],
@@ -282,7 +301,6 @@ SITE.thumbPal = {
   "green-grocer": ["#020303", "#444742", "#1B241F", "#BDC0BF", "#787D76"],
   "youtube-redesign": ["#1D1D1F", "#060606", "#383236", "#9D9D9D", "#595359"],
   "conversational-ux": ["#7D8BEF", "#0B0E10", "#28292A", "#112B3A", "#46474E"],
-  "spatial-design": ["#605645", "#4A4434", "#7A7B73", "#313234", "#B6B7B8"],
   "evoke": ["#FEFEFE", "#443F3B", "#7E7973", "#ABABA7", "#CAD0D4"],
   "classhour": ["#C59FFB", "#D6BCFA", "#FBF9FC", "#AB78F8", "#ADAE7D"]
 };

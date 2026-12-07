@@ -92,12 +92,12 @@
      for a slot, the tile shows its colours or its name instead of a crop of the cover. */
   // A project thumbnail: the cover, nothing else
   function thumb(p) {
-    const img = p.cover || p.hero;
-    return `<span class="pthumb${img ? "" : " ph"}" aria-hidden="true">${img ? `<img src="${esc(img)}" alt="" loading="lazy" decoding="async" style="object-position:${esc(p.focus || "50% 50%")}">` : `<span class="pt-ph">${esc(p.title)}</span>`}</span>`;
+    const img = p.thumb || p.cover || p.hero;
+    return `<span class="pthumb${img ? "" : " ph"}" aria-hidden="true">${img ? `<img src="${esc(img)}" alt="" loading="lazy" decoding="async" style="object-position:${esc(p.thumb ? "50% 50%" : p.focus || "50% 50%")}">` : `<span class="pt-ph">${esc(p.title)}</span>`}</span>`;
   }
 
   function card(p) {
-    return `<a class="card" href="${href(p)}" data-reveal>${thumb(p)}
+    return `<a class="card${p.locked ? " locked" : ""}" href="${href(p)}" data-reveal>${thumb(p)}${p.locked ? `<span class="uc-chip mono">Under construction</span>` : ""}
       <span class="row1"><span class="t">${esc(p.title)}</span><span class="mono muted">${esc(yearLabel(p))}</span></span>
       <span class="s">${esc(p.summary)}</span></a>`;
   }
@@ -155,8 +155,8 @@
 
   /* ---------- HOME ---------- */
   function home() {
-    const ux = (S.homeUx || S.uxFeatured).map((id) => byId[id]).filter((p) => p && !p.hidden);
-    const flav = S.flavours.map((f) => Object.assign({}, f, { p: byId[f.id] })).filter((f) => f.p && !f.p.hidden);
+    const ux = (S.homeUx || S.uxFeatured).map((id) => byId[id]).filter((p) => p && !p.hidden && !p.locked);
+    const flav = S.flavours.map((f) => Object.assign({}, f, { p: byId[f.id] })).filter((f) => f.p && !f.p.hidden && !f.p.locked);
     const shown = new Set([...ux.map((p) => p.id), ...flav.map((f) => f.id)]);
     const rest = ordered.filter((p) => !shown.has(p.id));
     const mq = S.marquee.map((m) => `<span>${esc(m)}</span><i aria-hidden="true"></i>`).join("");
@@ -212,7 +212,7 @@
   }
   // The last room on Home: everything else, in the archive
   function archPanel(i, n) {
-    const ps = ordered.filter((p) => p.cover && !p.hidden).slice(0, 9);
+    const ps = ordered.filter((p) => p.cover && !p.hidden && !p.locked).slice(0, 9);
     return `<section class="wk-p wk-arch" data-wk-p="${i}" aria-label="Archive">
         <div class="wk-copy"><span class="wk-no mono">${pad2(i + 1)} / ${pad2(n)}</span><h2><a href="#archive">Archive.</a></h2><p class="lead">Explore everything in the archive: case studies, coursework, client work and experiments since ${S.owner.since}, with filters and search.</p>
           <a class="btn wk-open" href="#archive">Explore the archive</a></div>
@@ -223,7 +223,7 @@
   function currentSlot() {
     const c = S.current; if (!c) return "";
     const p = c.project && byId[c.project];
-    if (p && !p.hidden) return featureRow(p);
+    if (p && !p.hidden && !p.locked) return featureRow(p);
     return `<div class="current" data-reveal><span class="cur-dot" aria-hidden="true"></span>
       <div><span class="dot-label">.currently</span><h3>${esc(c.org)}</h3><p class="muted">${esc(c.role)}. ${esc(c.line)}</p></div>
       <span class="chip">Case study coming</span></div>`;
@@ -231,7 +231,7 @@
   /* One project from every flavour: an accordion of panels. The open one shows its bento thumbnail. */
   function flavoursAcc(flav) {
     if (!flav.length) return "";
-    return `<section class="band section flav" aria-labelledby="fl-h"><div class="wrap">
+    return `<section class="section flav" aria-labelledby="fl-h"><div class="wrap">
       <div class="section-head"><div><span class="dot-label">.beyond screens</span><h2 id="fl-h">One project from every flavour.</h2></div><a class="more" href="#archive">Everything in the archive</a></div>
       <div class="acc" id="acc">${flav.map((f, i) => `<a class="acc-i${i === 0 ? " on" : ""}" href="${href(f.p)}" data-i="${i}" aria-label="${esc(f.label)}: ${esc(f.p.title)}">
         <span class="acc-bg" aria-hidden="true">${f.p.cover ? `<img src="${esc(f.p.cover)}" alt="" loading="lazy" style="object-position:${esc(f.p.focus || "50% 50%")}">` : ""}</span>
@@ -319,7 +319,7 @@
         <ellipse cx="300" cy="186" rx="282" ry="62"/><ellipse cx="300" cy="186" rx="208" ry="46"/><ellipse cx="300" cy="186" rx="140" ry="31"/></g></svg>
       <div class="glow" aria-hidden="true"></div>
       <div class="holo-beam" aria-hidden="true"></div>
-      <canvas class="me pix-me holo" role="img" aria-label="A hologram of ${esc(S.owner.name)}: holding up a phone to shoot, then wearing a VR headset, then headphones"></canvas>
+      <canvas class="me pix-me holo" role="img" aria-label="A hologram of ${esc(S.owner.name)}: holding up a phone to shoot, then in a VR headset, then wearing headphones"></canvas>
       <div class="holo-base" aria-hidden="true"><i></i></div>
       <span class="me-bub mono" aria-live="polite"></span><span class="orb-hint mono" aria-hidden="true">Tap me · drag the ring</span>
       <ul class="nodes" aria-label="What I work on">${nodes}</ul>
@@ -328,11 +328,10 @@
   /* The hologram: my photo stays put while the things I care about are projected onto me in turn:
      a phone held up to shoot, a VR headset, then headphones. The gear is drawn here as plain generic shapes. */
   // Each scene is my photo with one thing laid over it, taken from mock-ups lined up to the same photo
-  function holoScene(im, over) {
-    const c = document.createElement("canvas"); c.width = 580; c.height = 570; const g = c.getContext("2d");
-    g.drawImage(im, 90, 0, 580, 570, 0, 0, 580, 570);
-    if (over) g.drawImage(over, 0, 0, 580, 570);
-    return c;
+  // A scene is a cut-out of me (b) and the gear (o), each 580 × 570 and lined up head to head. crop: the orbit photo is wider.
+  function holoScene(im, over, crop) {
+    const mk = (src, cr) => { const c = document.createElement("canvas"); c.width = 580; c.height = 570; const g = c.getContext("2d"); if (src) cr ? g.drawImage(src, cr, 0, 580, 570, 0, 0, 580, 570) : g.drawImage(src, 0, 0, 580, 570); return c; };
+    return { b: mk(im, crop), o: over ? mk(over) : null };
   }
   function holoField(cv, scenes, o = {}) {
     const ctx = cv.getContext("2d"); if (!ctx) return null;
@@ -346,14 +345,15 @@
       const cols = Math.floor(W / cell), rows = Math.floor(H / cell), off = document.createElement("canvas"); off.width = cols; off.height = rows;
       const oc = off.getContext("2d", { willReadFrequently: true }), w2 = rows * (580 / 570);
       const grab = (c) => { oc.clearRect(0, 0, cols, rows); oc.drawImage(c, (cols - w2) / 2, 0, w2, rows); return oc.getImageData(0, 0, cols, rows).data; };
-      const data = scenes.map(grab), L = (d, i) => (0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2]) / 255;
-      // one tone curve, taken from my photo, for every scene, so my face never shifts
-      const cdf = new Float32Array(256); let tot = 0; const d0 = data[0];
-      for (let i = 0; i < d0.length; i += 4) if (d0[i + 3] >= 120) { cdf[(L(d0, i) * 255) | 0]++; tot++; }
-      let a = 0; for (let k = 0; k < 256; k++) { a += cdf[k]; cdf[k] = a / Math.max(1, tot); }
+      const L = (d, i) => (0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2]) / 255;
+      // each scene: me (equalised on its own tone curve, so every photo reads the same) and the gear on top, drawn bright
+      const data = scenes.map((sc) => { const b = grab(sc.b), o = sc.o ? grab(sc.o) : null, cdf = new Float32Array(256); let tot = 0;
+        for (let i = 0; i < b.length; i += 4) if (b[i + 3] >= 120) { cdf[(L(b, i) * 255) | 0]++; tot++; }
+        let a = 0; for (let k = 0; k < 256; k++) { a += cdf[k]; cdf[k] = a / Math.max(1, tot); }
+        return { b, o, cdf }; });
       const old = parts; parts = [];
       for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
-        const i = (y * cols + x) * 4, ls = data.map((d) => d[i + 3] < 120 ? -1 : (d === d0 || (Math.abs(d[i] - d0[i]) + Math.abs(d[i + 1] - d0[i + 1]) + Math.abs(d[i + 2] - d0[i + 2]) < 18 && d0[i + 3] >= 120)) ? cdf[(L(d, i) * 255) | 0] * .8 : L(d, i) < .1 ? -1 : 2 + (L(d, i) < .3 ? .12 : .72 + .28 * L(d, i)));
+        const i = (y * cols + x) * 4, ls = data.map(({ b, o, cdf }) => o && o[i + 3] >= 120 ? (L(o, i) < .1 ? -1 : 2 + (L(o, i) < .3 ? .12 : .72 + .28 * L(o, i))) : b[i + 3] < 120 ? -1 : cdf[(L(b, i) * 255) | 0] * .8);
         if (ls.every((v) => v < 0)) continue;
         const hx = x * cell, hy = y * cell;
         parts.push({ hx, hy, ls, x: reduced || old.length ? hx : hx + (Math.random() - .5) * W * .9, y: reduced || old.length ? hy : hy + H * (.3 + Math.random() * .7), vx: 0, vy: 0, s: 0, l: ls[cur], t: performance.now() + (reduced || old.length ? 0 : ((rows - y) / rows) * 700 + Math.random() * 420) });
@@ -402,16 +402,17 @@
   }
   function pxPortrait() {
     const orb = $("#orbit.has-px"), cv = orb && $(".pix-me", orb); if (!cv || !S.owner.orbitPhoto) return;
-    const bub = $(".me-bub", orb), NAMES = ["Hi, I'm Srijith", "I shoot videos", "I build in XR", "Audiophile"];
+    const bub = $(".me-bub", orb), NAMES = ["I shoot videos", "I build in XR", "Audiophile"];
     const load = (src) => new Promise((ok) => { const i = new Image(); i.decoding = "async"; i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
     const dir = S.owner.orbitPhoto.replace(/[^/]*$/, "");
-    Promise.all([S.owner.orbitPhoto, dir + "holo-phone.webp", dir + "holo-headset.webp", dir + "holo-headphones.webp"].map(load)).then(([im, ...gear]) => {
+    // Three scenes, one after another: shooting on a phone, in a VR headset, and in headphones
+    Promise.all([dir + "holo-a-shoot.webp", dir + "holo-a-phone.webp", dir + "holo-b-xr.webp", dir + "holo-b-headset.webp", S.owner.orbitPhoto, dir + "holo-headphones.webp"].map(load)).then(([a, ap, b, bh, im, hp]) => {
       if (!cv.isConnected || !im) return;
-      const hf = holoField(cv, [holoScene(im), ...gear.map((g) => holoScene(im, g))], { host: orb });
+      const hf = holoField(cv, [holoScene(a || im, ap, a ? 0 : 90), holoScene(b || im, bh, b ? 0 : 90), holoScene(im, hp, 90)], { host: orb });
       if (!hf) return;
       let k = 0;
       const say = (t) => { if (!bub) return; bub.textContent = t; bub.classList.remove("on"); void bub.offsetWidth; bub.classList.add("on"); };
-      const next = () => { if (!cv.isConnected) return; if (hf.visible && !document.hidden) { k = (k + 1) % 4; hf.show(k); orb.dataset.holo = k; } tm = setTimeout(next, k === 0 ? 3000 : 2800); };
+      const next = () => { if (!cv.isConnected) return; if (hf.visible && !document.hidden) { k = (k + 1) % 3; hf.show(k); orb.dataset.holo = k; } tm = setTimeout(next, 3200); };
       let tm = reduced ? 0 : setTimeout(next, 3600); cleanup.push(() => clearTimeout(tm));
       cv.addEventListener("click", (e) => { haptic("tick"); const r = cv.getBoundingClientRect(); hf.burst(e.clientX - r.left, e.clientY - r.top); say(NAMES[k]); });
     });
@@ -494,14 +495,66 @@
   function curTileHtml() {
     const cur = S.current; if (!cur) return "";
     const p = cur.project && byId[cur.project];
-    if (p && !p.hidden) return areaTile(p);
+    if (p && !p.hidden && !p.locked) return areaTile(p);
     return `<div class="atile pt-cur" data-reveal><span class="pt-curmark" aria-hidden="true"><span class="cur-dot"></span></span><span class="pt-meta"><span class="mono pt-k">Currently</span><b class="pt-n">${esc(cur.org)}</b><span class="pt-s">${esc(cur.role)}. ${esc(cur.line)}</span><span class="chip">Case study coming</span></span></div>`;
   }
   /* UX: a design-tool board. The process as a flow; pick a step (or let the cursor walk it) to see where it happened in my projects. */
+  // How I work, as one quiet line under the UX title: five steps; the active one shows what it meant on real projects
+  function uxRail(a) {
+    const H = a.how;
+    return `<div class="uxr" data-uxr aria-label="How I work">
+      <ol class="uxr-steps">${H.map((h, i) => `<li><button type="button" class="uxr-s${i ? "" : " on"}" data-uxr-i="${i}" aria-pressed="${!i}"><span class="mono">${pad2(i + 1)}</span>${esc(h.step)}</button></li>`).join("")}<li class="uxr-loop mono" aria-hidden="true">↺ repeat</li></ol>
+      ${H.map((h, i) => `<div class="uxr-d${i ? "" : " on"}" data-uxr-d="${i}"><b>${esc(h.line)}</b><span class="uxr-ev">${h.ev.map((e) => { const p = byId[e.p]; return p && !p.hidden && !p.locked ? `<a href="${href(p)}"><em>${esc(p.title)}</em>${esc(e.t)}</a>` : ""; }).join("")}</span></div>`).join("")}
+    </div>`;
+  }
+  function fcpins() {
+    $$("[data-fcpin]").forEach((w) => {
+      const n = +getComputedStyle(w).getPropertyValue("--n") || $$("[data-fp]", w).length, bs = $$("[data-fp]", w), ts = $$("[data-fpt]", w), ss = $$("[data-fs]", w), bar = $(".fcpin-bar i", w); let cur = -1;
+      const set = (k) => { if (k === cur) return; cur = k; bs.forEach((b, i) => b.classList.toggle("on", i === k)); ts.forEach((t, i) => t.classList.toggle("on", i === k)); ss.forEach((t, i) => t.classList.toggle("on", i === k)); haptic("tick"); };
+      const on = () => { const r = w.getBoundingClientRect(), total = r.height - innerHeight, p = Math.min(.9999, Math.max(0, -r.top / Math.max(1, total))); bar.style.width = (p * 100) + "%"; set(Math.floor(p * n)); };
+      bs.forEach((b, i) => b.addEventListener("click", () => { const r = w.getBoundingClientRect(), total = r.height - innerHeight, y = scrollY + r.top + total * ((i + .5) / n); if (lenis) lenis.scrollTo(y, { duration: 1 }); else scrollTo({ top: y, behavior: "smooth" }); }));
+      on(); onScroll(on);
+    });
+  }
+  function uxLab() {
+    const L = $("[data-uxlab]"); if (!L) return;
+    const bs = $$("[data-uxs]", L), svg = $(".uxlab-svg", L), cap = $(".uxlab-cap", L), taps = $(".ul-taps", L);
+    const T = ["Go where the work happens, and listen.", "Name the one problem worth solving.", "Go wide before going deep.", "Make it real enough to argue with.", "Put it in front of people. Tap the screen."];
+    let i = 0, t, auto = !reduced;
+    const show = (k, user) => { i = k; svg.dataset.s = k; bs.forEach((b, j) => b.setAttribute("aria-selected", j === k)); cap.innerHTML = `<b>${esc(bs[k].textContent.slice(2))}.</b> ${T[k]}`; L.classList.toggle("test", k === 4); if (user) { auto = false; clearTimeout(t); haptic("select"); } };
+    bs.forEach((b, j) => b.addEventListener("click", () => show(j, true)));
+    const tick = () => { if (!L.isConnected) return; if (auto) show((i + 1) % 5); t = setTimeout(tick, 2600); };
+    t = setTimeout(tick, 2600); cleanup.push(() => clearTimeout(t));
+    svg.addEventListener("click", (e) => { if (i !== 4) { show(4, true); } const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const q = pt.matrixTransform(svg.getScreenCTM().inverse());
+      if (q.x < 96 || q.x > 264 || q.y < 26 || q.y > 398) return;
+      taps.insertAdjacentHTML("beforeend", `<circle class="ul-tap" cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="14"/>`); haptic("tap"); if (taps.children.length > 24) taps.firstElementChild.remove(); L.classList.add("tapped"); });
+  }
+  function uxLedger() {
+    const L = $("[data-uxl]"); if (!L) return;
+    const fl = $(".uxl-float", L), fi = $("img", fl), rows = $$(".uxl-r", L), bs = $$("[data-uxl-f]", L);
+    bs.forEach((b) => b.addEventListener("click", () => { const d = b.dataset.uxlF; bs.forEach((o) => o.setAttribute("aria-pressed", o === b ? "true" : "false"));
+      rows.forEach((r) => r.classList.toggle("dim", d !== "All" && r.dataset.dom !== d)); haptic("select"); }));
+    if (!matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    let tx = 0, ty = 0, x = 0, y = 0, raf = 0, on = false;
+    const loop = () => { x += (tx - x) * .18; y += (ty - y) * .18; fl.style.transform = `translate(${x}px, ${y}px) rotate(${(tx - x) * .02}deg)`; raf = on || Math.abs(tx - x) > .5 ? requestAnimationFrame(loop) : 0; };
+    $$(".uxl-r a", L).forEach((a) => {
+      a.addEventListener("pointerenter", () => { if (!a.dataset.cover) return; fi.src = a.dataset.cover; fl.classList.add("on"); on = true; if (!raf) raf = requestAnimationFrame(loop); });
+      a.addEventListener("pointerleave", () => { fl.classList.remove("on"); on = false; });
+    });
+    L.addEventListener("pointermove", (e) => { const r = L.getBoundingClientRect(); tx = e.clientX - r.left + 28; ty = e.clientY - r.top - 120; });
+    cleanup.push(() => cancelAnimationFrame(raf));
+  }
+  function uxRails() {
+    const r = $("[data-uxr]"); if (!r) return;
+    const bs = $$("[data-uxr-i]", r), ds = $$("[data-uxr-d]", r); let i = 0, t, auto = !reduced;
+    const show = (k) => { i = (k + bs.length) % bs.length; bs.forEach((b, j) => { b.classList.toggle("on", j === i); b.classList.toggle("done", j < i); b.setAttribute("aria-pressed", j === i); }); ds.forEach((d, j) => d.classList.toggle("on", j === i)); if (auto) { clearTimeout(t); t = setTimeout(() => show(i + 1), 3600); } };
+    bs.forEach((b, k) => b.addEventListener("click", () => { auto = false; clearTimeout(t); show(k); haptic("tick"); }));
+    show(0); cleanup.push(() => clearTimeout(t));
+  }
   function howBoard(a) {
     const H = a.how, pos = [[13, 15], [32, 56], [51, 13], [70, 56], [88, 15]];
     const node = (h, i) => `<button type="button" class="hb-n${i ? "" : " on"}" data-hb="${i}" style="--x:${pos[i % 5][0]}%;--y:${pos[i % 5][1]}%" aria-pressed="${!i}"><span class="mono">${pad2(i + 1)}</span><b>${esc(h.step)}</b><i class="hb-h tl"></i><i class="hb-h tr"></i><i class="hb-h bl"></i><i class="hb-h br"></i></button>`;
-    const ev = (h, i) => `<div class="hb-ev${i ? "" : " on"}" data-hbe="${i}" role="tabpanel"><p class="hb-line">${esc(h.line)}</p><ul>${h.ev.map((e) => { const p = byId[e.p]; return p && !p.hidden ? `<li><a href="${href(p)}"><span class="hb-chip mono">${esc(p.title.replace(" redesign", "").replace(" for Apple Watch", ""))}</span><span>${esc(e.t)}</span></a></li>` : ""; }).join("")}</ul></div>`;
+    const ev = (h, i) => `<div class="hb-ev${i ? "" : " on"}" data-hbe="${i}" role="tabpanel"><p class="hb-line">${esc(h.line)}</p><ul>${h.ev.map((e) => { const p = byId[e.p]; return p && !p.hidden && !p.locked ? `<li><a href="${href(p)}"><span class="hb-chip mono">${esc(p.title.replace(" redesign", "").replace(" for Apple Watch", ""))}</span><span>${esc(e.t)}</span></a></li>` : ""; }).join("")}</ul></div>`;
     return `<div class="hb" data-hb-board>
       <div class="hb-bar mono" aria-hidden="true"><span><i></i><i></i><i></i></span><span>how-i-work.fig</span><span class="hb-zoom">100%</span></div>
       <div class="hb-canvas">
@@ -534,7 +587,7 @@
   }
   /* XR: a room you stand in. A tracked floor, and the projects hanging around you; the pointer turns your head. */
   function xrRoom(a) {
-    const ps = (a.projects || []).map((id) => byId[id]).filter((p) => p && !p.hidden).slice(0, 5), n = ps.length;
+    const ps = (a.projects || []).map((id) => byId[id]).filter((p) => p && !p.hidden && !p.locked).slice(0, 5), n = ps.length;
     return `<div class="xroom" data-xroom style="--n:${n}">
       <div class="xr-sky" aria-hidden="true"><svg viewBox="0 0 1200 200" preserveAspectRatio="none"><path class="r1" d="M0 140 L90 96 L170 122 L260 70 L340 110 L430 60 L520 104 L600 78 L690 118 L780 64 L870 100 L960 74 L1050 112 L1130 88 L1200 104 V200 H0Z"/><path class="r2" d="M0 160 L120 124 L230 150 L330 118 L460 150 L560 128 L700 156 L820 126 L940 152 L1060 130 L1200 150 V200 H0Z"/></svg></div>
       <div class="xr-floor" aria-hidden="true"></div>
@@ -613,7 +666,7 @@
     cleanup.push(() => { cancelAnimationFrame(raf); io && io.disconnect(); });
   }
   function xrPage(a, lead) {
-    const ch = lead.map((p, i) => { const b = (S.bento || {})[p.id] || {}, im = p.cover || p.hero;
+    const ch = lead.map((p, i) => { const b = (S.bento || {})[p.id] || {}, im = p.wide || p.cover || p.hero;
       return `<section class="xp-ch" data-xp style="--i:${i}">
         <div class="xp-pin">
           <div class="xp-env" aria-hidden="true">${im ? `<img src="${esc(im)}" alt="" loading="lazy">` : ""}</div>
@@ -647,14 +700,14 @@
   }
 
   function areaPage(a) {
-    const lead = (a.projects || []).map((id) => byId[id]).filter((p) => p && !p.hidden);
-    const rest = a.more === false ? [] : (a.more || []).map((id) => byId[id]).filter((p) => p && !p.hidden);
+    const lead = (a.projects || []).map((id) => byId[id]).filter((p) => p && !p.hidden && !p.locked);
+    const rest = a.more === false ? [] : (a.more || []).map((id) => byId[id]).filter((p) => p && !p.hidden && !p.locked);
     const still = a.pagePoster || a.poster;
     const media = a.video ? `<video src="${esc(a.video)}" poster="${esc(still)}" muted loop playsinline autoplay></video>` : still ? `<img src="${esc(still)}" alt="">` : "";
     const head = `<section class="area-hero"><div class="wrap area-hero-in">
         <div class="area-copy"><span class="dot-label">.${esc(a.label.toLowerCase())}</span><h1>${esc(a.label)}.</h1><p class="lead">${esc(a.line)}</p>
           ${a.process ? `<ol class="area-process">${a.process.map((x, i) => `<li><span class="mono">${pad2(i + 1)}</span>${esc(x)}</li>`).join("")}</ol>` : ""}</div>
-        ${a.key === "ux" ? "" : a.how ? howBoard(a) : a.key === "xr" ? xrSpace(a, lead.filter((p) => (a.work || []).includes(p.id)).concat(lead.filter((p) => !(a.work || []).includes(p.id)))) : a.key === "gg" ? `<div class="area-hand">${wkGg(a, workList(a))}</div>` : media ? `<div class="area-media" aria-hidden="true">${media}</div>` : ""}
+        ${a.key === "ux" ? (a.how ? uxRail(a) : "") : a.how ? howBoard(a) : a.key === "xr" ? xrSpace(a, lead.filter((p) => (a.work || []).includes(p.id)).concat(lead.filter((p) => !(a.work || []).includes(p.id)))) : a.key === "gg" ? `<div class="area-hand">${wkGg(a, workList(a))}</div>` : media ? `<div class="area-media" aria-hidden="true">${media}</div>` : ""}
       </div></section>`;
     const curTile = "";
     const cur = S.current, curOld = false
@@ -664,7 +717,58 @@
         <span class="aw-cap"><span class="mono">${esc(p.discipline)} · ${esc(yearLabel(p))}</span><b>${esc(p.title)}</b><span>${esc(p.summary)}</span></span></a>`; }).join("")}</section>`;
     const lists = `<section class="wrap area-list" aria-label="${esc(a.label)} projects"><div class="uxg n${lead.length}">${lead.map((p, i) => { const u = UXR[p.id] || [wkKind(p), p.summary]; return `<a class="uxg-c c${i}" href="${href(p)}" data-reveal style="--i:${i}">${thumb(p)}
         <span class="uxg-t"><span class="mono">${esc(u[0])} · ${esc(yearLabel(p))}</span><b>${esc(p.title)}</b><span>${esc(u[1] || p.summary)}</span></span></a>`; }).join("")}</div></section>
-      ${a.key === "ux" && a.how ? `<section class="wrap ux-how" aria-label="How I work">${howBoard(a)}</section>` : ""}`;
+`;
+    // UX: one ledger of every UX project. Each row is a brief: the problem, the domain, which steps of the process it went
+    // through (a five-dot fingerprint), and the title. Filter by domain; the cover follows the pointer on hover.
+    if (a.key === "ux") {
+      const dom = a.domains || {};
+      const ux = (p) => (dom[p.id] || [""])[0], prob = (p) => ((S.bento || {})[p.id] || {}).problem || (dom[p.id] || [])[1] || p.summary;
+      const masters = (a.masters || []).map((id) => byId[id]).filter((p) => p && !p.hidden && !p.locked);
+      const subs = (a.subs || []).map((id) => byId[id]).filter((p) => p && !p.hidden && !p.locked);
+      const U = "assets/img/ux/";
+      // From problem to product: drag across one frame, from the real-world problem to what was designed for it
+      const P2P = {
+        texgenie: ["Orders tracked on paper and phone calls, across a factory floor.", "A phone app the floor updates by voice, in their own language.", "phone"],
+        shoetime: ["Shoppers who can't try the shoe on, and don't trust the photos.", "A product page that knows your size and proves the pair is genuine.", "phone"],
+        dignity: ["A hospital ward, where dignity is the first thing a bedridden patient loses.", "A redesigned attachment, iterated and modelled in 3D for testing.", "wide"],
+        internshala: ["The old app: a crowded home that buries the search.", "A calmer home: your next interview, your progress, your picks.", "phone"]
+      };
+      const DID = {
+        texgenie: ["Owner interviews", "Factory visits", "Competitor analysis", "Wireframes", "Think-aloud testing"],
+        shoetime: ["Secondary research", "Survey", "Interviews", "Stakeholder study", "Morphological matrix"],
+        dignity: ["AIIMS field visit", "Affinity mapping", "Persona", "SCAMPER", "Prototyping"],
+        internshala: ["Literature review", "SWOT", "Benchmarking", "Ideation", "Prototype"]
+      };
+      const p2p = masters.filter((p) => P2P[p.id]);
+      const frame = `<div class="p2p" data-p2p aria-label="From problem to product: drag across the frame">
+          <div class="p2p-tabs" role="tablist">${p2p.map((p, i) => `<button type="button" role="tab" aria-selected="${!i}" data-p2t="${i}"><span class="mono">${pad2(i + 1)}</span>${esc(p.title)}</button>`).join("")}</div>
+          <div class="p2p-frame" data-p2f style="--x:50%">${p2p.map((p, i) => { const [pb, pd, kind] = P2P[p.id]; return `<div class="p2p-set${i ? "" : " on"}" data-p2s="${i}">
+              <div class="p2p-prob"><img src="${U}p-${esc(p.id)}.webp" alt="Where it started: ${esc(pb)}" loading="${i ? "lazy" : "eager"}"><span class="p2p-tag mono">The problem</span><p>${esc(pb)}</p></div>
+              <div class="p2p-prod k-${kind}"><div class="p2p-dev"><img src="${U}s-${esc(p.id)}.webp" alt="What was designed: ${esc(pd)}" loading="lazy"></div><span class="p2p-tag mono">The product</span><p>${esc(pd)}</p></div></div>`; }).join("")}
+            <div class="p2p-handle" aria-hidden="true"><i></i><b><svg viewBox="0 0 24 24"><path d="M9 6l-5 6 5 6M15 6l5 6-5 6"/></svg></b></div>
+            <input class="p2p-range" type="range" min="0" max="100" value="50" aria-label="Slide between the problem and the product"></div>
+          <a class="p2p-go" data-p2go href="${p2p[0] ? href(p2p[0]) : "#archive"}">Read how it was solved <i aria-hidden="true">→</i></a></div>`;
+      const row = (p, i) => `<article class="uxr${i % 2 ? " flip" : ""}" data-reveal>
+          <a class="uxr-im" href="${href(p)}" tabindex="-1" aria-hidden="true"><img src="${esc(p.thumb || p.cover)}" alt="" loading="lazy"></a>
+          <div class="uxr-tx"><span class="uxr-n">${pad2(i + 1)}</span><span class="uxr-k mono">${esc(ux(p))} · ${esc(yearLabel(p))}</span><h3><a href="${href(p)}">${esc(p.title)}</a></h3>
+            <p class="uxr-p">${esc(prob(p))}</p>
+            ${DID[p.id] ? `<ul class="uxr-did" aria-label="What I did">${DID[p.id].map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
+            <a class="btn uxr-go" href="${href(p)}">Read the case study</a></div></article>`;
+      const scard = (p) => `<a class="uxs" href="${href(p)}" data-reveal><span class="uxs-im"><img src="${esc(p.thumb || p.cover)}" alt="" loading="lazy"></span><span class="uxs-tx"><span class="mono">${esc(ux(p))} · ${esc(yearLabel(p))}</span><b>${esc(p.title)}</b><span>${esc(p.summary)}</span></span></a>`;
+      const others2 = S.areas.filter((x) => x !== a);
+      return `<main id="main" class="area-page area-ux ux-v3">
+        <section class="wrap ux3-hero"><div class="ux3-copy"><span class="dot-label">.ux design</span><h1>UX <em>Design.</em></h1><p class="lead">${esc(a.line)}</p>
+          <p class="ux3-sub">I start where the problem lives: a factory floor, a hospital ward, a shoe shop, a student's phone. Then I name one problem worth solving, and design something people can use.</p>
+          <ol class="ux3-steps" aria-label="How I work">${["Research", "Define", "Ideate", "Prototype", "Test"].map((t, i) => `<li><span class="mono">${pad2(i + 1)}</span>${t}</li>`).join("")}</ol></div>
+          ${frame}</section>
+        <section class="wrap ux3-cases" aria-labelledby="ux3-h"><div class="ux3-head" data-reveal><span class="dot-label">.case studies</span><h2 id="ux3-h">Four problems, start to finish.</h2></div>
+          ${masters.map(row).join("")}</section>
+        ${subs.length ? `<section class="wrap ux3-others" aria-labelledby="ux3o-h"><div class="ux3-head" data-reveal><span class="dot-label">.check these out too</span><h2 id="ux3o-h">Other projects.</h2></div><div class="uxs-grid">${subs.map(scard).join("")}</div></section>` : ""}
+        <section class="wrap area-next" data-reveal>
+          <div><span class="dot-label">.keep exploring</span><h2>Want the whole list?</h2><p class="muted">Every project, newest first, with filters and search.</p></div>
+          <div class="area-next-links"><a class="btn" href="#archive">Browse the full archive</a>${others2.map((x) => `<a class="btn ghost" href="#${esc(x.slug)}">${esc(x.label)}</a>`).join("")}<a class="btn ghost" href="#films"><i class="rec" aria-hidden="true"></i>Films</a></div>
+        </section></main>`;
+    }
     const more = rest.length ? `<section class="wrap area-else" data-reveal><span class="dot-label">.everything else</span><p>${rest.map((p, i) => `<span class="ae-i"><a href="${href(p)}">${esc(p.title)}</a>${i < rest.length - 1 ? '<span aria-hidden="true">/</span>' : ""}</span>`).join(" ")}</p></section>` : "";
     const others = S.areas.filter((x) => x !== a);
     return `<main id="main" class="area-page area-${esc(a.key)}${a.key === "ux" ? " ux-compact" : ""}">
@@ -680,8 +784,8 @@
 
   /* ---------- WORK: three rooms, one scroll each. UX on a design canvas, XR in a headset room,
      Graphics and Games as a hand of cards. Four projects in each; the rest live in the archive. ---------- */
-  const workList = (a) => (a.work || a.projects || []).map((id) => byId[id]).filter((p) => p && !p.hidden).slice(0, 4);
-  function wkKind(p) { return { UX: "Case study", XR: "XR", Game: "Game", Film: "360° film", Visual: "Graphic design", Physical: "Board game" }[p.discipline] || p.discipline; }
+  const workList = (a) => (a.work || a.projects || []).map((id) => byId[id]).filter((p) => p && !p.hidden && !p.locked).slice(0, 4);
+  function wkKind(p) { return p.kindLabel || { UX: "Case study", XR: "XR", Game: "Game", Film: "360° film", Visual: "Graphic design", Physical: "Board game" }[p.discipline] || p.discipline; }
   // Short labels for the home UX room: what kind of product, and the one line that says what it does
   const UXR = { texgenie: ["ERP · Home textiles", "A factory's orders, looms and stock in one place"], dignity: ["Research · Public health", "Designing for a problem people find hard to say out loud"], shoetime: ["Mobile commerce", "Shoe shopping that gets the fit right first time"], "gpay-wrist": ["Wearables · Payments", "Paying with UPI from the wrist, no phone needed"] };
   function wkUx(a, ps) {
@@ -928,7 +1032,11 @@
       if (sc > 0) sc += isCase(p) ? 0.6 : p.depth === "Entry" ? 0.3 : 0;
       return { p, sc };
     }).filter((x) => x.sc > 0).sort((a, b) => b.sc - a.sc);
-    return { hit, list: scored.map((x) => x.p) };
+    let list = scored.map((x) => x.p);
+    // UX, UX research, healthcare or commerce asked first: always lead with TexGenie, then ShoeTime, then Dignity
+    const UXISH = /^(UX|Healthcare|Systems and commerce|Research)/;
+    if (hit.length && UXISH.test(hit[0].label)) { const lead = ["texgenie", "shoetime", "dignity"].map((id) => byId[id]).filter(Boolean); list = [...lead, ...list.filter((p) => !lead.includes(p))]; }
+    return { hit, list };
   }
   function forPage(slug) {
     const q = askQ && askSlug(askQ) === slug ? askQ : slug.replace(/-/g, " ");
@@ -1059,7 +1167,7 @@
     let pf = null;
     const start = () => { if (!pf && cv.clientWidth) pf = pixelField(cv, { text: S.owner.name.toUpperCase() }, { palette: "ink", cell: (W) => Math.max(5, Math.round(W / 150)), radius: 90, force: 12, host: st }); };
     if ("IntersectionObserver" in window) { const io = new IntersectionObserver(([en]) => { if (en.isIntersecting) { start(); io.disconnect(); } }, { rootMargin: "200px" }); io.observe(st); cleanup.push(() => io.disconnect()); } else start();
-    const tick = () => { if (!clock.isConnected) return; try { clock.textContent = "IST " + new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata" }).format(new Date()) + " IST"; } catch (e) { clock.textContent = "Bengaluru, India"; } };
+    const tick = () => { if (!clock.isConnected) return; try { clock.textContent = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata" }).format(new Date()) + " IST"; } catch (e) { clock.textContent = "India"; } };
     tick(); const ct = setInterval(tick, 20000); cleanup.push(() => clearInterval(ct));
     if (reduced) return;
     let x = 40, tx = 40, raf = 0, idle = 0, last = performance.now(), on = false;
@@ -1111,9 +1219,22 @@
     const i = ordered.indexOf(p);
     return [ordered[(i - 1 + ordered.length) % ordered.length], ordered[(i + 1) % ordered.length]];
   }
+  // Previous and next stay inside the area a project belongs to (UX, XR, Graphics and Games). At either end, the link
+  // offers the neighbouring area instead.
+  function areaOfP(p) {
+    const A = S.areas || [];
+    return A.find((a) => (a.projects || []).concat(a.more || []).includes(p.id) && (a.disciplines || []).includes(p.discipline))
+      || A.find((a) => (a.projects || []).concat(a.more || []).includes(p.id)) || A.find((a) => (a.disciplines || []).includes(p.discipline));
+  }
+  function areaSeq(a) { return [...new Set((a.projects || []).concat(a.more || []))].map((id) => byId[id]).filter((x) => x && !x.hidden && !x.locked); }
   function pager(p) {
-    const [prev, next] = neighbours(p);
-    return `<div class="wrap"><nav class="pager" aria-label="More projects"><a href="${href(prev)}"><span class="label">← Previous</span><b>${esc(prev.title)}</b></a><a href="${href(next)}"><span class="label">Next →</span><b>${esc(next.title)}</b></a></nav></div>`;
+    const a = areaOfP(p), A = S.areas || [];
+    if (!a) { const [prev, next] = neighbours(p); return `<div class="wrap"><nav class="pager" aria-label="More projects"><a href="${href(prev)}"><span class="label">← Previous</span><b>${esc(prev.title)}</b></a><a href="${href(next)}"><span class="label">Next →</span><b>${esc(next.title)}</b></a></nav></div>`; }
+    const seq = areaSeq(a), i = seq.indexOf(p), ai = A.indexOf(a);
+    const pa = A[(ai - 1 + A.length) % A.length], na = A[(ai + 1) % A.length];
+    const prev = i > 0 ? `<a href="${href(seq[i - 1])}"><span class="label">← Previous in ${esc(a.label)}</span><b>${esc(seq[i - 1].title)}</b></a>` : `<a href="#${esc(pa.slug)}" class="pg-area"><span class="label">← Explore</span><b>${esc(pa.label)} projects</b></a>`;
+    const next = i >= 0 && i < seq.length - 1 ? `<a href="${href(seq[i + 1])}"><span class="label">Next in ${esc(a.label)} →</span><b>${esc(seq[i + 1].title)}</b></a>` : `<a href="#${esc(na.slug)}" class="pg-area"><span class="label">You've seen every ${esc(a.label)} project. Next →</span><b>Explore ${esc(na.label)}</b></a>`;
+    return `<div class="wrap"><nav class="pager" aria-label="More projects">${prev}${next}</nav></div>`;
   }
   function glanceRows(p) {
     return [["Role", p.role], ["Timeline", p.year], ["Duration", p.duration], ["Context", p.context + (p.note ? " · " + p.note : "")], ["Guided by", p.guide], ["Team", p.team], ["Tools", p.tools], ["Status", p.status]]
@@ -1122,9 +1243,18 @@
   function project(id) {
     const p = byId[id];
     if (!p || p.hidden) return notFound();
+    if (p.locked) return underConstruction(p);
     if (isCase(p) && S.caseStudies[p.id]) return S.caseStudies[p.id].custom === "reven" ? revenPage(p, S.caseStudies[p.id]) : caseStudy(p, S.caseStudies[p.id]);
     if (p.depth === "Glimpse") return glimpse(p);
     return entry(p);
+  }
+  // A project that isn't ready: it stays in the archive, and its page says so
+  function underConstruction(p) {
+    return `<main id="main" class="uc-page"><div class="wrap uc">
+      <svg class="uc-ill" viewBox="0 0 240 160" aria-hidden="true"><rect x="20" y="118" width="200" height="10" rx="3"/><path class="uc-b" d="M40 118 70 60h100l30 58"/><path class="uc-s" d="M70 60l15 58M100 60l10 58M130 60l5 58M160 60l0 58"/><rect class="uc-sign" x="78" y="20" width="84" height="34" rx="6"/><path class="uc-st" d="M86 54l-6 64M154 54l6 64"/><text x="120" y="42" text-anchor="middle">IN PROGRESS</text></svg>
+      <span class="label">${esc(p.discipline)} · ${esc(yearLabel(p))}</span><h1>${esc(p.title)}</h1>
+      <p class="lead">This project is under construction. It's being rebuilt with better pictures and the full story, and will open here soon.</p>
+      <p style="display:flex;gap:10px;flex-wrap:wrap;margin-top:24px"><a class="btn" href="#archive">Back to the archive</a><a class="btn ghost" href="#home">Home</a></p></div></main>`;
   }
   function figure(f, p) {
     if (!f) return "";
@@ -1137,9 +1267,35 @@
     const img = (f) => `<img src="${esc(f.src)}" alt="${esc(f.caption || p.title)}" loading="lazy">`;
     const fig = (f, cls = "") => `<figure class="bfig${cls}" data-reveal>${f.zoom ? `<a class="zoom" href="${esc(f.zoom)}" target="_blank" rel="noopener">${img(f)}</a>` : img(f)}${f.caption || f.zoom ? `<figcaption>${esc(f.caption || "")}${f.zoom ? ` <a class="more" href="${esc(f.zoom)}" target="_blank" rel="noopener">Open full size</a>` : ""}</figcaption>` : ""}</figure>`;
     const head = b.title ? `<h3 class="blk-h">${esc(b.title)}</h3>` : "";
+    if (b.type === "popcube") { const G = "assets/img/projects/graphic-design-days/";
+      return `<div class="blk wide pcube-b"><div class="wrap pcube-grid"><div class="pcube-txt" data-reveal><span class="mono">${esc(b.meta || "")}</span><h3 class="blk-h">${esc(b.title)}</h3><p>${esc(b.text || "")}</p><button type="button" class="btn ghost" data-pc-flat aria-pressed="false">Open it flat</button></div>
+        <div class="pcube-scene" data-pcube role="img" aria-label="${esc(b.title)}: a cube with six illustrated faces. Drag to turn it."><div class="pcube">${b.faces.map((f, i) => `<i class="pcf pcf${i + 1}" style="background-image:url('${G}cube.webp');background-size:600% 100%;background-position:${i * 20}% 0"></i>`).join("")}</div><i class="pcube-shadow" aria-hidden="true"></i></div></div></div>`; }
+    if (b.type === "gdset") return `<div class="blk wide gdset-b"><div class="wrap"><div class="gdset-h" data-reveal><span class="mono">${esc(b.meta || "")}</span><h3 class="blk-h">${esc(b.title)}</h3>${b.text ? `<p>${esc(b.text)}</p>` : ""}</div><div class="gdset ${esc(b.layout || "")}">${b.items.map((x, i) => `<figure data-reveal style="--i:${i}"><img class="lb-able" src="${esc(x.src)}" alt="${esc(b.title)}: ${esc(x.caption || "")}" loading="lazy" decoding="async"><figcaption>${esc(x.caption || "")}</figcaption></figure>`).join("")}</div></div></div>`;
+    if (b.type === "palette") return `<div class="blk wide"><div class="wrap">${head}<div class="pal-row" style="--n:${b.items.length}">${b.items.map((x, i) => `<div class="pal-sw" data-reveal style="--c:${esc(x.c)};--i:${i}"><i></i><b>${esc(x.n)}</b>${x.d ? `<span>${esc(x.d)}</span>` : ""}<code class="mono">${esc(x.c)}</code></div>`).join("")}</div></div></div>`;
+    if (b.type === "topic") return `<div class="blk wide topic-b"><div class="wrap"><h2 class="topic" data-reveal>${b.n ? `<span>${esc(b.n)}</span>` : ""}${esc(b.text)}</h2>${b.line ? `<p class="topic-l">${esc(b.line)}</p>` : ""}</div></div>`;
     if (b.type === "text") return `<div class="blk blk-text">${head}${b.paras.map((t) => `<p>${esc(t)}</p>`).join("")}</div>`;
-    if (b.type === "images") return `<div class="blk wide"><div class="wrap"><div class="figs ${b.layout === "masonry" || b.layout === "phones" || b.layout === "wraps" ? b.layout : "n" + Math.min(b.items.length, 4)}">${b.items.map((f) => fig(f)).join("")}</div></div></div>`;
-    if (b.type === "chips") return `<div class="blk blk-text">${head}<div class="theme-chips">${b.items.map((x) => `<span>${esc(x)}</span>`).join("")}</div></div>`;
+    // layout "row": pictures side by side at one shared height (each item gives its width/height as ar)
+    if (b.type === "images" && b.layout === "row") return `<div class="blk wide"><div class="wrap"><div class="figs-row">${b.items.map((f) => `<div style="flex:${f.ar || 1} 1 0">${fig(f)}</div>`).join("")}</div></div></div>`;
+    if (b.type === "images") return `<div class="blk wide"><div class="wrap"><div class="figs ${["masonry", "phones", "wraps", "six", "small", "natural"].includes(b.layout) ? b.layout : "n" + Math.min(b.items.length, 4)}">${b.items.map((f) => fig(f)).join("")}</div></div></div>`;
+    // Objects in a row, each cut out in a circle with its name under it
+    // Dignity: the title slide of the project file, as the opener. lines: [{ t, hand }] — hand lines are written in a hand
+    if (b.type === "dghook") return `<div class="blk wide dgh-b"><div class="dgh"><div class="wrap"><p class="dgh-k">${esc(b.kicker)}</p><div class="dgh-l">${b.lines.map((l, i) => `<p class="${l.hand ? "hand" : ""}" data-reveal style="--i:${i}">${esc(l.t)}</p>`).join("")}</div><p class="dgh-sub" data-reveal>${esc(b.sub)}</p>${b.meta ? `<dl class="dgh-m">${b.meta.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : ""}</div></div></div>`;
+    // Dignity: five causes around the flower of photographs, as in the file
+    if (b.type === "dgflower") { const L = b.items.slice(0, Math.ceil(b.items.length / 2)), R = b.items.slice(Math.ceil(b.items.length / 2));
+      const col = (xs, o) => `<ol class="dgf-c">${xs.map((x, i) => `<li data-reveal><span class="mono">${pad2(i + o + 1)}</span><h4>${esc(x.title)}</h4><p>${esc(x.text)}</p></li>`).join("")}</ol>`;
+      return `<div class="blk wide"><div class="wrap">${head}<div class="dgf">${col(L, 0)}<img class="dgf-img" src="${esc(b.img)}" alt="${esc(b.alt || "")}" loading="lazy">${col(R, L.length)}</div></div></div>`; }
+    // One screen, two themes: tabs pick the screen, drag across the phone to wipe from dark to light
+    if (b.type === "themewipe") { const n = b.items.length, pos = (i, r) => `${n > 1 ? (i / (n - 1)) * 100 : 0}% ${r * 100}%`;
+      return `<div class="blk wide"><div class="wrap">${head}<div class="tw2" data-tw2 data-n="${n}" style="--cols:${n}">
+        <div class="tw2-tabs" role="tablist" aria-label="Screens">${b.items.map((x, i) => `<button type="button" role="tab" aria-selected="${i ? "false" : "true"}" data-tw2-i="${i}" data-d="${esc(x.d)}">${esc(x.label)}</button>`).join("")}</div>
+        <div class="tw2-stage"><p class="tw2-side l"><span class="mono">${esc(b.left || "Dark")}</span>${esc(b.leftNote || "")}</p>
+          <div class="tw2-ph"><div class="dev dev-phone"><div class="dev-screen"><i class="tw2-a" style="background-image:url('${esc(b.sheet)}');background-position:${pos(0, 0)}"></i><i class="tw2-b" style="background-image:url('${esc(b.sheet)}');background-position:${pos(0, 1)}"></i><span class="tw2-h" aria-hidden="true"><b>‹ ›</b></span></div></div></div>
+          <p class="tw2-side r"><span class="mono">${esc(b.right || "Light")}</span>${esc(b.rightNote || "")}</p></div>
+        <input class="tw2-range" type="range" min="0" max="100" value="50" aria-label="Wipe between the dark and the light theme">
+        <p class="tw2-text" aria-live="polite"><b>${esc(b.items[0].label)}.</b> ${esc(b.items[0].d)}</p>
+      </div></div></div>`; }
+    if (b.type === "objects") return `<div class="blk wide"><div class="wrap">${head}<div class="objs${b.notes ? " noted" : ""}">${b.items.map((x, i) => `<figure class="obj" data-reveal style="--i:${i}"><span class="obj-im">${pic(x.src, x.t)}</span>${x.d ? `<svg class="obj-ar" viewBox="0 0 40 60" aria-hidden="true"><path d="M20 2 C 30 18, 8 30, 18 54"/><path d="M12 48 L18 55 L25 49"/></svg>` : ""}<figcaption>${x.t ? `<span class="mono">${pad2(i + 1)}</span>${esc(x.t)}` : ""}${x.d ? `<span class="obj-d">${esc(x.d)}</span>` : ""}</figcaption></figure>`).join("")}</div></div></div>`;
+    if (b.type === "chips") return b.wide ? `<div class="blk wide"><div class="wrap">${head}<div class="theme-chips">${b.items.map((x) => `<span>${esc(x)}</span>`).join("")}</div></div></div>` : `<div class="blk blk-text">${head}<div class="theme-chips">${b.items.map((x) => `<span>${esc(x)}</span>`).join("")}</div></div>`;
     if (b.type === "causes") return `<div class="blk wide"><div class="wrap">${head}<div class="causes">${b.items.map((x, i) => `<div data-reveal><span class="mono">${pad2(i + 1)}</span><h4>${esc(x.title)}</h4><p>${esc(x.text)}</p></div>`).join("")}</div></div></div>`;
     if (b.type === "voices") return `<div class="blk wide band voices-band"><div class="wrap">${head}<div class="voices">${b.items.map((v) => `<figure data-reveal><blockquote>${esc(v.text)}</blockquote><figcaption>${esc(v.who)}</figcaption></figure>`).join("")}</div></div></div>`;
     if (b.type === "insights") return `<div class="blk wide"><div class="wrap">${head}<ol class="insights">${b.items.map((x, i) => `<li data-reveal><span class="ins-n">${pad2(i + 1)}</span><p>${esc(x)}</p></li>`).join("")}</ol></div></div>`;
@@ -1147,11 +1303,19 @@
       <div class="hmw-top"><div><span class="label">Chosen action</span><p>${esc(b.chosen)}</p></div><div><span class="label">Why</span><p>${esc(b.why)}</p></div></div>
       <p class="hmw-st">${b.statement.map((x) => x.hl ? `<mark class="h${x.hl}">${esc(x.t)}</mark>` : esc(x.t)).join("")}</p>
       ${b.image ? fig(b.image, " hmw-img") : ""}</div></div>`;
-    if (b.type === "scamper") return `<div class="blk wide"><div class="wrap"><div class="scamper">${b.items.map((x) => `<article class="sc" data-reveal><div class="sc-head"><span class="sc-l">${esc(x.l)}</span><div><h4>${esc(x.w)}</h4><p class="muted">${esc(x.d)}</p></div></div>${x.img ? `<img src="${esc(x.img)}" alt="SCAMPER: ${esc(x.w)} sketches" loading="lazy">` : ""}<p>${esc(x.t)}</p></article>`).join("")}</div></div></div>`;
+    if (b.type === "scamper") return `<div class="blk wide"><div class="wrap"><div class="scamper">${b.items.map((x) => `<article class="sc" data-reveal><div class="sc-head"><span class="sc-l">${esc(x.l)}</span><div><h4>${esc(x.w)}</h4><p class="muted">${esc(x.d)}</p></div></div>${x.img ? pic(x.img, `SCAMPER: ${x.w} sketches`) : ""}<p>${esc(x.t)}</p></article>`).join("")}</div></div></div>`;
     // Product screens, one per row, full width: a label, a title and a line, then the screen.
     // states = several versions of one screen behind tabs; panels = a strip of detail panels under it.
     // Workspaces shown the way a pro app's product page shows them: a coloured kicker, a big line, the screen whole, details beside it
     if (b.type === "act") return actBand(b);
+    if (b.type === "fcp" && b.pin) { const HUE = ["#9B7BFF", "#5AA8FF", "#3DD6C6", "#FFB547", "#FF6FA8", "#7DE08A", "#FF7A59", "#B7A6FF"], n = b.items.length;
+      // One frame that stays put while you scroll; the workspace inside it changes
+      return `<div class="blk wide fcpin" data-fcpin style="--n:${n}"><div class="fcpin-in"><div class="wrap fcpin-grid">
+        <div class="fcpin-l"><ol class="fcpin-tabs">${b.items.map((x, i) => `<li><button type="button" data-fp="${i}" class="${i ? "" : "on"}" style="--h:${HUE[i % HUE.length]}"><i></i>${esc(x.label)}</button></li>`).join("")}</ol>
+          <div class="fcpin-txt">${b.items.map((x, i) => `<div class="fcpin-t${i ? "" : " on"}" data-fpt="${i}" style="--h:${HUE[i % HUE.length]}"><span class="fcp-k">${pad2(i + 1)} · ${esc(x.label)}</span><h3>${esc(x.title)}</h3><p>${esc(x.text)}</p></div>`).join("")}</div>
+          <span class="fcpin-bar" aria-hidden="true"><i></i></span></div>
+        <div class="fcpin-r"><figure class="fcp-scr"><span class="fcp-bez">${b.items.map((x, i) => { const sub = x.states ? x.states.slice(1).map((st) => st.img) : x.panels ? [x.panels.src] : []; return `<span class="fcpin-s${i ? "" : " on"}" data-fs="${i}"><img src="${esc(x.img || (x.states && x.states[0].img) || "")}" alt="${esc(x.label)}: ${esc(x.title)}" loading="${i ? "lazy" : "eager"}">${sub.length ? `<span class="fcpin-sub">${sub.map((u) => `<img src="${esc(u)}" alt="" loading="lazy">`).join("")}</span>` : ""}</span>`; }).join("")}</span></figure></div>
+      </div></div></div>`; }
     if (b.type === "fcp") { const HUE = ["#9B7BFF", "#5AA8FF", "#3DD6C6", "#FFB547", "#FF6FA8", "#7DE08A", "#FF7A59", "#B7A6FF"];
       return `<div class="blk wide fcp-b">${b.items.map((x, n) => { const det = x.states ? x.states.map((st) => ({ src: st.img, cap: st.label })) : x.panels ? [{ src: x.panels.src, cap: x.panels.caption }] : [];
         return `<section class="fcp" style="--h:${HUE[n % HUE.length]}" data-reveal>
@@ -1160,7 +1324,7 @@
           ${det.length ? `<div class="wrap fcp-det n${det.length}">${det.map((d) => `<figure><img src="${esc(d.src)}" alt="${esc(d.cap)}" loading="lazy"><figcaption><b>${esc(x.label)}.</b> ${esc(d.cap)}</figcaption></figure>`).join("")}</div>` : ""}
         </section>`; }).join("")}</div>`; }
     // A shoe wall: every screen on its own pastel shelf, each with a tag saying what it's for. Nothing to scroll through.
-    if (b.type === "shelf") { const T = ["#F8E6D6", "#E0E8F8", "#E0F0E6", "#F8F0C4", "#EDE3F7", "#F8DCDC", "#DDF1F3", "#EFEFE8"];
+    if (b.type === "shelf" && b.items[0] && b.items[0].img) { const T = ["#F8E6D6", "#E0E8F8", "#E0F0E6", "#F8F0C4", "#EDE3F7", "#F8DCDC", "#DDF1F3", "#EFEFE8"];
       return `<div class="blk wide shelf-b"><div class="wrap">${head}<div class="shelf">${b.items.map((x, i) => `<figure class="sh-i" data-reveal style="--t:${T[i % T.length]};--i:${i}">
         <span class="sh-scr"><img src="${esc(x.img)}" alt="${esc(x.label)}: ${esc(x.title)}" loading="lazy"></span>
         <figcaption><span class="sh-tag">${pad2(i + 1)} · ${esc(x.label)}</span><b>${esc(x.title)}</b>${(x.points || []).length ? `<span class="sh-pts">${x.points.map((t) => `<i>${esc(t)}</i>`).join("")}</span>` : ""}</figcaption></figure>`).join("")}</div></div></div>`; }
@@ -1185,11 +1349,21 @@
       </article>`;
     }).join("")}</div></div>`;
     // Cards of bullet points: a SWOT, a competitor comparison
-    if (b.type === "lists") return `<div class="blk wide"><div class="wrap">${head}<div class="ls-grid n${Math.min(b.items.length, 4)}">${b.items.map((x) => `<section class="ls-card${x.tone ? " " + esc(x.tone) : ""}" data-reveal><h4>${x.tag ? `<span class="ls-tag">${esc(x.tag)}</span>` : ""}${esc(x.title)}</h4><ul>${x.points.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></section>`).join("")}</div></div></div>`;
+    // Small line icons for illustrated cards (Internshala and others): ic on an item picks one
+    const ILI = { student: '<circle cx="24" cy="16" r="7"/><path d="M10 40c2-8 8-12 14-12s12 4 14 12"/><path d="M14 12l10-5 10 5-10 5z"/>', college: '<path d="M6 18L24 8l18 10"/><path d="M10 18v16M18 18v16M30 18v16M38 18v16M6 38h36"/>', company: '<rect x="10" y="10" width="18" height="30" rx="2"/><path d="M28 20h10v20H28M15 16h8M15 22h8M15 28h8"/>', filter: '<path d="M8 10h32l-12 14v12l-8 4V24z"/>', field: '<circle cx="24" cy="24" r="14"/><circle cx="24" cy="24" r="7"/><circle cx="24" cy="24" r="1.5"/>', shield: '<path d="M24 6l14 6v10c0 10-6 17-14 20-8-3-14-10-14-20V12z"/><path d="M18 24l4 4 8-9"/>', bulb: '<path d="M18 34h12M20 40h8M24 8a11 11 0 0 0-7 19c1.5 1.3 2 3 2 5h10c0-2 .5-3.7 2-5A11 11 0 0 0 24 8z"/>', map: '<circle cx="24" cy="24" r="5"/><circle cx="10" cy="12" r="3"/><circle cx="38" cy="12" r="3"/><circle cx="10" cy="38" r="3"/><circle cx="38" cy="38" r="3"/><path d="M20 21l-8-7M28 21l8-7M20 27l-8 8M28 27l8 8"/>', pencil: '<path d="M10 38l4-12 20-20 8 8-20 20z"/><path d="M30 10l8 8"/>', board: '<rect x="8" y="10" width="32" height="24" rx="2"/><path d="M14 18h8M14 24h14M30 16h4v4h-4zM18 40l6-6 6 6"/>', rupee: '<path d="M16 10h18M16 17h18M16 10c10 0 12 14 0 14h-2l14 16"/>' };
+    const ili = (k) => `<svg class="ili" viewBox="0 0 48 48" aria-hidden="true">${ILI[k] || ""}</svg>`;
+    // Cards with a drawn icon each
+    if (b.type === "icards") return `<div class="blk wide"><div class="wrap">${head}<div class="icards n${Math.min(b.items.length, 4)}">${b.items.map((x, i) => `<article class="icard" data-reveal style="--i:${i}"><span class="icard-ic">${ili(x.ic)}</span>${x.k ? `<span class="mono icard-k">${esc(x.k)}</span>` : ""}<h4>${esc(x.title)}</h4><p>${esc(x.text)}</p>${x.points ? `<ul>${x.points.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}</article>`).join("")}</div></div></div>`;
+    // Ranked needs as bars, the score written on each
+    if (b.type === "rankbars") { const max = Math.max(...b.items.map((x) => x.v));
+      return `<div class="blk wide"><div class="wrap">${head}<ol class="rkb">${b.items.map((x, i) => `<li data-reveal style="--i:${i};--w:${(x.v / max) * 100}%"><span class="rkb-n">${i + 1}</span><span class="rkb-l">${esc(x.l)}</span><span class="rkb-b"><i></i></span><b>${esc(String(x.v))}</b></li>`).join("")}</ol>${b.caption ? `<p class="blk-cap">${esc(b.caption)}</p>` : ""}</div></div>`; }
+    // Platforms compared on each measure, as small bar groups
+    if (b.type === "cmpbars") return `<div class="blk wide"><div class="wrap">${head}<div class="cmb"><div class="cmb-key">${b.names.map((n, i) => `<span class="k${i}"><i></i>${esc(n)}</span>`).join("")}</div><div class="cmb-g">${b.rows.map((r) => { const max = r.max || Math.max(...r.v); return `<figure data-reveal><figcaption>${esc(r.l)}${r.note ? `<span>${esc(r.note)}</span>` : ""}</figcaption>${r.v.map((v, i) => `<div class="cmb-r k${i}"><span class="cmb-b"><i style="--w:${(r.low ? (max - v + Math.min(...r.v)) / max : v / max) * 100}%"></i></span><b>${esc(String(v))}${esc(r.unit || "")}</b></div>`).join("")}</figure>`; }).join("")}</div></div>${b.caption ? `<p class="blk-cap">${esc(b.caption)}</p>` : ""}</div></div>`;
+    if (b.type === "lists") return `<div class="blk wide"><div class="wrap">${head}<div class="ls-grid n${Math.min(b.items.length, 4)}${b.swot ? " swot" : ""}">${b.items.map((x) => `<section class="ls-card${x.tone ? " " + esc(x.tone) : ""}" data-reveal>${b.swot && x.tag ? `<span class="swot-l" aria-hidden="true">${esc(x.tag)}</span>` : ""}<h4>${x.tag ? `<span class="ls-tag">${esc(x.tag)}</span>` : ""}${esc(x.title)}</h4><ul>${x.points.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></section>`).join("")}</div></div></div>`;
     // Survey answers as horizontal bars. approx = values read off a chart; multi = more than one answer allowed
     if (b.type === "survey") return `<div class="blk wide"><div class="wrap">${head}${b.note ? `<p class="sv-note">${esc(b.note)}</p>` : ""}<div class="sv-grid">${b.items.map((q) => { const max = Math.max(...q.rows.map((r) => r.v)); return `<figure class="sv-q" data-reveal><figcaption>${esc(q.q)}${q.multi ? ' <span class="sv-multi">more than one answer</span>' : ""}</figcaption><ul>${q.rows.map((r) => `<li class="${r.v === max ? "top" : ""}"><span class="sv-l">${esc(r.l)}</span><span class="sv-bar"><i style="--w:${r.v}%"></i></span><span class="sv-v">${q.approx ? "≈" : ""}${esc(String(r.v))}%</span></li>`).join("")}</ul></figure>`; }).join("")}</div></div></div>`;
     // Persona cards: who they are, in their words, and what they want and hate
-    if (b.type === "personas") return `<div class="blk wide"><div class="wrap">${head}<div class="pe-grid${b.items.some((x) => x.img) ? " pe-photo" : ""}">${b.items.map((x) => `<article class="pe-card${x.img ? " has-img" : ""}" data-reveal>
+    if (b.type === "personas") return `<div class="blk wide"><div class="wrap">${head}<div class="pe-grid${b.items.some((x) => x.img) ? " pe-photo" : ""}${b.layout === "feature" ? " pe-feature" : ""}">${b.items.map((x) => `<article class="pe-card${x.img ? " has-img" : ""}" data-reveal>
         ${x.img ? `<figure class="pe-img">${SPR.test(x.img) ? spr(x.img, x.name) : `<img src="${esc(x.img)}" alt="${esc(x.name)}" loading="lazy">`}<figcaption><b>${esc(x.name)}</b><span>${esc(x.role || "")}</span></figcaption></figure>` : ""}
         <header>${x.img ? "" : `<span class="pe-av" aria-hidden="true">${esc(x.name.slice(0, 1))}</span>`}<div>${x.img ? "" : `<h4>${esc(x.name)}</h4>`}<p>${esc(x.meta)}</p>${x.bio ? `<p class="pe-bio">${esc(x.bio)}</p>` : ""}</div></header>
         <blockquote>${esc(x.quote)}</blockquote>
@@ -1214,8 +1388,8 @@
         <div class="geo-board"><svg viewBox="-120 -120 240 240" role="group" aria-label="Tap the parts of the shape to fill them"></svg><span class="geo-dots" aria-hidden="true"></span></div>
       </div>${b.caption ? `<p class="blk-cap">${esc(b.caption)}</p>` : ""}</div></div>`;
     // Conclusion cards for pages that aren't case studies
-    if (b.type === "concl") { const rows = [["Why it was done", b.why], ["How it was solved", b.how], ["How it ended", b.ended]].filter(([, v]) => v);
-      return `<div class="blk wide"><div class="wrap"><h3 class="blk-h">${esc(b.title || "Conclusion")}</h3><div class="concl">${rows.map(([l, v], j) => `<article class="concl-c" data-reveal style="--i:${j}"><span class="mono">${pad2(j + 1)}</span><h4>${esc(l)}</h4><p>${esc(v)}</p></article>`).join("")}</div>${b.hard ? `<div class="concl-hard" data-reveal><span class="label">What was hard</span><ul>${b.hard.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}</div></div>`; }
+    if (b.type === "concl") { const L = b.labels || ["Why it was done", "How it was solved", "How it ended"], rows = [[L[0], b.why], [L[1], b.how], [L[2], b.ended]].filter(([, v]) => v);
+      return `<div class="blk wide"><div class="wrap">${b.title === "" ? "" : `<h3 class="blk-h">${esc(b.title || "Conclusion")}</h3>`}<div class="concl">${rows.map(([l, v], j) => `<article class="concl-c" data-reveal style="--i:${j}"><span class="mono">${pad2(j + 1)}</span><h4>${esc(l)}</h4><p>${esc(v)}</p></article>`).join("")}</div>${b.hard ? `<div class="concl-hard" data-reveal><span class="label">What was hard</span><ul>${b.hard.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}</div></div>`; }
     // A small collage: sketches, papers or wireframes laid on a coloured board, overlapping. Tap one to see it full size.
     if (b.type === "collage") { const n = b.items.length;
       return `<div class="blk wide"><div class="wrap">${head}<div class="clg clg-${esc(b.bg || "blue")}" data-reveal style="--n:${n}">${b.items.map((x, i) => { const o = n > 1 ? i / (n - 1) : .5;
@@ -1299,6 +1473,8 @@
         <i class="holo-floor" aria-hidden="true"></i></div></div></div>`;
     }
     // Moving image: a muted loop that plays while it's on screen, or a film that opens in the theatre
+    // Two full films, side by side, with real controls
+    if (b.type === "films2") return `<div class="blk wide"><div class="wrap">${head}<div class="f2">${b.items.map((x, i) => `<figure class="f2-f" data-reveal style="--i:${i}"><div class="f2-v"><video src="${esc(x.src)}"${x.poster ? ` poster="${esc(x.poster)}"` : ""} controls playsinline preload="metadata"></video></div><figcaption><span class="mono">${pad2(i + 1)}${x.len ? ` · ${esc(x.len)}` : ""}</span><b>${esc(x.t)}</b><span>${esc(x.d)}</span></figcaption></figure>`).join("")}</div></div></div>`;
     if (b.type === "video") return `<div class="blk wide"><div class="wrap">${head}<figure class="vid" style="--ar:${esc(b.ar || "16 / 9")}">${b.src ? `<video src="${esc(b.src)}"${b.poster ? ` poster="${esc(b.poster)}"` : ""} muted loop playsinline preload="none" data-autoplay></video>`
       : b.yt ? `<a class="vid-yt" href="https://www.youtube.com/watch?v=${esc(b.yt)}" target="_blank" rel="noopener" data-yt="${esc(b.yt)}" data-title="${esc(b.title || p.title)}" data-thumb="${esc(b.poster || "")}">${pic(b.poster, b.title || p.title)}<span class="vid-play" aria-hidden="true">▶</span><span class="vid-l mono">Play</span></a>`
       : si("video", b.file || b.title || "Video to come")}${b.caption ? `<figcaption>${esc(b.caption)}</figcaption>` : ""}</figure></div></div>`;
@@ -1336,6 +1512,8 @@
     // See, hear, do, think
     if (b.type === "empathy") { const IC = { see: '<circle cx="12" cy="12" r="3.2"/><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/>', hear: '<path d="M7 9a5 5 0 0 1 10 0c0 3-3 3.6-3 6.5a2.5 2.5 0 0 1-5 0"/><path d="M10 9.5a2 2 0 0 1 4 0"/>', do: '<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11m0-5a1.5 1.5 0 0 1 3 0V11m0-3.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 6.5-6 6.5-2.6 0-4.4-1.4-5.6-3.6L4.2 13.2a1.6 1.6 0 0 1 2.7-1.6L8 13"/>', think: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>' };
       // With short tags, the map is drawn: her head in the middle, what she sees, hears, does and thinks around it
+      // With pictures (the yellow Venn circles of the file), four columns: see, hear, do, think
+      if (b.icons) return `<div class="blk wide"><div class="wrap">${head}${b.sub ? `<p class="emv-sub">${esc(b.sub)}</p>` : ""}<div class="emv">${b.cols.map((c, i) => `<section class="emv-c" data-reveal style="--i:${i}"><span class="emv-ic">${pic(b.icons[i], c.title)}</span>${c.groups.map((g) => `<div class="emv-g"><b>${esc(g.t)} –</b> ${esc(g.d)}</div>`).join("")}</section>`).join("")}</div></div></div>`;
       if (b.cols.every((c) => c.tags)) { const pos = { see: "q-tl", hear: "q-tr", do: "q-bl", think: "q-br" };
         return `<div class="blk wide"><div class="wrap">${head}<div class="empf">
           <svg class="empf-head" viewBox="0 0 200 220" aria-hidden="true"><path d="M100 18c-38 0-64 28-64 66 0 22 8 38 20 50v40c0 8 6 14 14 14h20l4 22h40l4-28c18-6 28-24 28-44 6-4 10-10 10-16 0-6-6-8-10-8-4-46-30-96-66-96z"/><path class="empf-in" d="M78 92c6-8 16-8 22 0M112 92c6-8 16-8 22 0M92 132c10 6 22 6 30 0"/><circle class="empf-dot" cx="150" cy="40" r="5"/><circle class="empf-dot" cx="166" cy="22" r="8"/></svg>
@@ -1403,7 +1581,9 @@
             <div class="rgx-cta"><button type="button" class="rgx-play" data-rgx-act="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>Play now</button><button type="button" class="rgx-ghost" data-rgx-act="how">How to play</button></div></div></div>
           ${rgHtml}
         </div>
-        <div class="rgx-bar"><span class="rgx-live mono"><i></i><span>Ready to play</span></span><div class="rgx-btns">
+        <div class="rgx-bar"><span class="rgx-live mono"><i></i><span>Ready to play</span></span>
+          <div class="rgx-speed" role="group" aria-label="Game speed"><span class="mono">Speed</span>${[[.5, "½×"], [1, "1×"], [2, "2×"], [4, "4×"]].map(([v, l]) => `<button type="button" data-rg-speed="${v}" aria-pressed="${v === 1}" aria-label="Speed ${l}">${l}</button>`).join("")}</div>
+          <div class="rgx-btns">
           <button type="button" data-rgx-act="how"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.5"/></svg>How to play</button>
           <button type="button" data-rgx-act="restart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg>Restart</button>
           <button type="button" data-rgx-act="full"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Full screen</button></div></div>
@@ -1422,7 +1602,7 @@
       </div></div></div>`; }
     // The current pipeline, drawn: stages left to right, the tool each needs, and the loop back when an error shows up
     if (b.type === "pipeline") return `<div class="blk wide"><div class="wrap">${head}<div class="pl" data-pipeline>
-        <ol class="pl-row">${b.stages.map((st, i) => `<li class="pl-st" style="--i:${i}"><span class="pl-name">${esc(st.name)}</span><span class="pl-tools mono">${st.tools.map((t) => `<i>${esc(t)}</i>`).join("")}</span><ul class="pl-tasks">${st.tasks.map((t) => `<li><span>${esc(t)}</span></li>`).join("")}</ul></li>`).join("")}</ol>
+        <ol class="pl-row pl2">${b.stages.map((st, i) => `<li class="pl-st" style="--i:${i}"><span class="pl-n mono">${pad2(i + 1)}</span><span class="pl-apps">${st.tools.map((t) => { const T = { "Insta360 Studio": ["360", "#F2C230", "Insta360 Studio"], Premiere: ["Pr", "#9A7BFF", "Adobe Premiere Pro"], Resolve: ["DR", "#F28C38", "DaVinci Resolve"], Photoshop: ["Ps", "#3DA3FF", "Adobe Photoshop"], "After Effects": ["Ae", "#C77DFF", "Adobe After Effects"], Reaper: ["RP", "#E5484D", "REAPER"] }[t] || [t.slice(0, 2), "#8A93A0", t]; return `<span class="pl-app" style="--c:${T[1]}"><b>${esc(T[0])}</b><em>${esc(T[2])}</em></span>`; }).join("")}</span><span class="pl-name">${esc(st.name)}</span><ul class="pl-tasks">${st.tasks.map((t) => `<li><span>${esc(t)}</span></li>`).join("")}</ul>${i < b.stages.length - 1 ? `<span class="pl-hand mono" aria-hidden="true">export → import</span>` : ""}</li>`).join("")}</ol>
         <svg class="pl-loop" viewBox="0 0 1000 60" preserveAspectRatio="none" aria-hidden="true"><path d="M960 6 C960 54 40 54 40 6"/></svg>
         <i class="pl-tok" aria-hidden="true"></i>
         <div class="pl-foot"><button type="button" class="btn ghost pl-err">Find an error in the final mix</button><p class="pl-msg mono" aria-live="polite">${esc(b.idle || "")}</p></div>
@@ -1549,10 +1729,84 @@
         ${b.photos ? `<div class="tgf-ph">${b.photos.map((f) => `<figure><span class="tgf-tag mono">${pad2(f.step)} · ${esc(b.items[f.step - 1].t)}</span>${pic(f.src, f.caption, "photo")}<figcaption>${esc(f.caption)}</figcaption></figure>`).join("")}</div>` : ""}
         ${b.caption ? `<p class="blk-cap">${esc(b.caption)}</p>` : ""}</div></div>`;
     // What holds the sector back: the factory in the middle, the pressures on it grouped around it
-    if (b.type === "tgpress") return `<div class="blk wide tgq-b"><div class="wrap">${head}<div class="tgq" data-reveal>
-        ${b.groups.map((g, gi) => `<section class="tgq-g g${gi}"><h4><span class="mono">${esc(g.k)}</span>${esc(g.t)}</h4><ul>${g.items.map((x) => `<li><span class="tgq-ic">${tgi(x.ic)}</span><b>${esc(x.t)}</b><span>${esc(x.d)}</span></li>`).join("")}</ul></section>`).join("")}
-        <div class="tgq-core" aria-hidden="true"><svg viewBox="0 0 200 140"><path class="fl" d="M20 120V60l40-24v24l40-24v24l40-24v84z"/><rect x="150" y="20" width="16" height="100"/><path d="M14 120h172"/><rect x="40" y="86" width="14" height="14"/><rect x="72" y="86" width="14" height="14"/><rect x="104" y="86" width="14" height="14"/></svg><b>${esc(b.core)}</b></div>
+    // What holds the sector back: the factory across the top, three equal columns of pressure pushing up into it
+    if (b.type === "tgpress") return `<div class="blk wide tgq-b"><div class="wrap">${head}<div class="tgq2" data-reveal>
+        <div class="tgq2-core"><span class="tgq2-fac" aria-hidden="true"><svg viewBox="0 0 200 140"><path class="fl" d="M20 120V60l40-24v24l40-24v24l40-24v84z"/><rect x="150" y="20" width="16" height="100"/><path d="M14 120h172"/><rect x="40" y="86" width="14" height="14"/><rect x="72" y="86" width="14" height="14"/><rect x="104" y="86" width="14" height="14"/></svg></span><div><span class="label">At the centre</span><b>${esc(b.core)}</b><span>Pressed from three sides at once.</span></div></div>
+        <div class="tgq2-cols">${b.groups.map((g, gi) => `<section class="tgq2-g g${gi}" style="--i:${gi}"><i class="tgq2-ar" aria-hidden="true"></i><h4><span class="mono">${esc(g.k)}</span>${esc(g.t)}</h4><ul>${g.items.map((x) => `<li><span class="tgq-ic">${tgi(x.ic)}</span><b>${esc(x.t)}</b><span>${esc(x.d)}</span></li>`).join("")}</ul></section>`).join("")}</div>
       </div></div></div>`;
+    // ===== ShoeTime (v54): an illustrated store. Every shoe on the page is drawn in code from one set (STSHOE).
+    if (b.type === "stvenn") return `<div class="blk wide shz-b"><div class="wrap">${head}<div class="shz-venn" data-reveal>
+        <svg viewBox="0 0 420 380" class="shz-vsvg" role="img" aria-label="${esc(b.items.map((x) => x.k).join(", "))}, with ${esc(b.core)} where they overlap">
+          <circle cx="150" cy="140" r="112" class="v0"/><circle cx="270" cy="140" r="112" class="v1"/><circle cx="210" cy="244" r="112" class="v2"/>
+          <text x="104" y="108" text-anchor="middle" class="vt">${esc(b.items[0].k)}</text><text x="316" y="108" text-anchor="middle" class="vt">${esc(b.items[1].k)}</text><text x="210" y="320" text-anchor="middle" class="vt">${esc(b.items[2].k)}</text>
+          <g transform="translate(158 178) scale(.44) rotate(-8 120 60)">${STSHOE.shoe("runner", STSHOE.CW.blaze)}</g>
+          <text x="210" y="170" text-anchor="middle" class="vc">${esc(b.core)}</text></svg>
+        <ol class="shz-vl">${b.items.map((x, i) => `<li class="v${i}"><span class="shz-k">${esc(x.k)}</span><b>${esc(x.t)}</b><p>${esc(x.d)}</p></li>`).join("")}</ol></div></div></div>`;
+    if (b.type === "stlace") { const n = b.items.length, W = n * 100;
+      const zig = Array.from({ length: n - 1 }, (_, i) => { const x0 = i * 100 + 50, x1 = x0 + 100; return `M${x0} 14 L${x1} 46 M${x0} 46 L${x1} 14`; }).join(" ");
+      return `<div class="blk wide shz-b"><div class="wrap">${head}<div class="shz-lace" data-reveal style="--n:${n}">
+        <svg class="shz-lsvg" viewBox="0 0 ${W} 60" preserveAspectRatio="none" aria-hidden="true"><path d="${zig}" class="lc"/>${b.items.map((_, i) => `<circle cx="${i * 100 + 50}" cy="14" r="6" class="ey"/><circle cx="${i * 100 + 50}" cy="46" r="6" class="ey"/>`).join("")}</svg>
+        <ol>${b.items.map((x, i) => `<li><span class="shz-num">${pad2(i + 1)}</span><b>${esc(x.title)}</b><span>${esc((x.notes || []).join(" · "))}</span></li>`).join("")}</ol></div></div></div>`; }
+    if (b.type === "stmarket") return `<div class="blk wide shz-b"><div class="wrap">${head}<div class="shz-mk" data-reveal>
+        <div class="shz-big">${b.big.map((x) => `<div><b>${esc(x.n)}</b><span>${esc(x.l)}</span></div>`).join("")}</div>
+        <div class="shz-shelf"><span class="label">${esc(b.shelf)}</span><ul>${b.players.map((x, i) => `<li style="--c:${x.c}"><span class="shz-box" aria-hidden="true"><i></i></span><b>${esc(x.n)}</b><em>${esc(x.k)}</em><span>${esc(x.d)}</span></li>`).join("")}</ul><i class="shz-plank" aria-hidden="true"></i></div>
+        <div class="shz-trends"><span class="label">${esc(b.trendsLabel)}</span><div>${b.trends.map((x) => `<article style="--c:${x.bg}"><div class="shz-ti">${stS(x.shoe, x.cw)}${x.k === "custom" ? `<span class="shz-sw">${["#FF5A1F", "#2B59C3", "#1E7A4C", "#FFC53D"].map((c) => `<i style="background:${c}"></i>`).join("")}</span>` : x.k === "social" ? `<span class="shz-like">${STI("heart")}12.4k</span>` : `<span class="shz-spd" aria-hidden="true"><i></i><i></i><i></i></span>`}</div><b>${esc(x.t)}</b><p>${esc(x.d)}</p></article>`).join("")}</div></div>
+      </div></div></div>`;
+    if (b.type === "stsurvey") { const by = (k) => b.cards.find((c) => c.k === k) || {};
+      const buy = by("buy"), often = by("often"), spend = by("spend"), where = by("where"), photos = by("photos"), bulk = by("bulk");
+      return `<div class="blk wide shz-b"><div class="wrap">${head}<div class="shz-sv" data-reveal>
+        <section class="c-buy"><span class="label">${esc(buy.t)}</span><ul>${buy.rows.map(([l, v, t, c]) => `<li><span class="shz-ico">${stS(t, c)}</span><span class="shz-l">${esc(l)}</span><span class="shz-bar"><i style="--v:${v}"></i></span><b>${v}%</b></li>`).join("")}</ul><p class="shz-src">${esc(buy.note)}</p></section>
+        <section class="c-often"><span class="label">${esc(often.t)}</span><b class="shz-n">${esc(often.n)}</b><p>${esc(often.l)}</p><div class="shz-cal" aria-hidden="true">${["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"].map((m, i) => `<span class="${i === 9 ? "on" : ""}">${m}</span>`).join("")}</div></section>
+        <section class="c-spend"><span class="label">${esc(spend.t)}</span><div class="shz-tags">${spend.rows.map(([l, v], i) => `<span class="shz-tag" style="--v:${v};--i:${i}"><i></i><b>${v}%</b><em>${esc(l)}</em></span>`).join("")}</div></section>
+        <section class="c-where"><span class="label">${esc(where.t)}</span><div class="shz-split">${where.rows.map(([l, v, ic], i) => `<span class="s${i}" style="flex:${v}"><b>${v}%</b><em>${STI(ic)}${esc(l)}</em></span>`).join("")}</div><p>${esc(where.l)}</p></section>
+        <section class="c-photos"><span class="label">${esc(photos.t)}</span><div class="shz-pv" aria-hidden="true"><span class="ph1">${stS("runner", "blaze")}<em>Listing</em></span><span class="eq">≠?</span><span class="ph2">${stS("runner", "festive")}<em>Delivered</em></span></div><div class="shz-split sm">${photos.rows.map(([l, v], i) => `<span class="s${i}" style="flex:${v}"><b>${v}%</b><em>${esc(l)}</em></span>`).join("")}</div></section>
+        <section class="c-bulk"><span class="label">${esc(bulk.t)}</span><div class="shz-bulk" aria-hidden="true"><span class="one"><i></i></span><span class="many"><i></i><i></i><i></i></span></div><b class="shz-n">${esc(bulk.n)}</b><p>${esc(bulk.l)}</p></section>
+      </div>${b.caption ? `<p class="blk-cap">${esc(b.caption)}</p>` : ""}</div></div>`; }
+    if (b.type === "stpersona") { const x = b.p;
+      return `<div class="blk wide shz-b"><div class="wrap">${head}<article class="shz-pe" data-reveal>
+        <figure class="shz-pf"><span class="shz-tape" aria-hidden="true"></span><img src="${esc(x.img)}" alt="${esc(x.alt)}" loading="lazy"><figcaption><b>${esc(x.name)}</b><span>${esc(x.where)}</span></figcaption><span class="shz-stk s1">${esc(x.stickers[0])}</span><span class="shz-stk s2">${esc(x.stickers[1])}</span></figure>
+        <div class="shz-pm"><span class="label">${esc(x.meta)}</span><blockquote>“${esc(x.quote)}”</blockquote><p>${esc(x.bio)}</p>
+          <div class="shz-wk"><span class="label">${esc(x.weekLabel)}</span><ul>${x.week.map((w) => `<li><span>${stS(w.shoe, w.cw)}</span><b>${esc(w.t)}</b><em>${esc(w.d)}</em></li>`).join("")}</ul></div></div>
+        <div class="shz-pg">${x.groups.map((g, i) => `<section class="g${i}"><h4>${STI(i ? "alert" : "target")}${esc(g.title)}</h4><ul>${g.points.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></section>`).join("")}</div>
+      </article></div></div>`; }
+    if (b.type === "sttrio") return `<div class="blk wide shz-b"><div class="wrap">${head}<div class="shz-trio" data-reveal>${b.items.map((x, i) => `<section style="--i:${i}"><div class="shz-scn" aria-hidden="true">${stScene(x.scene)}</div><span class="shz-num">${pad2(i + 1)} · ${esc(x.k)}</span><h4>${esc(x.title)}</h4><ul class="shz-who">${x.who.map((w) => `<li>${esc(w)}</li>`).join("")}</ul><p>${esc(x.text)}</p></section>`).join("")}</div></div></div>`;
+    if (b.type === "stinsight") return `<div class="blk wide shz-b"><div class="wrap">${head}<ol class="shz-ins" data-reveal>${b.rows.map(([a, c, ic], i) => `<li style="--i:${i}"><div class="q"><span class="label">Insight</span><b>${esc(a)}</b></div><span class="ar" aria-hidden="true">${STI("arrow")}</span><div class="r"><span class="shz-ri">${STI(ic)}</span><div><span class="label">Requirement</span><b>${esc(c)}</b></div></div></li>`).join("")}</ol></div></div>`;
+    if (b.type === "streq") return `<div class="blk wide shz-b"><div class="wrap">${head}<div class="shz-rq" data-reveal>${b.items.map((x) => `<article class="${x.chosen ? "on" : ""}"><span class="shz-hole" aria-hidden="true"></span><span class="shz-rid">R${esc(x.r)}</span><span class="shz-ri">${STI(x.ic)}</span><b>${esc(x.t)}</b><p>${esc(x.d)}</p>${x.chosen ? `<span class="shz-stamp">${esc(b.stamp)}</span>` : ""}</article>`).join("")}</div>${b.caption ? `<p class="blk-cap">${esc(b.caption)}</p>` : ""}</div></div>`;
+    if (b.type === "stds") return `<div class="blk wide shz-b"><div class="wrap">${head}<div class="shz-ds" data-reveal>
+        <section class="d-wm"><span class="label">Wordmark</span><div class="shz-wm">Shoe<b>Time</b></div><p>${esc(b.wm)}</p></section>
+        <section class="d-col"><span class="label">Colour</span><div>${b.colours.map(([c, n, u]) => `<span class="shz-sw2" style="--c:${c}"><i></i><b>${esc(n)}</b><em class="mono">${c}</em><small>${esc(u)}</small></span>`).join("")}</div></section>
+        <section class="d-type"><span class="label">Type</span><div class="shz-ty"><b class="bb">Bebas Neue</b><span>Titles, collections and moments: <em class="bb">MONSOON DROP</em></span></div><div class="shz-ty"><b class="pp">Poppins</b><span>Everything you read and tap, from 10 to 21 px.</span></div></section>
+        <section class="d-shoes"><span class="label">${esc(b.shoesLabel)}</span><p>${esc(b.shoes)}</p><ul>${b.set.map(([t, c, n]) => `<li><span>${stS(t, c)}</span><em>${esc(n)}</em></li>`).join("")}</ul></section>
+        <section class="d-cmp"><span class="label">Components</span><div class="shz-cmp">
+          <span class="c-chip on">College</span><span class="c-chip">Office</span><span class="c-ver">${STI("check")}Verified</span><span class="c-fit">${STI("ruler")}UK 8 · your fit</span>
+          <span class="c-sz">${["7", "7.5", "8", "8.5", "9"].map((v) => `<i class="${v === "8.5" ? "on" : v === "7" ? "x" : ""}">${v}</i>`).join("")}</span>
+          <span class="c-note">${STI("info")}<span><b>Runs a little small.</b> Most people with your fit picked 8.5.</span></span>
+          <span class="c-btn">${STI("bag")}Add to bag</span><span class="c-combo">${STI("tag")}Combo · 2 pairs, 10% off</span></div></section>
+        <section class="d-tab"><span class="label">Navigation</span><div class="shz-tabbar">${[["home", "Home"], ["grid", "Explore"], ["ruler", "My fit"], ["heart", "Saved"], ["bag", "Bag"]].map(([ic, l], i) => `<span class="${i ? "" : "on"}">${STI(ic)}${l}</span>`).join("")}</div><p>${esc(b.tab)}</p></section>
+      </div></div></div>`;
+    if (b.type === "stannot") return `<div class="blk wide shz-b"><div class="wrap">${head}<div class="shz-an" data-reveal>
+        <ol class="shz-an-l">${b.notes.map((n, i) => [n, i]).filter(([n]) => n.side === "l").map(([n, i]) => `<li style="--y:${n.y}"><span class="shz-rid"><i>${i + 1}</i>${esc(n.r)}</span><b>${esc(n.t)}</b><p>${esc(n.d)}</p></li>`).join("")}</ol>
+        <div class="shz-an-ph"><div class="dev dev-phone"><div class="dev-screen">${pic(b.img, b.alt)}</div></div>${b.notes.map((n, i) => `<span class="shz-pin ${n.side}" style="--x:${n.x};--y:${n.y}">${i + 1}</span>`).join("")}</div>
+        <ol class="shz-an-r">${b.notes.map((n, i) => [n, i]).filter(([n]) => n.side === "r").map(([n, i]) => `<li style="--y:${n.y}"><span class="shz-rid"><i>${i + 1}</i>${esc(n.r)}</span><b>${esc(n.t)}</b><p>${esc(n.d)}</p></li>`).join("")}</ol>
+      </div></div></div>`;
+    if (b.type === "stflows") return `<div class="blk wide shz-b"><div class="wrap">${head}<div class="shz-fl">${b.flows.map((f, fi) => `<section class="shz-flow" data-reveal style="--c:${f.c}"><header><span class="shz-num">${pad2(fi + 1)}</span><h4>${esc(f.t)}</h4><p>${esc(f.d)}</p></header><ol>${f.screens.map((s, i) => `<li><span class="shz-sl"><em>${pad2(i + 1)}</em>${esc(s.l)}</span><div class="dev dev-phone"><div class="dev-screen">${pic(s.img, s.l)}</div></div></li>`).join("")}</ol></section>`).join("")}</div></div></div>`;
+    if (b.type === "stwall") return `<div class="blk wide shz-b shz-wall-b"><div class="wrap">${head}</div><div class="shz-wall" aria-label="${esc(b.title || "All screens")}" role="img"><div class="shz-wall-in">${b.items.map((s, i) => `<span class="shz-wt" style="--i:${i}">${pic(s.img, s.l)}</span>`).join("")}</div></div><div class="wrap">${b.caption ? `<p class="blk-cap">${esc(b.caption)}</p>` : ""}</div></div>`;
+    if (b.type === "sttrace") return `<div class="blk wide shz-b"><div class="wrap">${head}<div class="shz-tr" data-reveal>${b.rows.map((r) => `<div class="shz-trr${r.chosen ? " on" : ""}"><span class="shz-rid">R${esc(r.r)}</span><b>${esc(r.t)}</b><ul>${r.screens.map((k) => { const s = b.screens[k]; return `<li title="${esc(s.l)}"><span class="shz-mini">${pic(s.img, s.l)}</span><em>${esc(s.l)}</em></li>`; }).join("")}</ul></div>`).join("")}</div>${b.caption ? `<p class="blk-cap">${esc(b.caption)}</p>` : ""}</div></div>`;
+    // Stakeholder system: the order's path through the inner ring, the floor under the factory, and the outer ring bearing down on it
+    if (b.type === "tgsys") return `<div class="blk wide tgy-b"><div class="wrap">${head}<div class="tgy" data-reveal>
+        <div class="tgy-out">${b.outer.map((g, i) => `<section class="tgy-o" style="--i:${i}"><span class="label">${esc(g.k)}</span><ul>${g.items.map((t) => `<li>${esc(t)}</li>`).join("")}</ul><p>${esc(g.d)}</p></section>`).join("")}</div>
+        <div class="tgy-tier mono" aria-hidden="true"><span>Secondary and tertiary</span><i></i><span>bear down on</span><i></i><span>Primary</span></div>
+        <div class="tgy-ring"><span class="label tgy-rl">Inner ring · the path of one order</span>
+          <ol class="tgy-flow">${b.flow.map((x, i) => `<li class="${x.hub ? "hub" : ""}" style="--i:${i}"><span class="tgy-ic">${tgi(x.ic)}</span><b>${esc(x.t)}</b><span>${esc(x.d)}</span>${x.hub && b.floor ? `<div class="tgy-floor"><span class="tgy-ic">${tgi(b.floor.ic)}</span><b>${esc(b.floor.t)}</b><span>${esc(b.floor.d)}</span></div>` : ""}</li>`).join("")}</ol>
+          <i class="tgy-run" aria-hidden="true"><em></em></i>
+          <div class="tgy-us"><span class="tgy-us-b" aria-hidden="true"></span><span class="tgy-us-t">${tgIc("spark")}${esc(b.users)}</span></div></div>
+      </div>${b.caption ? `<p class="blk-cap">${esc(b.caption)}</p>` : ""}</div></div>`;
+    // One update, two screens: the phone where it is said, the desktop where it lands
+    if (b.type === "tgpair") return `<div class="blk wide tgp2-b"><div class="wrap">${head}<div class="tgp2" data-reveal>
+        <figure class="tgp2-ph"><div class="dev dev-phone"><div class="dev-screen">${pic(b.phone.src, b.phone.alt)}</div></div><figcaption><span class="mono">01 · On the floor</span>${esc(b.phone.t)}</figcaption></figure>
+        <div class="tgp2-link" aria-hidden="true"><span class="mono">${esc(b.link || "Live")}</span><i><em></em></i></div>
+        <figure class="tgp2-dk"><div class="tgp2-win"><div class="tgp2-bar"><i></i><i></i><i></i><span>texgenie.app / orders / 6522</span></div>${pic(b.desk.src, b.desk.alt)}</div><figcaption><span class="mono">02 · In the office</span>${esc(b.desk.t)}</figcaption></figure>
+      </div>${b.caption ? `<p class="blk-cap">${esc(b.caption)}</p>` : ""}</div></div>`;
     // Old software, on the chart where it sits; open one to see what's wrong with it
     if (b.type === "tgmarket") return `<div class="blk wide tgk-b"><div class="wrap">${head}<div class="tgk" data-reveal>
         <div class="tgk-plot" role="img" aria-label="${esc(b.title)}">
@@ -1667,7 +1921,7 @@
           <div class="tds-cell w2"><span class="tds-cl">Tiles</span><div class="tds-tiles"><span>Yarn Stock</span><span>Fabric Stock</span></div></div>
           <div class="tds-cell w2"><span class="tds-cl">Running card</span><div class="tds-run"><div><em>Running PO</em><b>#6522</b><span>XMas Gloves</span></div><svg viewBox="0 0 60 60" width="56" height="56" aria-hidden="true"><circle cx="30" cy="30" r="25" fill="#fff"/><circle cx="30" cy="30" r="25" fill="none" stroke="#004796" stroke-width="5" stroke-dasharray="70.7 157" transform="rotate(-90 30 30)" stroke-linecap="round"/><text x="30" y="34" text-anchor="middle" font-size="12" font-weight="700" fill="#004796">45%</text></svg><span class="tds-iss">7</span></div></div>
           <div class="tds-cell w2"><span class="tds-cl">Genie suggestion</span><div class="tds-gn"><i>${tgIc("spark")}</i><p><b>Trims are running low</b>Reorder zippers for PO 6522 before stitching starts?</p></div></div>
-          <div class="tds-cell w6"><span class="tds-cl">Navigation: a small floating bar, Genie in the middle</span><div class="tds-nav">${[["Home", "home"], ["Orders", "box"], ["Genie", "spark"], ["Finance", "wallet"], ["Stock", "inv"]].map(([l, ic], i) => `<span class="${i ? "" : "on"}${i === 2 ? " gx" : ""}" aria-label="${l}">${tgIc(ic)}</span>`).join("")}</div></div>
+          <div class="tds-cell w6"><span class="tds-cl">Navigation: a tab bar along the bottom, Genie in the middle</span><div class="tds-nav">${[["Home", "home"], ["Orders", "box"], ["Genie", "spark"], ["Finance", "wallet"], ["Stock", "inv"]].map(([l, ic], i) => `<span class="${i ? "" : "on"}${i === 2 ? " gx" : ""}">${tgIc(ic)}<em>${l}</em></span>`).join("")}</div></div>
         </div></section>
         <section class="tds-sec tds-foot"><div><span class="tds-l">Icons</span><div class="tds-ics">${["home", "box", "inv", "doc", "wallet", "spark", "mic", "bell", "search", "call", "chat", "alert", "clock", "cam", "check", "plus"].map(tgIc).join("")}</div></div>
           <div><span class="tds-l">Radius</span><div class="tds-rad">${[["6", "Status"], ["12", "Tiles, fields"], ["18", "Cards"], ["22", "Header, nav"], ["999", "Pills"]].map(([r, l]) => `<span><i style="border-top-left-radius:${Math.min(+r, 28)}px"></i><b class="mono">${r === "999" ? "Pill" : r}</b><em>${l}</em></span>`).join("")}</div></div></section>
@@ -1703,8 +1957,8 @@
     // A shelf of the range: pick a product and its label wraps the tin
     if (b.type === "shelf") { const N = 30;
       return `<div class="blk wide"><div class="wrap">${head}<div class="shelf-b">
-        <div class="tin-scene" data-tin="${esc(b.items[0].src)}" role="img" aria-label="A tin wearing the selected label. Drag to turn it."><div class="tin" style="--N:${N};--ar:${esc(b.items[0].ar || "1.6")}">${Array.from({ length: N }, (_, i) => `<i style="--i:${i}"></i>`).join("")}<b class="tin-lid"${b.lid ? ` style="--lid:url('${esc(new URL(b.lid, document.baseURI).href)}')"` : ""}></b><b class="tin-base"></b></div><i class="tin-shadow"></i></div>
-        <div class="shelf"><span class="label">${esc(b.pick || "Pick a label")}</span><div class="shelf-row">${b.items.map((x, i) => `<button type="button" class="sh-i${i ? "" : " on"}" data-label="${esc(x.src)}" aria-pressed="${!i}"><img src="${esc(x.src)}" alt="" loading="lazy"><span>${esc(x.name)}</span></button>`).join("")}</div>${b.caption ? `<p class="blk-cap">${esc(b.caption)}</p>` : ""}</div>
+        <div class="tin-scene jar-scene" data-tin="${esc(b.items[0].src)}" data-ar="${esc(b.items[0].ar || "1.6")}" role="img" aria-label="A clear jar of masala cashews wearing the selected label. Drag in any direction to turn it."><div class="tin jar" style="--N:${N};--ar:${esc(b.items[0].ar || "1.6")};--jfill:url('${new URL(b.items[0].fill || "assets/img/projects/packaging/cashews.webp", document.baseURI).href}')">${Array.from({ length: N }, (_, i) => `<i style="--i:${i}"></i>`).join("")}<span class="jar-cap">${Array.from({ length: N }, (_, i) => `<i style="--i:${i}"></i>`).join("")}</span><b class="tin-lid"></b><b class="tin-base"></b></div><i class="jar-gloss" aria-hidden="true"></i><i class="tin-shadow"></i></div>
+        <div class="shelf"><span class="label">${esc(b.pick || "Pick a label")}</span><div class="shelf-row">${b.items.map((x, i) => `<button type="button" class="sh-i${i ? "" : " on"}" data-label="${esc(x.src)}" data-ar="${esc(x.ar || "1.6")}" data-fill="${esc(x.fill || "assets/img/projects/packaging/cashews.webp")}" aria-pressed="${!i}"><img src="${esc(x.src)}" alt="" loading="lazy"><span>${esc(x.name)}</span></button>`).join("")}</div>${b.caption ? `<p class="blk-cap">${esc(b.caption)}</p>` : ""}</div>
       </div></div></div>`; }
     // A note from the write-up, placed between pictures so the story and the visuals arrive together
     if (b.type === "note") { const e = ((S.entries || {})[p.id] || [])[b.entry]; if (!e) return "";
@@ -1725,8 +1979,13 @@
       </div></div></div>`;
     }
     // A 360° frame you can look around, with the zones the film was blocked in
+    // Several 360° frames at once, each one you can look around
+    if (b.type === "panos") return `<div class="blk wide"><div class="wrap">${head}<div class="panos n${b.items.length}">${b.items.map((x) => `<figure class="pano" data-reveal><div class="pano-view sph" data-pano="140" data-sphere="${esc(x.src)}" tabindex="0" role="slider" aria-label="Look around: ${esc(x.caption)}" aria-valuemin="-180" aria-valuemax="180" aria-valuenow="0" style="background-image:url('${esc(x.src)}')">
+          <span class="pano-hint mono">Drag to look around</span><span class="pano-zone mono">Content zone · 0°</span>
+          <svg class="pano-dial" viewBox="-32 -32 64 64" aria-hidden="true"><circle r="28" class="pd-ring"/><path class="pd-z per" d="M0 0L26.3 -9.6A28 28 0 0 1 27 7.2Z"/><path class="pd-z per" d="M0 0L-26.3 -9.6A28 28 0 0 0 -27 7.2Z"/><path class="pd-z cur" d="M0 0L27 7.2A28 28 0 0 1 -27 7.2Z"/><path class="pd-view" d="M0 0L-20 -20A28 28 0 0 1 20 -20Z"/></svg>
+        </div><figcaption>${esc(x.caption)}</figcaption></figure>`).join("")}</div>${b.caption ? `<p class="blk-cap">${esc(b.caption)}</p>` : ""}</div></div>`;
     if (b.type === "pano") return `<div class="blk wide"><div class="wrap">${head}<figure class="pano" data-reveal>
-        <div class="pano-view" data-pano="${esc(b.fov || 140)}" tabindex="0" role="slider" aria-label="Look around the 360° frame" aria-valuemin="-180" aria-valuemax="180" aria-valuenow="0" style="background-image:url('${esc(b.src)}')">
+        <div class="pano-view${b.sphere ? " sph" : ""}" data-pano="${esc(b.fov || 140)}"${b.sphere ? ` data-sphere="${esc(b.src)}"` : ""} tabindex="0" role="slider" aria-label="Look around the 360° frame" aria-valuemin="-180" aria-valuemax="180" aria-valuenow="0" style="background-image:url('${esc(b.src)}')">
           <span class="pano-hint mono">Drag to look around</span><span class="pano-zone mono">Content zone · 0°</span>
           <svg class="pano-dial" viewBox="-32 -32 64 64" aria-hidden="true"><circle r="28" class="pd-ring"/><path class="pd-z per" d="M0 0L26.3 -9.6A28 28 0 0 1 27 7.2Z"/><path class="pd-z per" d="M0 0L-26.3 -9.6A28 28 0 0 0 -27 7.2Z"/><path class="pd-z cur" d="M0 0L27 7.2A28 28 0 0 1 -27 7.2Z"/><path class="pd-view" d="M0 0L-20 -20A28 28 0 0 1 20 -20Z"/></svg>
         </div>${b.caption ? `<figcaption>${esc(b.caption)}</figcaption>` : ""}</figure></div></div>`;
@@ -1783,8 +2042,8 @@
         <a class="proto-frame proto-out" href="${esc(l.href)}" target="_blank" rel="noopener"><div class="proto-cover">${p.hero || p.cover ? `<img src="${esc(p.hero || p.cover)}" alt="" loading="lazy">` : ""}<span class="proto-cta"><span class="btn">Open the prototype ↗</span><span class="mono">Opens in Figma</span></span></div></a></section>`; }
     if (!p.figma) return "";
     const f = typeof p.figma === "string" ? { url: p.figma } : p.figma;
-    return `<section class="section wrap proto" id="sec-prototype" aria-labelledby="pr-h"><div class="section-head" data-reveal><div><span class="label">Live prototype</span><h2 id="pr-h">${esc(f.title || "Try it yourself.")}</h2></div><a class="more" href="${esc(f.url)}" target="_blank" rel="noopener">Open in Figma ↗</a></div>
-      <div class="proto-frame${f.ratio === "phone" ? " phone" : ""}" data-figma="${esc(f.url)}"><div class="proto-cover">${p.cover ? `<img src="${esc(p.cover)}" alt="" loading="lazy">` : ""}
+    return `<section class="section wrap proto" id="sec-prototype" aria-labelledby="pr-h"><div class="section-head" data-reveal><div><span class="label">Live prototype</span><h2 id="pr-h">${esc(f.title || "Try it yourself.")}</h2></div><a class="more" href="${esc(f.open || f.url)}" target="_blank" rel="noopener">Open in Figma ↗</a></div>
+      <div class="proto-frame${f.ratio === "phone" ? " phone" : ""}" data-figma="${esc(f.url)}"${f.open ? ` data-open="${esc(f.open)}"` : ""}><div class="proto-cover">${p.cover ? `<img src="${esc(p.cover)}" alt="" loading="lazy">` : ""}
         <span class="proto-cta"><button type="button" class="btn" data-proto>Load the live prototype</button><span class="mono">Runs from Figma · takes a few seconds</span></span></div></div></section>`;
   }
   const titleOf = (p, style = "") => p.wordmark ? `<h1 class="wm-h"${style}><img src="${esc(p.wordmark)}" alt="${esc(p.title)}"></h1>` : `<h1${style}>${esc(p.title)}</h1>`;
@@ -1894,7 +2153,7 @@
     const locs = c.locations || [];
     return `<main id="main" class="rv" data-rv>
       <section class="rv-gate" data-rv-gate aria-label="${esc(p.title)}">
-        <div class="rv-bg">${`<video class="rv-v on" src="${RV}gate.mp4" poster="${RV}gate.webp" muted loop playsinline autoplay></video>`}</div>
+        <div class="rv-bg">${`<video class="rv-v on" src="${RV}gate.mp4" poster="${RV}gate.webp" muted loop playsinline autoplay></video>`}<video class="rv-v rv-tv" data-rv-tv data-tsrc="${RV}trailer.mp4" muted playsinline preload="none"></video></div>
         <div class="rv-fog" aria-hidden="true"></div>
         <div class="rv-leaves" aria-hidden="true"><span class="rv-leaf l"><i class="rv-sign">No weapons<br>allowed</i></span><span class="rv-leaf r"></span></div>
         <div class="rv-arms" aria-hidden="true"><span class="rv-arm rk">${rvKatana}</span><span class="rv-arm ra">${rvAxe}</span></div>
@@ -1905,19 +2164,13 @@
         </div>
         <button type="button" class="rv-replay" data-rv-replay>Open the gates again</button>
         <a class="rv-down" href="#p-${p.id}" data-rv-down>Enter the park<i aria-hidden="true"></i></a>
-        <button type="button" class="rv-trl" data-rv-trailer><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7.5-4.5z"/></svg>Watch the trailer</button>
+        <div class="rv-tctl" data-rv-tctl><span class="rv-tnow"><i aria-hidden="true"></i>Now playing · Official trailer</span><button type="button" class="rv-trl" data-rv-sound aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h3l4-3v10l-4-3H2z"/><path class="w" d="M11.5 5.5a3.5 3.5 0 0 1 0 5M13.5 3.5a6.5 6.5 0 0 1 0 9" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span>Sound on</span></button><button type="button" class="rv-skip" data-rv-skip>Skip</button><span class="rv-tbar" aria-hidden="true"><i></i></span></div>
         <div class="rv-flash" aria-hidden="true"></div>
       </section>
 
-      <section class="rv-watch wrap" id="rv-watch" aria-label="Trailer and gameplay" data-rv-watch>
-        ${[["trailer", "Official trailer", c.trailerYt, `${RV}trailer.mp4`, `${RV}trailer.webp`, "0:57"], ["gameplay", "Gameplay walkthrough", c.gameplayYt, c.gameplay, `${RV}arena.webp`, ""]].map(([k, label, yt, mp4, poster, len], i) => `
-        <figure class="rv-film rv-f-${k}" data-reveal>
-          <figcaption class="rv-fhead"><span class="rv-k">${pad2(i + 1)} · ${k === "trailer" ? "Watch" : "Play"}</span><b>${esc(label)}</b>${len ? `<em>${len}</em>` : ""}</figcaption>
-          <div class="rv-screen">${yt ? `<button type="button" class="rv-yt" data-rv-yt="${esc(yt)}" aria-label="Play ${esc(label)}"><img src="https://i.ytimg.com/vi/${esc(yt)}/maxresdefault.jpg" alt="" loading="lazy" onerror="this.src='${esc(poster)}'"><span class="rv-play" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M3 1.5v9l7.5-4.5z"/></svg></span></button>`
-            : mp4 ? `<video class="rv-pv" src="${esc(mp4)}" poster="${esc(poster)}" controls playsinline preload="metadata"></video>`
-            : `<div class="rv-pv-soon"><img src="${esc(poster)}" alt=""><span><b>${esc(label)}</b>Coming to YouTube.</span></div>`}</div>
-        </figure>`).join("")}
-      </section>
+      <a class="rv-glimpse" href="https://www.youtube.com/watch?v=${esc(c.gameplayYt || "")}" target="_blank" rel="noopener" data-reveal>
+        <span class="rv-g-rec" aria-hidden="true"></span><span class="rv-g-k">Gameplay glimpse</span><b>See it played, in the headset.</b><span class="rv-g-go">Watch on YouTube<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9L9 3M4 3h5v5"/></svg></span>
+      </a>
 
       <section class="rv-brief wrap" aria-label="Mission">
         <div class="rv-hud"><span class="rv-hud-k">Mission briefing</span>${c.tldr.map((t, i) => `<div class="rv-obj" data-reveal style="--i:${i}"><b>${esc(["The problem", "The plan", "Cleared"][i] || t.label)}</b><p>${esc(t.text)}</p></div>`).join("")}</div>
@@ -1957,7 +2210,7 @@
           <div class="rv-hands" data-rv-hands aria-label="Two hands holding Quest controllers; the left becomes the axe, the right becomes the katana" role="img">
             ${["l", "r"].map((k) => `<div class="rv-hand ${k}">
               <span class="rv-held"><img class="rv-ctl" src="${RVI}ctl-${k}.webp" alt=""><img class="rv-wpn" src="${RVI}${k === "l" ? "axe" : "katana"}.webp" alt=""><i class="rv-burst"></i></span>
-              <svg class="rv-palm" viewBox="0 0 200 260"><path d="M40 250 C 36 200, 30 160, 44 130 L 60 96 C 66 84, 82 86, 82 100 L 80 120 L 92 70 C 96 56, 114 58, 114 72 L 110 112 L 124 74 C 128 60, 146 62, 146 76 L 138 120 L 152 98 C 158 86, 176 90, 172 106 L 158 152 C 150 182, 150 210, 156 250 Z"/></svg>
+              <img class="rv-palm" src="${RVI}hand.webp" alt="" loading="lazy" decoding="async">
               <span class="rv-btn">${k === "l" ? "X" : "A"}</span></div>`).join("")}
           </div>
           <div class="rv-wstat"><span><b>Axe</b> heavy · slow · hits harder</span><span><b>Katana</b> light · fast · reaches further</span></div>
@@ -1977,12 +2230,31 @@
         <div class="rv-monitor" data-reveal><img src="${RVI}ui.webp" alt="Start menu and the controls screen" loading="lazy"></div>
       </section>
 
+      <section class="rv-watch wrap" id="rv-watch" aria-label="Trailer and gameplay" data-rv-watch>
+        <div class="rv-h"><span class="rv-slash">The films</span><h2>Trailer, then the walkthrough.</h2></div>
+        ${[["trailer", "Official trailer", c.trailerYt, `${RV}trailer.mp4`, `${RV}trailer.webp`, "0:57"], ["gameplay", "Gameplay walkthrough", c.gameplayYt, c.gameplay, `${RV}arena.webp`, ""]].map(([k, label, yt, mp4, poster, len], i) => `
+        <figure class="rv-film rv-f-${k}" data-reveal>
+          <figcaption class="rv-fhead"><span class="rv-k">${pad2(i + 1)} · ${k === "trailer" ? "Watch" : "Play"}</span><b>${esc(label)}</b>${len ? `<em>${len}</em>` : ""}</figcaption>
+          <div class="rv-screen">${yt ? `<button type="button" class="rv-yt" data-rv-yt="${esc(yt)}" aria-label="Play ${esc(label)}"><img src="https://i.ytimg.com/vi/${esc(yt)}/maxresdefault.jpg" alt="" loading="lazy" onload="if(this.naturalWidth<200&&!this.dataset.f){this.dataset.f=1;this.src='https://i.ytimg.com/vi/${esc(yt)}/hqdefault.jpg'}" onerror="if(!this.dataset.e){this.dataset.e=1;this.src='${esc(poster)}'}"><span class="rv-play" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M3 1.5v9l7.5-4.5z"/></svg></span></button>`
+            : mp4 ? `<video class="rv-pv" src="${esc(mp4)}" poster="${esc(poster)}" controls playsinline preload="metadata"></video>`
+            : `<div class="rv-pv-soon"><img src="${esc(poster)}" alt=""><span><b>${esc(label)}</b>Coming to YouTube.</span></div>`}</div>
+        </figure>`).join("")}
+      </section>
+
+
       <section class="rv-end" aria-label="Credits">
         <div class="rv-bg">${rvVid("title", "rv-full")}</div><div class="rv-shade"></div>
-        <div class="rv-roll" data-reveal>
-          <span class="rv-k">Chapter 1 · cleared</span>
-          ${[["Game design and development", p.role ? "Srijith D Raj" : ""], ["Made at", p.context], ["Year", p.year], ["Team", p.team], ["Built with", p.tools], ["Status", p.status]].filter(([, v]) => v).map(([k, v]) => `<div class="rv-cr"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join("")}
-          <div class="rv-acts">${actions(p)}</div>
+        <div class="rv-end-in wrap">
+          <div class="rv-clear" data-reveal>
+            <span class="rv-stamp">Chapter 1<b>Cleared</b></span>
+            <h2>Thanks for playing.</h2>
+            <p>${esc(c.headline)}</p>
+            <div class="rv-acts"><button type="button" class="btn rv-again" data-rv-again>Play the intro again</button></div>
+          </div>
+          <div class="rv-credits" data-reveal aria-label="Credits">
+            <div class="rv-cr-h"><img src="${RVI}logo.webp" alt="Reven" loading="lazy"><span>SDR Studios</span></div>
+            <dl class="rv-cr-list">${[["Made by", S.owner.name], ["Role", p.role], ["Team", p.team], ["Made at", p.context], ["Year", p.year], ["Built with", p.tools], ["Status", p.status]].filter(([, v]) => v).map(([k, v]) => `<div class="rv-cr"><dt>${esc(k)}</dt><i aria-hidden="true"></i><dd>${esc(v)}</dd></div>`).join("")}</dl>
+          </div>
         </div>
       </section>
       <div style="margin-top:0">${pager(p)}</div>
@@ -1991,9 +2263,22 @@
   function revenFx() {
     const root = $("[data-rv]"); if (!root) return;
     const gate = $("[data-rv-gate]", root);
-    const play = () => { gate.classList.remove("open"); void gate.offsetWidth; requestAnimationFrame(() => gate.classList.add("open")); };
+    // After the gate intro, the trailer takes over the hero: muted until asked, with a skip and a progress line
+    const tv = $("[data-rv-tv]", gate), snd = $("[data-rv-sound]", gate), tbar = $(".rv-tbar i", gate); let tvT = 0, gateSeen = true;
+    const stopTv = () => { clearTimeout(tvT); gate.classList.remove("trl-on"); if (tv) tv.pause(); };
+    const startTv = () => { if (!tv || reduced) return; if (!tv.src) tv.src = tv.dataset.tsrc; try { tv.currentTime = 0; } catch (e) {} gate.classList.add("trl-on"); if (gateSeen) tv.play().catch(() => gate.classList.remove("trl-on")); };
+    if (tv) {
+      tv.addEventListener("timeupdate", () => { if (tbar && tv.duration) tbar.style.width = (tv.currentTime / tv.duration * 100) + "%"; });
+      tv.addEventListener("ended", () => { stopTv(); tv.muted = true; snd && (snd.setAttribute("aria-pressed", "false"), $("span", snd).textContent = "Sound on"); });
+      snd && snd.addEventListener("click", () => { tv.muted = !tv.muted; snd.setAttribute("aria-pressed", String(!tv.muted)); $("span", snd).textContent = tv.muted ? "Sound on" : "Mute"; if (tv.paused) tv.play().catch(() => {}); haptic("tick"); });
+      const sk = $("[data-rv-skip]", gate); sk && sk.addEventListener("click", () => { stopTv(); haptic("tick"); });
+      if ("IntersectionObserver" in window) { const gio = new IntersectionObserver(([e]) => { gateSeen = e.isIntersecting; if (!gate.classList.contains("trl-on")) return; if (gateSeen) tv.play().catch(() => {}); else tv.pause(); }, { threshold: .25 }); gio.observe(gate); cleanup.push(() => gio.disconnect()); }
+      cleanup.push(() => { clearTimeout(tvT); tv.pause(); tv.removeAttribute("src"); });
+    }
+    const play = () => { stopTv(); gate.classList.remove("open"); void gate.offsetWidth; requestAnimationFrame(() => gate.classList.add("open")); tvT = setTimeout(startTv, 3900); };
     if (reduced) gate.classList.add("open", "still"); else setTimeout(play, 250);
     const rp = $("[data-rv-replay]", root); rp && rp.addEventListener("click", () => { haptic("tick"); play(); });
+    const ag = $("[data-rv-again]", root); ag && ag.addEventListener("click", () => { goTo(0); setTimeout(play, 700); });
     const dn = $("[data-rv-down]", root); dn && dn.addEventListener("click", (e) => { e.preventDefault(); goTo($(".rv-brief", root)); });
     // clips load and play only while on screen
     const vs = $$("video[data-src]", root);
@@ -2004,7 +2289,6 @@
     // Each film plays in its own screen: a YouTube embed where the host allows it, YouTube itself where it doesn't
     const playYt = (b) => { const id = b.dataset.rvYt; if (EMBED_OK) b.outerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0&modestbranding=1" title="${esc(b.getAttribute("aria-label") || "Video")}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`; else window.open(`https://www.youtube.com/watch?v=${id}`, "_blank", "noopener"); haptic("press"); };
     $$("[data-rv-yt]", root).forEach((b) => b.addEventListener("click", () => playYt(b)));
-    const trl = $("[data-rv-trailer]", root); trl && trl.addEventListener("click", () => { const w = $(".rv-f-trailer", root); goTo(w); setTimeout(() => { const b = $("[data-rv-yt]", w), v = $("video", w); if (b) playYt(b); else if (v) v.play().catch(() => {}); }, 700); });
     const hands = $("[data-rv-hands]", root);
     if (hands && "IntersectionObserver" in window) { let t1, t2; const cycle = () => { hands.classList.remove("armed"); t1 = setTimeout(() => hands.classList.add("armed"), 1600); t2 = setTimeout(cycle, 6400); };
       const hio = new IntersectionObserver(([e]) => { clearTimeout(t1); clearTimeout(t2); if (e.isIntersecting) { hands.classList.add("up"); if (!reduced) cycle(); else hands.classList.add("armed"); } else hands.classList.remove("up", "armed"); }, { threshold: .35 });
@@ -2128,7 +2412,7 @@
   }
   function caseStudy(p, c) {
     const st = styleOf(p, c), kind = c.kind || (st === "slate" ? "film" : kindOf(p)), nS = c.sections.length;
-    const secs = [["overview", c.sections.some((s) => (s.nav || s.kicker) === "Overview") ? "Intro" : "Overview"], ...c.sections.map((s) => [s.key, s.nav || s.kicker]), ...(autoConcl(c) ? [["conclusion", "Conclusion"]] : []), ...(c.iterations ? [["iterations", "Iterations"]] : []), ...(c.finale ? [["final", "Outcome"]] : []), ...(c.steps ? [["walkthrough", "Walkthrough"]] : []), ...(c.specs ? [["specs", c.specsTitle ? "Credits" : "Specs"]] : [])];
+    const secs = [["overview", c.sections.some((s) => (s.nav || s.kicker) === "Overview") ? "Intro" : "Overview"], ...c.sections.map((s) => [s.key, s.nav || s.kicker]), ...(autoConcl(c) ? [["conclusion", "Conclusion"]] : []), ...(c.iterations ? [["iterations", "Iterations"]] : []), ...(c.finale ? [["final", "Outcome"]] : []), ...(c.steps ? [["walkthrough", "Walkthrough"]] : []), ...(c.specs && c.specsTitle ? [["specs", "Credits"]] : [])];
     if (p.figma) secs.splice(1, 0, ["prototype", "Prototype"]);
     const mode = store.get("mode", "read");
     const opener = (o) => o ? (Array.isArray(o) ? o : [o]).map((b) => block(b, p)).join("") : "";
@@ -2137,13 +2421,14 @@
         <span class="name">${esc(p.title)}</span>
         <nav class="secs" aria-label="Sections">${secs.map(([k, l]) => `<a href="#p-${p.id}" data-jump="${k}">${esc(l)}</a>`).join("")}</nav>
         <div class="mode" role="group" aria-label="Reading mode"><button type="button" data-mode="skim" aria-pressed="${mode === "skim"}">Skim</button><button type="button" data-mode="read" aria-pressed="${mode === "read"}">Read</button></div>
+        <button type="button" class="ln-top" data-top aria-label="Back to the top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
         <span class="progress" id="progress"></span>
       </div></div>
 
       ${st === "slate" ? filmHero(p, c) : `<section class="wrap cs-hero${c.laptop ? " cs-mbp" : ""}" id="sec-overview">
         <div class="eyebrow"><span class="mono" style="color:var(--blue-ink)">${esc(p.discipline)}</span><span class="mono muted">${esc(p.acc)}</span>${p.readMins ? `<span class="mono muted">${p.readMins} min read</span>` : ""}${/^In (progress|development)$/.test(p.status || "") ? `<span class="chip blue">${esc(p.status)}</span>` : ""}</div>
         ${titleOf(p)}
-        <p class="lead">${esc(c.subhead)}</p>
+        <p class="lead">${esc(c.subhead)}</p>${c.heroMeta ? `<p class="cs-hero-meta mono">${esc(c.heroMeta)}</p>` : ""}
         ${actions(p)}
         ${c.heroFilm ? heroFilm(c.heroFilm, p) : c.heroCut ? `<div class="cs-hero-cut"><img src="${esc(c.heroCut)}" alt="${esc(p.title)} on a phone" decoding="async"></div>` : c.laptop ? mbp(c.laptop, p) : `<div class="cs-hero-media">${cover(p, { src: p.hero || p.cover, label: "Hero image to come", natural: true })}</div>`}
       </section>
@@ -2154,7 +2439,7 @@
       </section>`}
       ${c.numbers ? `<section class="wrap" aria-label="In numbers"><div class="numbers">${c.numbers.map((n) => `<div data-reveal><span class="num" data-to="${esc(n.n)}">${esc(n.n)}</span><span class="muted">${esc(n.l)}</span></div>`).join("")}</div>
         ${p.confidential ? `<p class="notice" style="margin-top:24px">This is current client work. Screens appear only where they're cleared for public use; ask me for a walkthrough.</p>` : ""}</section>` : ""}
-      ${protoBlock(p)}
+      ${c.protoEnd ? "" : protoBlock(p)}
 
       ${c.hlFlow ? `<section class="wrap hlf-sec" aria-labelledby="hl-h"><h2 id="hl-h" class="label">Highlights</h2>
         <ol class="hlf">${c.hlFlow.map((h, i) => `<li class="hlf-n" data-reveal style="--i:${i}"><span class="hlf-ic">${tgi(h.ic)}</span><span class="mono hlf-k">${pad2(i + 1)} · ${esc(h.k)}</span><p>${esc(h.t)}</p></li>`).join("")}</ol>
@@ -2166,23 +2451,27 @@
 
       <div class="story">
         ${c.sections.map((s, si) => { const used = st === "level" && secImg(s); const blocks = (s.blocks || []).filter((b, k) => !(used && !s.image && k === (s.blocks || []).findIndex((x) => x.type === "images") && b.items.length === 1));
-          return `${actBand(s.act)}${secHead(s, si, nS, p, c)}${(s.show || []).map((b) => block(b, p)).join("")}${used && s.image ? "" : figure(s.image || s.figure, p)}${blocks.map((b) => block(b, p)).join("")}${s.still ? `<figure class="still wide" data-reveal><img src="${esc(s.still.src)}" alt="${esc(s.still.caption || "")}" loading="lazy"><figcaption class="mono">${esc(s.still.caption || "")}</figcaption></figure>` : ""}`; }).join("")}
+          const inner = `${secHead(s, si, nS, p, c)}${(s.show || []).map((b) => block(b, p)).join("")}${used && s.image ? "" : figure(s.image || s.figure, p)}${blocks.map((b) => block(b, p)).join("")}${s.still ? `<figure class="still wide" data-reveal><img src="${esc(s.still.src)}" alt="${esc(s.still.caption || "")}" loading="lazy"><figcaption class="mono">${esc(s.still.caption || "")}</figcaption></figure>` : ""}`;
+          // A section can sit on its own coloured band (s.band), like the pages of the original project file
+          return `${actBand(s.act)}${s.band ? `<div class="sxg story" data-band="${esc(s.band)}">${inner}</div>` : inner}`; }).join("")}
         ${!c.sections.length ? `<section class="story-sec"><p class="notice">The full write-up for ${esc(p.title)} is on its way.</p></section>` : ""}
+        ${c.protoEnd ? protoBlock(p) : ""}
         ${autoConcl(c) ? conclusionBlock(p, c, nS, nS + 1) : ""}
         ${c.iterations ? secHead({ key: "iterations", kicker: "Iterations", title: c.iterationsTitle || "What each version taught us.", paras: [], phase: c.iterationsPhase }, nS, nS + 1, p, c) : ""}
       </div>
 
       ${c.iterations ? `<section class="section wrap iters-sec" aria-label="Iterations">
-        <ol class="iters${c.iterations.some((it) => it.img) ? " with-img" : ""}">${c.iterations.map((it, i) => `<li class="iter" data-reveal>${it.img ? `<div class="iter-img"><img src="${esc(it.img)}" alt="${esc(it.title)}" loading="lazy">${(it.more || []).map((m) => `<img src="${esc(m)}" alt="" loading="lazy">`).join("")}</div>` : ""}<div class="iter-txt"><span class="mono" style="color:var(--blue-ink)">${String(i + 1).padStart(2, "0")}</span><h3>${esc(it.title)}</h3><p>${esc(it.text)}</p>
-          <div class="pc"><div><span class="label">Worked</span><ul>${it.pros.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div><div><span class="label">Didn't</span><ul>${it.cons.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div></div></div></li>`).join("")}</ol>
+        ${((items) => { const one = (it, i) => `<li class="iter" data-reveal style="--col:${i % 2 + 1}">${it.img ? `<div class="iter-img"><img src="${esc(it.img)}" alt="${esc(it.title)}" loading="lazy">${(it.more || []).map((m) => `<img src="${esc(m)}" alt="" loading="lazy">`).join("")}</div>` : ""}<div class="iter-txt"><span class="mono" style="color:var(--blue-ink)">${String(i + 1).padStart(2, "0")}</span><h3>${esc(it.title)}</h3><p>${esc(it.text)}</p>
+          <div class="pc"><div><span class="label">Worked</span><ul>${it.pros.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div><div><span class="label">Didn't</span><ul>${it.cons.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div></div></div></li>`;
+          return c.iterations.some((it) => it.img) ? `<div class="iters with-img cols2"><ol class="iter-col" start="1">${items.map((it, i) => i % 2 ? "" : one(it, i)).join("")}</ol><ol class="iter-col">${items.map((it, i) => i % 2 ? one(it, i) : "").join("")}</ol></div>` : `<ol class="iters">${items.map(one).join("")}</ol>`; })(c.iterations)}
       </section>` : ""}
 
-      ${c.finale ? `<section class="section wrap finale" id="sec-final" aria-labelledby="fn-h"><span class="label">Outcome</span><h2 id="fn-h">${esc(c.finale.title)}.</h2><p class="lead">${esc(c.finale.text)}</p>${c.finale.image ? `<img src="${esc(c.finale.image)}" alt="Sketches of the final concept" loading="lazy">` : ""}</section>` : ""}
+      ${c.finale ? `<section class="section wrap finale" id="sec-final" aria-labelledby="fn-h"><span class="label">Outcome</span><h2 id="fn-h">${esc(c.finale.title)}${c.finale.sub ? "" : "."}</h2>${c.finale.sub ? `<p class="fn-sub">${esc(c.finale.sub)}</p>` : ""}${c.finale.image ? `<img src="${esc(c.finale.image)}" alt="Sketches of the final concept" loading="lazy">` : ""}<p class="lead">${esc(c.finale.text).replace(/~~(.+?)~~/g, "<s>$1</s>").replace(/\*(.+?)\*/g, "<em>$1</em>")}</p></section>` : ""}
 
       ${c.steps ? `<section class="section" id="sec-walkthrough" aria-labelledby="wt-h"><div class="wrap"><div class="section-head"><div><span class="label">Walkthrough</span><h2 id="wt-h">${esc(c.stepsTitle || "One update, step by step.")}</h2></div></div></div>
         ${block({ type: "story", device: c.device || "phone", steps: c.steps.map((x) => ({ title: x.title, text: x.caption, img: x.img || "" })) }, p)}</section>` : ""}
 
-      ${c.specs ? `<section class="section wrap" id="sec-specs" aria-labelledby="sp-h"><div class="section-head"><div><span class="label">${c.specsTitle ? "Credits" : "Specs"}</span><h2 id="sp-h">${esc(c.specsTitle || "What's in it.")}</h2></div></div>
+      ${c.specs && c.specsTitle ? `<section class="section wrap" id="sec-specs" aria-labelledby="sp-h"><div class="section-head"><div><span class="label">${c.specsTitle ? "Credits" : "Specs"}</span><h2 id="sp-h">${esc(c.specsTitle || "What's in it.")}</h2></div></div>
         <div class="specs">${c.specs.map((g) => `<div class="spec-group"><h3>${esc(g.group)}</h3><div>${g.rows.map((r) => `<div class="spec-row"><span class="muted">${esc(r.label)}</span><span>${esc(r.detail)}</span></div>`).join("")}</div></div>`).join("")}</div>
       </section>` : ""}
 
@@ -2196,7 +2485,93 @@
     if (!p.gallery || !p.gallery.length) return "";
     return `<section class="section wrap" aria-label="Gallery" style="padding-top:24px"><div class="gallery">${p.gallery.map((g) => `<figure data-reveal${g.full ? ' class="full"' : g.natural ? ' class="nat"' : ""}><img src="${esc(g.src)}" alt="${esc(g.caption || p.title)}" loading="lazy"><figcaption>${esc(g.caption || "")}</figcaption></figure>`).join("")}</div></section>`;
   }
+  /* Akai Tsuki no Miyako: one visual piece. The trailer and the walkthrough run behind it (YouTube, muted, where the
+     host allows embeds; slow-moving renders elsewhere), the tale plays line by line, then the paintings, then the city. */
+  const AK = "assets/img/projects/akai-tsuki/";
+  function akBg(id, start, img) { return `<div class="ak-bg" data-ak-bg data-yt="${esc(id || "")}" data-start="${start || 0}"><img class="ak-kb" src="${AK}${img}.webp" alt="" loading="lazy" decoding="async"></div>`; }
+  function akaiPage(p) {
+    const a = p.ak || {}, ent = S.entries[p.id] || [], E = (t) => (ent.find((x) => x.title === t) || {}).text || "";
+    const [trl, walk] = (p.videos || []).map((v) => v.id);
+    const shot = (x, cls = "") => `<figure class="ak-shot ${cls}" data-reveal><img class="lb-able" src="${AK}${x[0]}.webp" alt="${esc(x[1])}" loading="lazy" decoding="async"><figcaption>${esc(x[1])}</figcaption></figure>`;
+    return `<main id="main" class="ak" data-ak>
+      <section class="ak-hero" aria-label="${esc(p.title)}">
+        ${akBg(trl, 0, "shot-20")}<div class="ak-veil"></div><i class="ak-moon" aria-hidden="true"></i>
+        <span class="ak-tate" aria-hidden="true">赤月の都</span>
+        <div class="ak-hero-in">
+          <span class="ak-k">${esc(p.kindLabel || "Environment design")} · ${esc(p.year)} · ${esc(p.context)}</span>
+          <h1 class="ak-mark"><img src="${esc(p.wordmark)}" alt="${esc(p.title)}"></h1>
+          <p class="ak-sub">${esc(p.summary)}</p>
+          <div class="ak-cta"><button type="button" class="ak-btn" data-ak-go="trailer"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7.5-4.5z"/></svg>Watch the trailer</button><button type="button" class="ak-btn ghost" data-ak-go="walk">Walk the city · 3:42</button></div>
+        </div>
+        <span class="ak-cue" aria-hidden="true"><i></i></span>
+      </section>
+
+      <section class="ak-tale" data-ak-tale style="--n:${(a.tale || []).length}" aria-label="The tale">
+        <div class="ak-pin">${akBg(walk, 20, "shot-01")}<div class="ak-veil dark"></div>
+          <span class="ak-chip">The tale</span>
+          <div class="ak-lines">${(a.tale || []).map((l, i) => `<p class="ak-line${i ? "" : " on"}" data-i="${i}"><span class="ak-ln">${["壱", "弐", "参", "肆", "伍", "陸"][i] || i + 1}</span>${esc(l)}</p>`).join("")}</div>
+          <div class="ak-prog" aria-hidden="true"><i></i></div>
+        </div>
+      </section>
+
+      <section class="ak-paint wrap" aria-label="Concept art">
+        <div class="ak-h" data-reveal><span class="ak-k">Concept art</span><h2>The moon was painted before anything was built.</h2><p>${esc(a.paintText || "")}</p></div>
+        <div class="ak-wide2">${(a.conceptsWide || []).map((x) => shot(x, "paint")).join("")}</div>
+        <div class="ak-row5">${(a.concepts || []).map((x) => shot(x, "paint sq")).join("")}</div>
+      </section>
+
+      <section class="ak-rules" aria-label="The world's rules">
+        ${akBg(walk, 95, "render-palace")}<div class="ak-veil dark"></div>
+        <div class="wrap ak-rules-in">
+          <div class="ak-h" data-reveal><span class="ak-k">The world's rules</span><h2>Four rules the city keeps.</h2></div>
+          <div class="ak-rule-grid">${[["Architecture", "Architectural style", '<path d="M4 20h16M6 20V11M18 20V11M3 11h18M5 11l2-4h10l2 4M8 7l1-3h6l1 3"/>'], ["Materials", "Environmental materials", '<path d="M4 8l8-4 8 4-8 4z"/><path d="M4 12l8 4 8-4M4 16l8 4 8-4"/>'], ["Light and colour", "Visual tone", '<circle cx="12" cy="12" r="5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>'], ["Sound", "Sound and atmosphere", '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>']].map(([t, k, ic], i) => `<article class="ak-rule" data-reveal style="--i:${i}"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg><h3>${esc(t)}</h3><p>${esc(E(k))}</p></article>`).join("")}</div>
+          <div class="ak-cmp" data-reveal>${block({ type: "compare", title: "The same street, painted, then built.", ar: "1276 / 694", before: { src: AK + "concept-street.webp", label: "Painting" }, after: { src: AK + "render-street.webp", label: "Render" } }, p)}</div>
+        </div>
+      </section>
+
+      <section class="ak-city" aria-label="The city, built">
+        <div class="wrap"><div class="ak-h" data-reveal><span class="ak-k">Final renders</span><h2>Then it was built, and lit by the moon.</h2><p>${esc(a.cityText || "")}</p></div></div>
+        <div class="ak-reel wrap">${(a.renders || []).map((row) => `<div class="ak-rrow n${row.length}">${row.map((x) => shot(x, "render")).join("")}</div>`).join("")}</div>
+      </section>
+
+      <section class="ak-films wrap" aria-label="Films" id="ak-films">
+        <div class="ak-h" data-reveal><span class="ak-k">The films</span><h2>See it move.</h2></div>
+        <div class="ak-fgrid">${(p.videos || []).map((v, i) => `<figure class="ak-film" data-reveal id="ak-f-${i ? "walk" : "trailer"}"><div class="ak-screen"><button type="button" class="rv-yt" data-ak-yt="${esc(v.id)}" aria-label="Play: ${esc(v.label)}"><img src="https://i.ytimg.com/vi/${esc(v.id)}/maxresdefault.jpg" alt="" loading="lazy" onload="if(this.naturalWidth<200&&!this.dataset.f){this.dataset.f=1;this.src='https://i.ytimg.com/vi/${esc(v.id)}/hqdefault.jpg'}" onerror="if(!this.dataset.e){this.dataset.e=1;this.src='${AK}${i ? "shot-14" : "shot-20"}.webp'}"><span class="rv-play" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M3 1.5v9l7.5-4.5z"/></svg></span></button></div><figcaption><b>${esc(i ? "Environment walkthrough" : "Cinematic trailer")}</b><span>${esc(v.runtime)}</span></figcaption></figure>`).join("")}</div>
+      </section>
+      ${pager(p)}
+    </main>`;
+  }
+  function akaiFx() {
+    const root = $("[data-ak]"); if (!root) return;
+    // background films: a muted, looping YouTube embed where the host allows it, inserted only near the viewport
+    const yt = (id, st) => `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&mute=1&controls=0&loop=1&playlist=${encodeURIComponent(id)}&playsinline=1&rel=0&modestbranding=1&iv_load_policy=3&disablekb=1&start=${st}`;
+    const bgs = $$("[data-ak-bg]", root);
+    if ("IntersectionObserver" in window) {
+      const io = new IntersectionObserver((es) => es.forEach((en) => { const b = en.target, f = $("iframe", b);
+        if (en.isIntersecting) { b.classList.add("kb"); if (EMBED_OK && !reduced && b.dataset.yt && !f) { const fr = document.createElement("iframe"); fr.src = yt(b.dataset.yt, +b.dataset.start || 0); fr.title = ""; fr.tabIndex = -1; fr.setAttribute("aria-hidden", "true"); fr.allow = "autoplay; encrypted-media"; fr.addEventListener("load", () => setTimeout(() => b.classList.add("live"), 1600)); b.appendChild(fr); } }
+        else { b.classList.remove("kb"); if (f) { f.remove(); b.classList.remove("live"); } } }), { rootMargin: "120px 0px" });
+      bgs.forEach((b) => io.observe(b)); cleanup.push(() => io.disconnect());
+    } else bgs.forEach((b) => b.classList.add("kb"));
+    // the tale: one line per scroll step
+    const tale = $("[data-ak-tale]", root), lines = tale ? $$(".ak-line", tale) : [], bar = tale && $(".ak-prog i", tale);
+    const upd = () => { if (!tale) return; const r = tale.getBoundingClientRect(), t = Math.max(0, Math.min(.999, -r.top / Math.max(1, tale.offsetHeight - innerHeight))), k = Math.floor(t * lines.length);
+      lines.forEach((l, i) => { l.classList.toggle("on", i === k); l.classList.toggle("past", i < k); }); if (bar) bar.style.height = (t * 100) + "%"; };
+    onScroll(upd); upd();
+    const play = (b) => { const id = b.dataset.akYt; if (EMBED_OK) b.outerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0&modestbranding=1" title="${esc(b.getAttribute("aria-label") || "Video")}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`; else window.open(`https://www.youtube.com/watch?v=${id}`, "_blank", "noopener"); haptic("press"); };
+    $$("[data-ak-yt]", root).forEach((b) => b.addEventListener("click", () => play(b)));
+    $$("[data-ak-go]", root).forEach((g) => g.addEventListener("click", () => { const f = $("#ak-f-" + g.dataset.akGo, root); if (!f) return; goTo(f); setTimeout(() => { const b = $("[data-ak-yt]", f); b && play(b); }, 800); }));
+  }
   function entry(p) {
+    if (p.layout === "akai") return akaiPage(p);
+    // A short project: a centred title, the prototype straight away, then only the blocks it lists
+    if (p.layout === "compact") return `<main id="main" data-kind="${kindOf(p)}" class="cmp-page">
+      <section class="wrap cmp-hero"><div class="eyebrow"><span class="mono" style="color:var(--blue-ink)">${esc(p.discipline)}</span><span class="mono muted">${esc(yearLabel(p))}</span></div>
+        ${titleOf(p)}<p class="lead">${esc(p.summary)}</p>${p.intro ? `<p class="cmp-intro">${esc(p.intro)}</p>` : ""}</section>
+      ${p.cmpHero ? `<div class="wrap cmp-media">${cover(p, { src: p.hero || p.cover, natural: true })}</div>` : ""}
+      ${protoBlock(p)}
+      <div class="showcase">${((S.showcase || {})[p.id] || []).map((b) => block(b, p)).join("")}</div>
+      ${pager(p)}
+    </main>`;
     const used = new Set(((S.showcase || {})[p.id] || []).filter((b) => b.type === "note").map((b) => b.entry));
     const secs = (S.entries[p.id] || []).filter((_, i) => !used.has(i)), kind = kindOf(p);
     return `<main id="main" data-kind="${kind}">
@@ -2236,11 +2611,84 @@
   const ytHref = (v) => v.id || v.film ? "https://www.youtube.com/watch?v=" + (v.id || v.film)
     : v.search ? "https://www.youtube.com/results?search_query=" + encodeURIComponent(v.search)
     : v.q ? S.films.channel + "/search?query=" + encodeURIComponent(v.q) : S.films.channel;
+  // From the projects, as a cinema programme: number, still, title and what it is, runtime, the project
+  // From the projects, as a headset's world-select screen: a perspective grid floor, HUD brackets, a level number on each
+  // From the projects: a screening room. One big screen, a playlist beside it; pick a film and it loads.
+  function screeningRoom(list) {
+    const it = (f, i) => { const proj = f.project && byId[f.project], id = f.id || f.film || "";
+      return `<li><button type="button" class="sr-i${i ? "" : " on"}" data-sr="${i}" data-id="${esc(id)}" data-title="${esc(f.title)}" data-kind="${esc(f.kind || "")}" data-year="${esc(f.year || "")}" data-thumb="${esc(f.thumb || "")}" data-proj="${proj ? esc(href(proj)) : ""}" aria-pressed="${!i}">
+        <span class="sr-th">${f.thumb ? `<img src="${esc(f.thumb)}" alt="" loading="lazy">` : ""}${f.runtime ? `<em class="mono">${esc(f.runtime)}</em>` : ""}</span>
+        <span class="sr-tx"><b>${esc(f.title)}</b><span>${esc(f.kind || "")}</span></span></button></li>`; };
+    const f0 = list[0], p0 = f0.project && byId[f0.project];
+    return `<div class="sroom" data-sroom>
+      <div class="sr-stage"><div class="sr-screen"><button type="button" class="sr-play" data-sr-play aria-label="Play ${esc(f0.title)}"><img src="${esc(f0.thumb || "")}" alt=""><span class="rv-play" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M3 1.5v9l7.5-4.5z"/></svg></span></button></div>
+        <div class="sr-cap"><div><span class="mono sr-k">${esc(f0.kind || "")}${f0.year ? " · " + esc(f0.year) : ""}</span><b class="sr-t">${esc(f0.title)}</b></div><a class="more sr-p" href="${p0 ? esc(href(p0)) : "#archive"}"${p0 ? "" : " hidden"}>See the project</a></div></div>
+      <ol class="sr-list" role="list">${list.map(it).join("")}</ol></div>`;
+  }
+  function screeningRooms() {
+    $$("[data-sroom]").forEach((r) => {
+      const scr = $(".sr-screen", r), items = $$(".sr-i", r), k = $(".sr-k", r), t = $(".sr-t", r), pj = $(".sr-p", r); let cur = items[0];
+      const poster = (b) => { scr.innerHTML = `<button type="button" class="sr-play" data-sr-play aria-label="Play ${esc(b.dataset.title)}"><img src="${esc(b.dataset.thumb)}" alt=""><span class="rv-play" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M3 1.5v9l7.5-4.5z"/></svg></span></button>`; };
+      const play = () => { const id = cur.dataset.id; if (!id) return; haptic("press"); if (EMBED_OK) scr.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0&modestbranding=1" title="${esc(cur.dataset.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`; else window.open("https://www.youtube.com/watch?v=" + id, "_blank", "noopener"); };
+      r.addEventListener("click", (e) => { if (e.target.closest("[data-sr-play]")) return play();
+        const b = e.target.closest(".sr-i"); if (!b) return; cur = b; items.forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", String(x === b)); });
+        k.textContent = b.dataset.kind + (b.dataset.year ? " · " + b.dataset.year : ""); t.textContent = b.dataset.title; if (b.dataset.proj) { pj.href = b.dataset.proj; pj.hidden = false; } else pj.hidden = true; poster(b); haptic("tick"); });
+    });
+  }
+  function worldSelect(list) {
+    return `<div class="wsel"><div class="wsl-floor" aria-hidden="true"></div><div class="wsl-hud mono" aria-hidden="true"><span>● Select a world</span><span>${pad2(list.length)} worlds · Ⓐ play · Ⓑ project</span></div>
+      <div class="wsl-grid">${list.map((f, i) => { const proj = f.project && byId[f.project], id = f.id || f.film || "";
+        return `<article class="wsl-t${i ? "" : " big"}" data-reveal style="--i:${i}"><a class="wsl-a" href="${ytHref(f)}" target="_blank" rel="noopener"${id ? ` data-yt="${esc(id)}" data-title="${esc(f.title)}" data-thumb="${esc(f.thumb || "")}"` : ""}>
+          <span class="wsl-im">${f.thumb ? `<img src="${esc(f.thumb)}" alt="" loading="lazy">` : ""}<i class="wsl-br tl"></i><i class="wsl-br tr"></i><i class="wsl-br bl"></i><i class="wsl-br br"></i><span class="wsl-lv mono">LV ${pad2(i + 1)}</span>${f.runtime ? `<span class="wsl-rt mono">${esc(f.runtime)}</span>` : ""}<span class="wsl-pl" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M3 1.5v9l7.5-4.5z"/></svg></span></span>
+          <span class="wsl-k mono">${esc((f.kind || "").split(" · ")[0])}</span><b class="wsl-n">${esc(f.title)}</b><span class="wsl-s">${esc((f.kind || "").split(" · ").slice(1).join(" · "))}${f.year ? " · " + esc(f.year) : ""}</span></a>
+          ${proj ? `<a class="wsl-p mono" href="${href(proj)}">Ⓑ The project</a>` : ""}</article>`; }).join("")}</div></div>`;
+  }
+  // The ones I keep going back to, as cinema tickets: a still in the window, a tear-off stub with the runtime
+  function ticket(f, i) {
+    const id = f.id || f.film || "";
+    return `<a class="tk" href="${ytHref(f)}" target="_blank" rel="noopener"${id ? ` data-yt="${esc(id)}" data-title="${esc(f.title)}" data-thumb="${esc(f.thumb || "")}"` : ""} data-reveal style="--i:${i}">
+      <span class="tk-main"><span class="tk-top mono"><span>SDR Pictures</span><span>Admit one</span></span>
+        <span class="tk-im">${f.thumb ? `<img src="${esc(f.thumb)}" alt="" loading="lazy">` : ""}<span class="tk-pl" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M3 1.5v9l7.5-4.5z"/></svg></span></span>
+        <b class="tk-t">${esc(f.title)}</b><span class="tk-k mono">${esc(f.kind || "")}</span></span>
+      <span class="tk-stub"><span class="mono">No.</span><b>${pad2(i + 2)}</b><span class="mono">${esc(f.year || "")}</span><span class="mono">${esc(f.runtime || "—")}</span></span></a>`;
+  }
+  function progRow(f, i) {
+    const proj = f.project && byId[f.project], id = f.id || f.film || "";
+    return `<li class="prog-r" data-reveal style="--i:${i}"><a class="prog-a" href="${ytHref(f)}" target="_blank" rel="noopener"${id ? ` data-yt="${esc(id)}" data-title="${esc(f.title)}" data-thumb="${esc(f.thumb || "")}"` : ""}>
+      <span class="prog-n mono">${pad2(i + 1)}</span><span class="prog-im">${f.thumb ? `<img src="${esc(f.thumb)}" alt="" loading="lazy">` : ""}<span class="prog-pl" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M3 1.5v9l7.5-4.5z"/></svg></span></span>
+      <span class="prog-t"><b>${esc(f.title)}</b><span class="mono">${esc([f.kind, f.year].filter(Boolean).join(" · "))}</span></span>
+      <span class="prog-rt mono">${esc(f.runtime || "")}</span></a>${proj ? `<a class="more prog-p" href="${href(proj)}">The project</a>` : `<span></span>`}</li>`;
+  }
+  // The design-school films sit on a drawing board: grid paper, a colour wheel, a type specimen, Bauhaus shapes, a golden spiral
+  function designDeco() {
+    return `<div class="dc-deco" aria-hidden="true">
+      <svg class="dc-wheel" viewBox="-50 -50 100 100">${Array.from({ length: 12 }, (_, k) => `<path d="M0 0L${(46 * Math.cos((k * 30 - 90) * Math.PI / 180)).toFixed(2)} ${(46 * Math.sin((k * 30 - 90) * Math.PI / 180)).toFixed(2)}A46 46 0 0 1 ${(46 * Math.cos(((k + 1) * 30 - 90) * Math.PI / 180)).toFixed(2)} ${(46 * Math.sin(((k + 1) * 30 - 90) * Math.PI / 180)).toFixed(2)}Z" fill="hsl(${k * 30} 72% 56%)"/>`).join("")}<circle r="16" fill="var(--bg)"/></svg>
+      <span class="dc-aa">Aa</span>
+      <svg class="dc-shapes" viewBox="0 0 150 50"><circle cx="22" cy="25" r="20" fill="#E5322D"/><rect x="54" y="5" width="40" height="40" fill="#2B44C8"/><path d="M106 45L127 5L148 45Z" fill="#F2B544"/></svg>
+      <svg class="dc-spiral" viewBox="0 0 233 144"><path d="M0 0h233v144H0z M144 0v144 M144 89h89 M199 89v55 M144 123h55 M144 123q0-34 34-34 M178 89q55 0 55 55" fill="none"/><path d="M144 144A144 144 0 0 1 0 0" fill="none"/><path d="M144 0a89 89 0 0 1 89 89" fill="none"/><path d="M233 89a55 55 0 0 1-34 55" fill="none"/></svg>
+      <span class="dc-kern mono">A V A · kerning</span><span class="dc-rule mono">1 · 1.618</span>
+    </div>`;
+  }
+  function courseCard(f, i) {
+    const id = f.id || f.film || "", c = f.course || [f.title, ""];
+    return `<a class="dcard" href="${ytHref(f)}" target="_blank" rel="noopener"${id ? ` data-yt="${esc(id)}" data-title="${esc(f.title)}" data-thumb="${esc(f.thumb || "")}"` : ""} data-reveal style="--i:${i}">
+      <span class="dcard-tab mono">Course ${pad2(i + 1)}</span>
+      <span class="dcard-im">${f.thumb ? `<img src="${esc(f.thumb)}" alt="" loading="lazy">` : ""}<span class="fc-play" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M3 1.5v9l7.5-4.5z"/></svg></span>${f.runtime ? `<span class="fc-rt mono">${esc(f.runtime)}</span>` : ""}</span>
+      <span class="dcard-c">${esc(c[0])}</span><b class="dcard-t">${esc(f.title)}</b><span class="dcard-s">${esc(c[1])}</span></a>`;
+  }
+  // The farewell: one film, centred, on its own
+  function heartFilm(f) {
+    if (!f) return "";
+    const id = f.id || f.film || "";
+    return `<figure class="heart" data-reveal><span class="heart-k mono">♥ Closest to my heart</span>
+      <a class="heart-a" href="${ytHref(f)}" target="_blank" rel="noopener"${id ? ` data-yt="${esc(id)}" data-title="${esc(f.title)}" data-thumb="${esc(f.thumb || "")}"` : ""}><img src="${esc(f.thumb)}" alt="" loading="lazy"><span class="heart-pl" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M3 1.5v9l7.5-4.5z"/></svg></span></a>
+      <figcaption><b>${esc(f.title)}</b><span>${esc(f.feature)}</span><span class="mono">${esc([f.kind, f.year, f.runtime, f.music && "Set to " + f.music].filter(Boolean).join(" · "))}</span></figcaption></figure>`;
+  }
   function filmCard(f) {
     const proj = f.project && byId[f.project];
     const id = f.id || f.film || "";
     return `<div class="fcard" data-reveal><a class="fc-link" href="${ytHref(f)}" target="_blank" rel="noopener"${id ? ` data-yt="${esc(id)}" data-title="${esc(f.title)}" data-thumb="${esc(f.thumb || "")}"` : ""}>
-      <span class="fc-thumb">${f.thumb ? `<img src="${esc(f.thumb)}" alt="" loading="lazy">` : ""}${f.runtime ? `<span class="fc-rt mono">${esc(f.runtime)}</span>` : ""}<span class="fc-play" aria-hidden="true">▶</span></span>
+      <span class="fc-thumb">${f.thumb ? `<img src="${esc(f.thumb)}" alt="" loading="lazy">` : ""}<i class="fc-sprk" aria-hidden="true"></i>${f.runtime ? `<span class="fc-rt mono">${esc(f.runtime)}</span>` : ""}<span class="fc-kind mono">${esc((f.kind || f.where || "").split(" · ")[0])}</span><span class="fc-play" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M3 1.5v9l7.5-4.5z"/></svg></span></span>
       <span class="fc-t">${esc(f.title)}</span></a>
       <span class="fc-sub mono">${esc([f.kind || f.where, f.year].filter(Boolean).join(" · "))}</span>
       ${proj ? `<a class="more fc-proj" href="${href(proj)}">The project</a>` : ""}</div>`;
@@ -2258,6 +2706,31 @@
     ].filter((d) => d.items.length).map((d, i) => Object.assign(d, { no: pad2(i + 1) }));
   }
   // Rajasthan's title card: dusk sky, a fort on its hill, dunes, and postcards from the places
+  // Rajasthan ornaments, drawn here: hot-air balloons over the fort, two kathputli puppets on their strings,
+  // a cusped jharokha arch around the name and painted vine borders down the sides, after Pichwai and miniature painting
+  function rajDecor() {
+    const balloon = (c1, c2, c3) => `<svg viewBox="0 0 40 60"><defs><clipPath id="rb${c1.slice(1)}"><path d="M20 2C9 2 2 10 2 20c0 10 9 18 13 24h10c4-6 13-14 13-24C38 10 31 2 20 2Z"/></clipPath></defs>
+      <g clip-path="url(#rb${c1.slice(1)})"><rect width="40" height="48" fill="${c1}"/><path d="M8 0h7v48H8zM25 0h7v48h-7z" fill="${c2}"/><path d="M0 20h40v4H0z" fill="${c3}"/><path d="M0 30h40v2H0z" fill="${c3}" opacity=".7"/></g>
+      <path d="M15 44l1 7M25 44l-1 7" stroke="#2A140C" stroke-width=".8"/><rect x="15" y="51" width="10" height="7" rx="1" fill="#6B3A1E"/></svg>`;
+    const puppet = (him) => `<svg viewBox="0 0 120 300" class="rp-svg">
+      <path d="M60 0V64M30 0V140M90 0V140" stroke="#E9C77A" stroke-width=".9" opacity=".8"/>
+      <g class="rp-body">
+        ${him ? `<path d="M42 70q18-22 36 0q2 10-6 12H48q-8-2-6-12Z" fill="#C8341F"/><path d="M44 70q16-10 32 0" stroke="#F2B544" stroke-width="2.4" fill="none"/>` : `<path d="M36 84q24-46 48 0v40H36Z" fill="#B8261E" opacity=".95"/><path d="M36 84q24-46 48 0" stroke="#F2B544" stroke-width="2" fill="none"/>`}
+        <ellipse cx="60" cy="90" rx="13" ry="15" fill="#F4E3C3"/><path d="M53 88h3M64 88h3" stroke="#2A140C" stroke-width="1.6" stroke-linecap="round"/><circle cx="60" cy="86" r="1.6" fill="#C8341F"/>
+        ${him ? `<path d="M48 97q6 5 12 0q6 5 12 0q-2 6-12 3q-10 3-12-3Z" fill="#2A140C"/>` : `<circle cx="60" cy="99" r="1.6" fill="#C8341F"/>`}
+        <path d="M46 108h28l6 30H40Z" fill="${him ? "#E9A23B" : "#D8452F"}"/><path d="M46 108h28" stroke="#2A140C" stroke-width="1"/>
+        <path d="M40 118l-10 22M80 118l10 22" stroke="${him ? "#E9A23B" : "#D8452F"}" stroke-width="7" stroke-linecap="round"/>
+        <path d="M40 136Q60 128 80 136L104 236Q60 252 16 236Z" fill="${him ? "#F2C14E" : "#E3A13A"}"/>
+        <path d="M30 186Q60 196 90 186M22 220Q60 234 98 220" stroke="#B8261E" stroke-width="5" fill="none"/>
+        ${[[34, 168], [60, 172], [86, 168], [28, 204], [52, 210], [76, 210], [96, 204]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="6" fill="none" stroke="#B8261E" stroke-width="2"/><circle cx="${x}" cy="${y}" r="2" fill="#2A140C"/>`).join("")}
+        <path d="M16 236Q60 252 104 236" stroke="#2A140C" stroke-width="3" fill="none"/>
+      </g></svg>`;
+    return `<div class="ri-deco" aria-hidden="true">
+      <span class="ri-bal b1">${balloon("#C8341F", "#F2B544", "#26306B")}</span><span class="ri-bal b2">${balloon("#E9862E", "#7A1E2A", "#F2D58A")}</span><span class="ri-bal b3">${balloon("#26306B", "#D9A441", "#C8341F")}</span>
+      <span class="ri-pup l">${puppet(true)}</span><span class="ri-pup r">${puppet(false)}</span>
+      <svg class="ri-arch" viewBox="0 0 600 420" preserveAspectRatio="none"><path d="M20 420V170Q20 120 60 110Q70 70 110 64Q130 22 180 20Q215 2 250 10Q280 -6 300 4Q320 -6 350 10Q385 2 420 20Q470 22 490 64Q530 70 540 110Q580 120 580 170V420" fill="none" stroke="#D9A441" stroke-width="2.4" vector-effect="non-scaling-stroke"/><path d="M36 420V176Q36 134 70 124Q80 86 116 80Q136 40 184 36Q216 20 250 26Q280 12 300 20Q320 12 350 26Q384 20 416 36Q464 40 484 80Q520 86 530 124Q564 134 564 176V420" fill="none" stroke="#D9A441" stroke-width="1" opacity=".6" vector-effect="non-scaling-stroke"/></svg>
+      <i class="ri-vine l"></i><i class="ri-vine r"></i></div>`;
+  }
   function rajIntro() {
     const crenel = (x0, x1, y) => { let d = `M${x0} 300V${y}`; for (let x = x0; x < x1; x += 24) d += `H${x + 12}V${y - 10}H${Math.min(x1, x + 24)}V${y}`; return d + "V300Z"; };
     const chh = (x, y, k) => `M${x - 22 * k} ${y}h${44 * k}v${-4 * k}h${-44 * k}Z M${x - 18 * k} ${y - 4 * k}v${-20 * k}h${4 * k}v${20 * k}Z M${x + 14 * k} ${y - 4 * k}v${-20 * k}h${4 * k}v${20 * k}Z M${x - 24 * k} ${y - 24 * k}h${48 * k}v${-4 * k}h${-48 * k}Z M${x - 19 * k} ${y - 28 * k}a${19 * k} ${21 * k} 0 0 1 ${38 * k} 0Z M${x - 1.5 * k} ${y - 49 * k}h${3 * k}v${-9 * k}h${-3 * k}Z`;
@@ -2279,6 +2752,7 @@
       <div class="ri-caravan" aria-hidden="true"><svg viewBox="0 0 250 46">${camel(0, 0.8)}${camel(62, 1)}${camel(128, 0.9)}${camel(192, 0.74)}</svg></div>
       <svg class="ri-dune d2" viewBox="0 0 1200 200" preserveAspectRatio="none" aria-hidden="true"><path d="M0 200V132Q300 74 620 128T1200 112V200Z"/></svg>
       <svg class="ri-dune d3" viewBox="0 0 1200 200" preserveAspectRatio="none" aria-hidden="true"><path d="M0 200V168Q340 126 700 164T1200 150V200Z"/></svg>
+      ${rajDecor()}
       <div class="ri-posts" aria-hidden="true">${cards.map((x, i) => `<figure class="ri-post p${i}" style="--i:${i}"><img src="${esc(x.thumb)}" alt="" loading="lazy"><figcaption>${esc(x.name)}</figcaption></figure>`).join("")}</div>
       <i class="raj-border ri-b top" aria-hidden="true"></i><i class="raj-border ri-b bottom" aria-hidden="true"></i>
     </div></div></section>`;
@@ -2299,11 +2773,12 @@
     const btn = (act, label) => `<li><button type="button" class="nav-i" data-act="${act}">${label}</button></li>`;
     const d0 = D[0];
     const R = F.road, RD = "assets/img/films/road/";
-    const roadHero = R ? `<section class="fl-hero" aria-labelledby="fl-h">
-        <div class="fl-cols" aria-hidden="true">${R.cols.map((col, ci) => `<div class="fl-col c${ci}"><div class="fl-track">${[...col, ...col].map(([f, place]) => `<figure><img src="${RD + esc(f)}.webp" alt="" loading="${ci ? "lazy" : "eager"}"><figcaption class="mono">${esc(place)}</figcaption></figure>`).join("")}</div></div>`).join("")}</div>
-        <div class="wrap fl-in"><span class="dot-label"><i class="rec" aria-hidden="true"></i> .films</span><h1 id="fl-h">${esc(R.title)}</h1><p class="lead">${esc(R.text)}</p>
-          <ul class="fl-what">${R.what.map(([t, d], i) => `<li style="--i:${i}"><span class="mono">${pad2(i + 1)}</span><b>${esc(t)}</b><em>${esc(d)}</em></li>`).join("")}</ul>
-          <div class="fl-act"><button type="button" class="btn" data-fl-play><span aria-hidden="true">▶</span> Press play</button><span class="mono muted">The films play on the DVD player below</span></div></div>
+    // The landing: half a screen of the road, photos drifting up and down in columns, the title in the middle
+    const allRoad = R ? R.cols.flat() : [];
+    const roadCols = R ? Array.from({ length: 7 }, (_, c) => allRoad.filter((_, k) => (k + c * 2) % 7 < 3).concat(allRoad.slice(c, c + 2))) : [];
+    const roadHero = R ? `<section class="fl-hero fl-half" aria-labelledby="fl-h">
+        <div class="fl-cols" aria-hidden="true">${roadCols.map((col, ci) => `<div class="fl-col c${ci % 3}" style="--d:${(ci * 7) % 11}s"><div class="fl-track">${[...col, ...col].map(([f, place]) => `<figure><img src="${RD + esc(f)}.webp" alt="" loading="${ci < 4 ? "eager" : "lazy"}"><figcaption class="mono">${esc(place)}</figcaption></figure>`).join("")}</div></div>`).join("")}</div>
+        <div class="fl-in"><h1 id="fl-h">${esc(R.title)}</h1></div>
       </section>` : "";
     return `<main id="main" class="films-page${fxIntro ? " fx-enter" : ""}">
       ${roadHero}
@@ -2375,20 +2850,22 @@
       </section>
 
       <section class="section" id="stills" aria-labelledby="st-h"><div class="wrap"><div class="section-head" data-reveal><div><span class="dot-label">.stills</span><h2 id="st-h">Frames from the road.</h2></div></div></div>
-        <div class="strip"><div class="strip-track">${[...eps.filter((x) => x.thumb), ...(F.extra || []).filter((x) => x.thumb), ...(F.trailers || []).filter((x) => x.thumb)].map((x, i) => `<figure class="frame"><img src="${esc(x.thumb)}" alt="${esc(x.name || x.title)}" loading="lazy"><figcaption class="mono">${pad2(i + 1)}A · ${esc((x.name || x.title).toUpperCase())}</figcaption></figure>`).join("")}</div></div>
+        <div class="strip rstrip" data-dstrip aria-label="Stills from Rajasthan. Drag sideways to move through them."><div class="strip-track">${((fr) => fr + fr)([...(F.road ? F.road.cols.flat().map(([f, place]) => ({ src: `assets/img/films/road/${f}.webp`, name: place })) : []), ...eps.filter((x) => x.thumb).map((x) => ({ src: x.thumb, name: x.name }))].map((x, i) => `<figure class="frame"><img src="${esc(x.src)}" alt="${esc(x.name)}" loading="lazy" draggable="false"><figcaption class="mono">${pad2(i + 1)}A · ${esc(x.name.toUpperCase())}</figcaption></figure>`).join(""))}</div></div>
       </section>
 
       <i class="raj-border bottom" aria-hidden="true"></i></div>
 
-      ${(F.trailers || []).length ? `<section class="section wrap" id="trailers" aria-labelledby="tr-h"><div class="section-head" data-reveal><div><span class="dot-label">.trailers and teasers</span><h2 id="tr-h">From the projects.</h2></div><button type="button" class="more load-disc" data-load-disc="trailers">Play this disc</button></div>
-        <div class="fgrid">${F.trailers.map(filmCard).join("")}</div></section>` : ""}
 
-      ${F.coursework.length ? `<section class="section wrap" id="coursework" aria-labelledby="cw-h" style="padding-top:0"><div class="section-head" data-reveal><div><span class="dot-label">.coursework documentation</span><h2 id="cw-h">Course summaries on film.</h2></div><button type="button" class="more load-disc" data-load-disc="coursework">Play this disc</button></div>
+
+      ${F.coursework.length ? `<section class="section wrap" id="coursework" aria-labelledby="cw-h" style="padding-top:0"><div class="section-head" data-reveal><div><span class="dot-label">.coursework documentation</span><h2 id="cw-h">Design school, on film.</h2></div><button type="button" class="more load-disc" data-load-disc="coursework">Play this disc</button></div>
         <p class="lead" style="margin:-16px 0 32px">Short films summing up courses at the School of Design, IIT Jodhpur.</p>
-        <div class="fgrid">${F.coursework.map(filmCard).join("")}</div></section>` : ""}
+        <div class="dcourse">${designDeco()}<div class="dc-grid">${F.coursework.map((f, i) => courseCard(f, i)).join("")}</div></div></section>` : ""}
 
-      ${(F.extra || []).length ? `<section class="section wrap" id="more-films" aria-labelledby="mf-h" style="padding-top:0"><div class="section-head" data-reveal><div><span class="dot-label">.other films</span><h2 id="mf-h">Farewells, stop motion, an ad.</h2></div><button type="button" class="more load-disc" data-load-disc="others">Play this disc</button></div>
-        <div class="fgrid">${F.extra.map(filmCard).join("")}</div></section>` : ""}
+      ${(F.extra || []).length ? `<section class="section wrap" id="more-films" aria-labelledby="mf-h" style="padding-top:0"><div class="section-head" data-reveal><div><span class="dot-label">.other films</span><h2 id="mf-h">The ones I keep going back to.</h2></div><button type="button" class="more load-disc" data-load-disc="others">Play this disc</button></div>
+        ${heartFilm(F.extra.find((x) => x.feature))}<div class="tix">${F.extra.filter((x) => !x.feature).map((f, i) => ticket(f, i)).join("")}</div></section>` : ""}
+
+      ${(F.trailers || []).length ? `<section class="section wrap" id="trailers" aria-labelledby="tr-h"><div class="section-head" data-reveal><div><span class="dot-label">.from the projects</span><h2 id="tr-h">From the projects.</h2></div></div>
+        ${screeningRoom(F.trailers)}</section>` : ""}
 
       <section class="section wrap next-stops" id="next" data-reveal><span class="dot-label">.next stops</span><h2>More places soon.</h2>
         <p class="lead">${F.planned.length ? "Planned: " + F.planned.map((x) => esc(x.name)).join(", ") + "." : "This page grows with every trip."}</p></section>
@@ -2428,18 +2905,21 @@
 
   /* ---------- RÉSUMÉ ---------- */
   function resume() {
-    const R = S.resume;
-    const item = (x) => `<div class="cv-item"><h3>${esc(x.org)}${x.role ? ` <span class="muted" style="font-weight:400">· ${esc(x.role)}</span>` : ""}</h3><span class="r">${esc(x.years)}</span>${x.line ? `<p>${esc(x.line)}</p>` : ""}</div>`;
+    // A web copy of the PDF résumé (owner.resumePdf), laid out like the sheet itself
+    const R = S.resume, pdf = S.owner.resumePdf, li = (S.owner.links.find((l) => /linkedin/i.test(l.label)) || {}).href || "";
+    const H = (t) => `<h2 class="rs-h">${esc(t)}</h2>`;
     return `<main id="main">
-      <div class="wrap page-head"><span class="label">Résumé</span><h1>${esc(S.owner.name)}</h1><p class="lead">${esc(S.owner.role)}. UX, extended reality, games and film.</p>
-        <div style="display:flex;gap:12px;margin-top:28px;flex-wrap:wrap">${S.owner.resumePdf ? `<a class="btn" href="${esc(S.owner.resumePdf)}" target="_blank" rel="noopener">Open the PDF</a>` : ""}<button class="btn ghost" type="button" data-copy="${esc(S.owner.email)}">Copy email</button></div></div>
-      <div class="wrap cv">
-        <section class="cv-sec"><span class="label">Experience</span><div>${R.experience.map(item).join("")}</div></section>
-        <section class="cv-sec"><span class="label">Education</span><div>${R.education.map(item).join("")}</div></section>
-        <section class="cv-sec"><span class="label">Publications</span><div>${S.writing.map((w) => item({ org: w.title, role: w.venue, years: w.status })).join("")}</div></section>
-        <section class="cv-sec"><span class="label">Selected projects</span><div>${P.filter(isCase).map((p) => `<div class="cv-item"><h3><a href="${href(p)}">${esc(p.title)}</a></h3><span class="r">${esc(p.year)}</span><p>${esc(p.summary)}</p></div>`).join("")}</div></section>
-        <section class="cv-sec"><span class="label">Skills</span><div>${R.skills.map((s) => `<div class="cv-item"><h3>${esc(s.group)}</h3><p style="color:var(--fg)">${s.items.map(esc).join(" · ")}</p></div>`).join("")}</div></section>
-      </div>
+      <div class="wrap page-head rs-head"><span class="label">Résumé</span><h1>${esc(S.owner.name)}</h1><p class="lead">${esc(R.headline)}</p>
+        <div class="rs-acts">${pdf ? `<a class="btn" href="${esc(pdf)}" download="Srijith-D-Raj-Resume.pdf">Download the PDF</a><a class="btn ghost" href="${esc(pdf)}" target="_blank" rel="noopener">Open in a new tab</a>` : ""}<button class="btn ghost" type="button" data-copy="${esc(S.owner.email)}">Copy email</button></div></div>
+      <div class="wrap"><article class="rs-sheet" aria-label="Résumé of ${esc(S.owner.name)}">
+        <header class="rs-top"><div><p class="rs-name">${esc(S.owner.name)}</p><p class="rs-role">${esc(R.headline)}</p></div>
+          <p class="rs-contact"><span>${esc(R.phone)}</span><span class="sel">${esc(S.owner.email)}</span><span><a href="#home">Portfolio</a>${li ? ` · <a href="${esc(li)}" target="_blank" rel="noopener">LinkedIn</a>` : ""}</span></p></header>
+        <p class="rs-sum">${esc(R.summary)}</p>
+        <section>${H("Education")}<div class="rs-tw"><table class="rs-t"><thead><tr><th scope="col">Degree</th><th scope="col">Institute</th><th scope="col">CGPA</th><th scope="col">Year</th></tr></thead><tbody>${R.education.map((x) => `<tr><td>${esc(x.degree)}</td><td>${esc(x.inst)}</td><td>${esc(x.cgpa)}</td><td>${esc(x.years)}</td></tr>`).join("")}</tbody></table></div></section>
+        <section>${H("Experience")}${R.experience.map((x) => `<div class="rs-e"><div class="rs-r"><p><b>${esc(x.org)}</b> — ${esc(x.role)}</p><span>${esc(x.years)}</span></div><div class="rs-r rs-i"><p>${esc(x.area)}</p><span>${esc(x.place)}</span></div><ul>${x.points.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></div>`).join("")}</section>
+        <section>${H("Selected projects")}${R.projects.map((x) => { const p = P.find((q) => q.id === x.id); return `<div class="rs-e"><div class="rs-r"><p>${p ? `<a href="${href(p)}"><b>${esc(x.title)}</b></a>` : `<b>${esc(x.title)}</b>`} — ${esc(x.sub)}</p><span>${esc(x.date)}</span></div><div class="rs-r rs-i"><p>${esc(x.line)}</p></div><ul>${[["Challenge", x.challenge], ["Solution", x.solution], ["Outcome", x.outcome]].map(([k, t]) => `<li><b>${k}:</b> ${esc(t)}</li>`).join("")}</ul></div>`; }).join("")}</section>
+        <section>${H("Skills & tools")}<dl class="rs-sk">${R.skills.map((g) => `<div><dt>${esc(g.group)}:</dt><dd>${g.items.map(esc).join(" · ")}</dd></div>`).join("")}</dl></section>
+      </article></div>
     </main>`;
   }
 
@@ -2853,7 +3333,10 @@
       const COLORS = ["#E8553A", "#F2C230", "#3BB5E8", "#4CAF6A"], NAMES = ["You", "Asha", "Ravi", "Meera"];
       const ROUNDS = 12;
       const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-      const wait = (ms) => new Promise((r) => setTimeout(() => { if (root.isConnected) r(); }, reduced ? Math.min(ms, 60) : ms));
+      const wait = (ms) => new Promise((r) => setTimeout(() => { if (root.isConnected) r(); }, reduced ? Math.min(ms, 60) : ms / (root._spd || 1)));
+      // game speed: how fast the computer travellers think and move
+      { const box = root.closest("[data-rgx]"), sp = box && $$("[data-rg-speed]", box);
+        if (sp && sp.length) sp.forEach((b) => b.addEventListener("click", () => { root._spd = +b.dataset.rgSpeed; root.style.setProperty("--rg-spd", root._spd); sp.forEach((x) => x.setAttribute("aria-pressed", String(x === b))); haptic("tick"); })); }
       let G = null, busy = false, pick = null;
 
       const owned = (p) => PLACES.filter((k) => G.owner[k] === p.i);
@@ -3445,6 +3928,95 @@
     people: '<circle class="fl" cx="22" cy="20" r="8"/><circle class="fl" cx="44" cy="22" r="7"/><path d="M8 52a14 14 0 0 1 28 0M34 52a11 11 0 0 1 22-4"/>'
   };
   const tgi = (k) => `<svg viewBox="0 0 64 64" class="tgi" aria-hidden="true">${TGI[k] || ""}</svg>`;
+  // ShoeTime: one illustrated shoe set (side view, toe right, viewBox 0 0 240 120), shared by the page and the app screens
+  const STSHOE = (() => {
+  const K = "#121216";
+  const P = (d, f, extra = "") => `<path d="${d}" fill="${f}" stroke="${K}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" ${extra}/>`;
+  const L = (d, c = K, w = 2.4, extra = "") => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${extra}/>`;
+  const laces = (pts, c) => pts.map(([x, y], i) => L(`M${x - 5} ${y - 4} L${x + 6} ${y + 3}`, c, 3.2) + `<circle cx="${x - 7}" cy="${y + 1}" r="1.8" fill="${K}"/>`).join("");
+  const T = {
+    runner: (c) =>
+      P("M22 96 L218 96 C228 96 233 101 230 106 L224 109 L30 109 C22 109 18 101 22 96 Z", c.o) +
+      P("M18 76 C14 88 20 97 32 97 L214 97 C228 97 235 90 233 80 C231 75 226 75 220 77 L24 76 Z", c.s) +
+      L("M40 90 L70 90 M86 90 L120 90 M136 90 L170 90", K, 1.6, 'opacity=".35"') +
+      P("M24 78 C18 60 20 40 30 30 C36 25 46 24 54 29 C63 35 74 35 84 29 L98 18 C104 14 112 16 115 23 C130 40 160 52 190 59 C212 64 226 70 229 79 Z", c.u) +
+      P("M190 59 C212 64 226 70 229 79 L196 79 C192 72 190 66 190 59 Z", c.t || c.u) +
+      P("M52 72 C84 68 112 58 140 42 L150 50 C122 66 92 78 58 81 Z", c.a) +
+      P("M24 78 C19 62 20 46 29 35 C36 40 44 52 46 78 Z", c.h || c.a) +
+      laces([[108, 30], [121, 38], [134, 45], [148, 51]], c.l || "#fff") +
+      P("M98 18 C104 14 112 16 115 23 L108 27 C106 22 102 20 98 18 Z", c.u),
+    high: (c) =>
+      P("M26 96 L214 96 C224 96 230 100 228 105 L222 108 L32 108 C24 108 22 100 26 96 Z", c.o) +
+      P("M22 82 L222 84 C226 86 228 92 226 97 L28 97 C22 97 20 88 22 82 Z", c.s) +
+      L("M30 90 L220 91", K, 1.6) +
+      P("M26 84 C22 60 22 30 30 10 C40 6 58 6 66 10 C72 24 82 32 96 34 C120 46 160 58 196 64 C214 68 224 76 224 84 Z", c.u) +
+      P("M196 64 C214 68 224 76 224 84 L190 84 C188 76 190 68 196 64 Z", c.t || "#fff") +
+      P("M30 10 C40 6 58 6 66 10 L64 22 C54 18 42 18 32 22 Z", c.h || c.a) +
+      `<circle cx="58" cy="52" r="11" fill="${c.a}" stroke="${K}" stroke-width="2.4"/><path d="M53 52 l4 4 l7 -8" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>` +
+      laces([[80, 24], [92, 34], [108, 42], [124, 49], [140, 55]], c.l || "#fff") +
+      P("M66 10 L80 6 C84 12 82 22 76 26 Z", c.u),
+    court: (c) =>
+      P("M20 90 L222 92 C230 93 232 100 228 104 L218 106 L28 106 C18 106 16 96 20 90 Z", c.s) +
+      L("M24 98 L224 99", K, 1.6, 'opacity=".45"') +
+      P("M22 92 C18 72 20 56 28 46 C34 40 44 40 52 44 C62 50 74 50 84 44 L100 36 C108 32 116 34 118 40 C136 54 166 62 196 66 C214 70 224 80 224 92 Z", c.u) +
+      P("M196 66 C214 70 224 80 224 92 L198 92 C194 84 194 74 196 66 Z", c.t || c.u) +
+      P("M22 92 C18 72 20 56 28 46 C34 50 40 62 40 92 Z", c.h || c.a) +
+      P("M70 80 C96 70 128 66 160 70 L156 78 C130 75 104 78 76 86 Z", c.a) +
+      laces([[110, 46], [124, 52], [138, 58], [152, 63]], c.l || K),
+    boot: (c) =>
+      P("M24 94 L214 94 C226 94 232 98 230 104 L222 108 L32 108 C22 108 18 100 24 94 Z", c.o) +
+      L("M40 108 L40 101 M60 108 L60 101 M80 108 L80 101 M100 108 L100 101 M120 108 L120 101 M140 108 L140 101 M160 108 L160 101 M180 108 L180 101 M200 108 L200 101", K, 2) +
+      P("M24 84 L222 86 C228 88 230 92 228 96 L28 96 C22 96 21 89 24 84 Z", c.s) +
+      P("M26 86 C24 60 26 30 34 8 L92 8 C94 30 98 44 112 52 C140 60 178 64 204 70 C218 74 224 80 224 86 Z", c.u) +
+      P("M34 8 L92 8 L92 20 L34 20 Z", c.h || c.a) +
+      P("M54 24 C60 40 60 60 54 80 C66 66 80 60 92 58 C84 46 78 36 74 22 Z", c.a, 'opacity=".95"') +
+      L("M98 50 C140 58 180 64 214 74", K, 1.6, 'stroke-dasharray="3 5"') +
+      P("M92 8 L102 4 L104 14 L94 18 Z", c.l || c.h || c.a),
+    derby: (c) =>
+      P("M36 98 L60 98 L60 108 L36 108 Z", c.o) + P("M100 98 L222 98 C230 99 232 104 228 107 L104 108 Z", c.o) +
+      P("M28 92 L226 94 C230 96 230 99 228 100 L32 99 C26 99 25 95 28 92 Z", c.s) +
+      P("M30 94 C25 72 28 52 38 44 C48 39 60 42 72 42 C84 40 94 36 106 36 C140 46 182 56 206 66 C222 74 229 86 226 94 Z", c.u) +
+      P("M106 36 C120 37 134 46 140 60 L102 64 C94 56 96 42 106 36 Z", c.a) +
+      L("M108 44 L126 50 M106 52 L130 56", c.l || "#F4EBDD", 2.6) +
+      L("M150 64 C170 68 196 74 214 82", K, 1.4, 'stroke-dasharray="2 4" opacity=".6"') +
+      P("M30 94 C25 72 28 52 38 44 C44 56 46 76 46 94 Z", c.h || c.u),
+    slide: (c) =>
+      P("M20 92 C18 100 24 104 34 104 L214 104 C226 104 232 98 228 92 L210 88 L30 88 Z", c.s) +
+      L("M26 98 L224 98", K, 1.6, 'opacity=".4"') +
+      P("M92 88 C96 60 120 48 150 48 C176 48 196 62 202 88 Z", c.u) +
+      P("M108 72 C126 62 160 60 186 72 L184 80 C160 70 132 70 110 80 Z", c.a),
+    trail: (c) =>
+      P("M22 94 L218 94 C228 94 234 100 230 106 L224 109 L30 109 C22 109 18 100 22 94 Z", c.o) +
+      L("M36 109 l6 -6 l6 6 M60 109 l6 -6 l6 6 M84 109 l6 -6 l6 6 M108 109 l6 -6 l6 6 M132 109 l6 -6 l6 6 M156 109 l6 -6 l6 6 M180 109 l6 -6 l6 6", K, 2) +
+      P("M18 76 C14 86 20 95 32 95 L214 95 C228 95 234 88 232 80 L24 76 Z", c.s) +
+      P("M24 78 C19 60 22 42 32 32 C40 28 50 28 58 34 C68 40 78 38 88 32 L104 22 C110 18 118 20 120 28 C134 42 162 52 192 58 C214 62 228 70 230 80 Z", c.u) +
+      P("M180 56 C206 60 226 68 230 80 L184 80 C180 72 178 62 180 56 Z", c.t || c.a) +
+      L("M60 70 L90 56 L112 66 L144 52 L168 62", c.a, 3.4) +
+      P("M24 78 C19 60 22 42 32 32 C38 40 44 56 44 78 Z", c.h || c.a) +
+      laces([[112, 34], [126, 41], [140, 47], [154, 52]], c.l || c.a)
+  };
+    return { shoe: (t, c) => (T[t] || T.runner)(c), CW: {
+    blaze: { u: "#FF5A1F", s: "#FFFFFF", o: "#121216", a: "#121216", t: "#FFB08A", l: "#fff", h: "#121216" },
+    ink: { u: "#1C1C22", s: "#F4F2EC", o: "#FF5A1F", a: "#FF5A1F", t: "#2D2D35", l: "#fff", h: "#FF5A1F" },
+    sky: { u: "#BFD7FF", s: "#FFFFFF", o: "#2B59C3", a: "#2B59C3", t: "#E3EEFF", l: "#2B59C3", h: "#2B59C3" },
+    mint: { u: "#CDEFD9", s: "#FFFFFF", o: "#1E7A4C", a: "#1E7A4C", t: "#ffffff", l: "#1E7A4C", h: "#1E7A4C" },
+    chalk: { u: "#F7F5F0", s: "#FFFFFF", o: "#C9C4B8", a: "#FF5A1F", t: "#FFFFFF", l: "#121216", h: "#FF5A1F" },
+    tan: { u: "#B9733D", s: "#3A2416", o: "#2A1A10", a: "#8A4E24", h: "#8A4E24", l: "#F4EBDD" },
+    oxblood: { u: "#6E1E22", s: "#2A1416", o: "#1A0C0D", a: "#4F1418", h: "#4F1418", l: "#F4EBDD" },
+    olive: { u: "#6B6B3A", s: "#E9E3D0", o: "#2E2E1C", a: "#FF5A1F", h: "#3F3F22", l: "#FF5A1F" },
+    rain: { u: "#2F3A48", s: "#FFC53D", o: "#121216", a: "#FFC53D", h: "#FFC53D", l: "#FFC53D" },
+    lilac: { u: "#D9CCFF", s: "#FFFFFF", o: "#6A4BD8", a: "#6A4BD8", t: "#F0EAFF", l: "#6A4BD8", h: "#6A4BD8" },
+    festive: { u: "#C8102E", s: "#F5D27A", o: "#121216", a: "#F5D27A", h: "#F5D27A", l: "#F5D27A" },
+    sand: { u: "#E8D7B9", s: "#F7F1E6", o: "#8A6A3C", a: "#8A6A3C", h: "#8A6A3C", l: "#8A6A3C" }
+  } };
+  })();
+  const stS = (t, c, cls = "") => `<svg class="shz-shoe ${cls}" viewBox="0 0 240 120" aria-hidden="true">${STSHOE.shoe(t, STSHOE.CW[c] || STSHOE.CW.blaze)}</svg>`;
+  const STP = { heart: "M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z", check: "M5 12.5l4.5 4.5L19 7", ruler: "M3 17L17 3l4 4L7 21zM7 13l2 2M10 10l2 2M13 7l2 2", info: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v6M12 7.5h.01", bag: "M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2", tag: "M3 12V4h8l10 10-8 8zM7.5 8.5h.01", home: "M4 11l8-7 8 7v8.5a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H5.5A1.5 1.5 0 0 1 4 19.5z", grid: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z", arrow: "M5 12h14M13 6l6 6-6 6", alert: "M12 3l10 18H2zM12 10v5M12 18h.01", target: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 12h.01", shield: "M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6zM8.5 12l2.5 2.5 4.5-5", spark: "M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z", store: "M4 9l1.5-5h13L20 9M4 9h16v11H4zM4 9a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0M10 20v-5h4v5", phone: "M7 3h10v18H7zM11 18h2", grid2: "M4 6h16M4 12h16M4 18h16", book: "M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5M9 7h6", film: "M4 5h16v14H4zM8 5v14M16 5v14M4 9h4M4 15h4M16 9h4M16 15h4", cam: "M4 8h3l2-3h6l2 3h3v11H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z", sliders: "M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0M14 4v4M8 10v4M16 16v4", layers: "M12 3l9 5-9 5-9-5zM3 13l9 5 9-5" };
+  const STI = (k) => `<svg class="shz-i" viewBox="0 0 24 24" aria-hidden="true"><path d="${STP[k] || ""}"/></svg>`;
+  const stScene = (k) => { const K = "#121216", s = 'stroke="#121216" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"';
+    if (k === "shop") return `<svg viewBox="0 0 220 130"><rect x="64" y="8" width="70" height="118" rx="14" fill="#fff" ${s}/><rect x="72" y="22" width="54" height="80" rx="6" fill="#FFE6DA" ${s}/><g transform="translate(70 44) scale(.24)">${STSHOE.shoe("runner", STSHOE.CW.blaze)}</g><path d="M92 112h14" ${s}/><g transform="translate(146 18)"><path d="M18 34s-14-9-14-20a8 8 0 0 1 14-5 8 8 0 0 1 14 5c0 11-14 20-14 20z" fill="#FF5A1F" ${s}/></g><g transform="translate(140 70) scale(.32)">${STSHOE.shoe("court", STSHOE.CW.sky)}</g><circle cx="34" cy="40" r="14" fill="#FFC53D" ${s}/><path d="M14 92c2-18 38-18 40 0z" fill="#FFC53D" ${s}/></svg>`;
+    if (k === "store") return `<svg viewBox="0 0 220 130"><g ${s}><rect x="20" y="70" width="58" height="34" rx="4" fill="#FF5A1F"/><path d="M20 80h58" /><rect x="26" y="40" width="50" height="30" rx="4" fill="#fff"/><path d="M26 50h50"/><rect x="34" y="14" width="40" height="26" rx="4" fill="#BFD7FF"/><path d="M34 22h40"/></g><g transform="translate(96 50)" ${s}><rect x="0" y="6" width="70" height="42" rx="6" fill="#fff"/><path d="M70 20h22l14 14v14H70z" fill="#FFE6DA"/><circle cx="20" cy="52" r="9" fill="${K}"/><circle cx="20" cy="52" r="3" fill="#fff"/><circle cx="88" cy="52" r="9" fill="${K}"/><circle cx="88" cy="52" r="3" fill="#fff"/></g><path d="M100 30h30M108 40h22" ${s} opacity=".35"/><path d="M8 118h204" ${s}/></svg>`;
+    return `<svg viewBox="0 0 220 130"><g ${s}><path d="M40 40l70-28 70 28z" fill="#CDEFD9"/><rect x="44" y="40" width="132" height="8" fill="#fff"/><path d="M58 52v48M84 52v48M110 52v48M136 52v48M162 52v48" stroke-width="7"/><rect x="36" y="100" width="148" height="12" fill="#fff"/><path d="M24 118h172"/></g><g transform="translate(160 6)" ${s}><circle cx="22" cy="22" r="18" fill="#FFC53D"/><path d="M15 15h14M15 21h14M21 15c6 0 6 9 0 9h-5l11 10"/></g></svg>`; };
   // Rasta La Vista postcards live in two sprite sheets (one card per 640×416 row), so 57 cards cost two files
   const PC_SHEETS = { b: ["agra", "ahmedabad", "amritsar", "bangalore", "chennai", "delhi", "goa", "guwahati", "hampi", "hyderabad", "jaipur", "jaisalmer", "khajuraho", "kochi", "kolkata", "konark", "mumbai", "munnar", "nagpur", "ooty", "pahalgam", "pune", "puri", "rishikesh", "shimla", "tirupati", "varanasi", "visakhapatnam"], f: ["agra", "ahmedabad", "amritsar", "bangalore", "bhopal", "chennai", "delhi", "goa", "guwahati", "hampi", "hyderabad", "jaipur", "jaisalmer", "khajuraho", "kochi", "kolkata", "konark", "lucknow", "mumbai", "munnar", "nagpur", "ooty", "pahalgam", "pune", "puri", "rishikesh", "shimla", "tirupati", "visakhapatnam"] };
   const pcSprite = (k, slug, alt) => { const L = PC_SHEETS[k], i = L.indexOf(slug); if (i < 0) return "";
@@ -3691,17 +4263,71 @@
       draw(); raf = requestAnimationFrame(loop); cleanup.push(() => cancelAnimationFrame(raf));
     });
   }
+  // The pop art cube: turns by itself, follows a drag in any direction, and opens flat into its net
+  function popCubes() {
+    $$("[data-pcube]").forEach((sc) => {
+      const cube = $(".pcube", sc), btn = sc.parentElement && $("[data-pc-flat]", sc.parentElement); let rx = -18, ry = 30, drag = null, raf = 0, vis = true, flat = false;
+      const draw = () => { cube.style.setProperty("--rx", rx.toFixed(1) + "deg"); cube.style.setProperty("--ry", ry.toFixed(1) + "deg"); };
+      const loop = () => { if (!sc.isConnected) return; if (!drag && vis && !flat && !reduced) { ry += 0.25; draw(); } raf = requestAnimationFrame(loop); };
+      sc.addEventListener("pointerdown", (e) => { if (flat) return; drag = { x: e.clientX, y: e.clientY, rx, ry }; sc.setPointerCapture(e.pointerId); sc.classList.add("grab"); });
+      sc.addEventListener("pointermove", (e) => { if (!drag) return; ry = drag.ry + (e.clientX - drag.x) * 0.5; rx = drag.rx - (e.clientY - drag.y) * 0.5; draw(); });
+      sc.addEventListener("pointerup", () => { drag = null; sc.classList.remove("grab"); });
+      if (btn) btn.addEventListener("click", () => { flat = !flat; sc.classList.toggle("flat", flat); btn.setAttribute("aria-pressed", String(flat)); btn.textContent = flat ? "Fold it back" : "Open it flat"; haptic("tick"); });
+      if ("IntersectionObserver" in window) { const io = new IntersectionObserver((en) => { vis = en[0].isIntersecting; }); io.observe(sc); cleanup.push(() => io.disconnect()); }
+      draw(); raf = requestAnimationFrame(loop); cleanup.push(() => cancelAnimationFrame(raf));
+    });
+  }
+  // A film strip that drifts on its own and follows a drag either way; it loops, so it never runs out
+  function dragStrips() {
+    $$("[data-dstrip]").forEach((st) => {
+      const tr = $(".strip-track", st); let x = 0, half = 0, drag = null, idle = 0, raf = 0, vis = true, v = 0;
+      const measure = () => { half = tr.scrollWidth / 2; };
+      const wrap = () => { if (!half) return; if (x <= -half) x += half; if (x > 0) x -= half; };
+      const draw = () => { tr.style.transform = `translate3d(${x.toFixed(1)}px,0,0)`; };
+      const loop = (t) => { if (!st.isConnected) return; if (!drag && vis) { if (t > idle) x -= reduced ? 0 : 0.45; x += v; v *= 0.94; wrap(); draw(); } raf = requestAnimationFrame(loop); };
+      st.addEventListener("pointerdown", (e) => { drag = { sx: e.clientX, x, lx: e.clientX, t: performance.now() }; v = 0; st.setPointerCapture(e.pointerId); st.classList.add("grab"); });
+      st.addEventListener("pointermove", (e) => { if (!drag) return; x = drag.x + (e.clientX - drag.sx); const now = performance.now(); v = (e.clientX - drag.lx) / Math.max(8, now - drag.t) * 16; drag.lx = e.clientX; drag.t = now; wrap(); draw(); });
+      const up = () => { if (!drag) return; drag = null; st.classList.remove("grab"); idle = performance.now() + 1800; };
+      st.addEventListener("pointerup", up); st.addEventListener("pointercancel", up);
+      $$("img", st).forEach((im) => im.addEventListener("load", measure, { once: true }));
+      if ("IntersectionObserver" in window) { const io = new IntersectionObserver((en) => { vis = en[0].isIntersecting; }); io.observe(st); cleanup.push(() => io.disconnect()); }
+      addEventListener("resize", measure); cleanup.push(() => { removeEventListener("resize", measure); cancelAnimationFrame(raf); });
+      measure(); raf = requestAnimationFrame(loop);
+    });
+  }
+  // UX page: the problem-to-product frame. Drag (or use the slider) to wipe across; tabs switch the project, and it moves on by itself until touched.
+  function p2pFrames() {
+    $$("[data-p2p]").forEach((w) => {
+      const f = $("[data-p2f]", w), rg = $(".p2p-range", w), tabs = $$("[data-p2t]", w), sets = $$("[data-p2s]", w), go = $("[data-p2go]", w); let k = 0, touched = false, tm = 0, sweep = 0;
+      const hrefs = tabs.map((t) => (byId[(S.areas.find((a) => a.key === "ux") || {}).masters[+t.dataset.p2t]] || {}));
+      const setX = (v) => { f.style.setProperty("--x", v + "%"); rg.value = v; };
+      const pick = (i) => { k = i; tabs.forEach((t, j) => t.setAttribute("aria-selected", String(j === i))); sets.forEach((s, j) => s.classList.toggle("on", j === i)); const p = hrefs[i]; if (p && p.id) go.href = href(p); };
+      // a slow wipe from problem to product, then the next project
+      const auto = () => { if (touched || reduced || !w.isConnected) return; let t0 = 0; cancelAnimationFrame(sweep); const run = (t) => { if (touched || !w.isConnected) return; t0 = t0 || t; const q = Math.min(1, (t - t0) / 2600), e = q < .5 ? 2 * q * q : 1 - Math.pow(-2 * q + 2, 2) / 2; setX(88 - e * 76); if (q < 1) sweep = requestAnimationFrame(run); else tm = setTimeout(() => { pick((k + 1) % sets.length); setX(88); tm = setTimeout(auto, 700); }, 1700); }; sweep = requestAnimationFrame(run); };
+      const stop = () => { touched = true; clearTimeout(tm); cancelAnimationFrame(sweep); };
+      rg.addEventListener("input", () => { stop(); setX(+rg.value); });
+      f.addEventListener("pointerdown", (e) => { if (e.target === rg) return; stop(); const r = f.getBoundingClientRect(); const mv = (ev) => setX(Math.max(0, Math.min(100, (ev.clientX - r.left) / r.width * 100))); mv(e); f.setPointerCapture(e.pointerId); const up = () => { f.removeEventListener("pointermove", mv); f.removeEventListener("pointerup", up); }; f.addEventListener("pointermove", mv); f.addEventListener("pointerup", up); });
+      tabs.forEach((t) => t.addEventListener("click", () => { stop(); pick(+t.dataset.p2t); setX(50); haptic("tick"); }));
+      setX(88); tm = setTimeout(auto, 900); cleanup.push(() => { clearTimeout(tm); cancelAnimationFrame(sweep); });
+    });
+  }
   function tins() {
     $$("[data-tin]").forEach((sc) => {
       const tin = $(".tin", sc), src = sc.dataset.tin; let ry = 0, raf = 0, drag = null, vis = true;
       const load = (s) => { if (!s) { sc.classList.add("no-img"); return; } const im = new Image(); im.onload = () => { sc.classList.remove("no-img"); tin.classList.remove("swap"); void tin.offsetWidth; tin.classList.add("swap"); tin.style.setProperty("--img", `url("${new URL(s, document.baseURI).href}")`); }; im.onerror = () => sc.classList.add("no-img"); im.src = s; };
       load(src);
       const shelf = sc.parentElement && $(".shelf", sc.parentElement);
-      if (shelf) $$("[data-label]", shelf).forEach((bt) => bt.addEventListener("click", () => { $$("[data-label]", shelf).forEach((x) => { x.classList.toggle("on", x === bt); x.setAttribute("aria-pressed", x === bt); }); load(bt.dataset.label); ry += 40; haptic("tick"); }));
-      const draw = () => tin.style.setProperty("--ry", ry.toFixed(2) + "deg");
+      if (shelf) $$("[data-label]", shelf).forEach((bt) => bt.addEventListener("click", () => { $$("[data-label]", shelf).forEach((x) => { x.classList.toggle("on", x === bt); x.setAttribute("aria-pressed", x === bt); }); load(bt.dataset.label); if (jar) { face(+bt.dataset.ar || 1.6); if (bt.dataset.fill) tin.style.setProperty("--jfill", `url("${new URL(bt.dataset.fill, document.baseURI).href}")`); } else ry += 40; haptic("tick"); }));
+      // A clear jar: the label is a band across the front (its width follows the label's proportions), the
+      // cashews show through everywhere else. Turn so the middle of the label faces you.
+      const N = $$(":scope > i", tin).length, jar = tin.classList.contains("jar");
+      const face = (ar) => { if (!jar) return; tin.style.setProperty("--ar", ar); const L = (ar * 1.8) / (2 * Math.PI) * N; ry = -((L - 1) / 2) * 360 / N; };
+      if (jar) face(+sc.dataset.ar || 1.6); else { const L = Math.round(N * 0.86); $$("i", tin).forEach((st, i) => st.classList.toggle("bare", i >= L)); tin.style.setProperty("--L", L); ry = -((L - 1) / 2) * 360 / N; }
+      let rx = sc.closest(".shelf-b") ? -22 : -14;
+      const draw = () => { tin.style.setProperty("--ry", ry.toFixed(2) + "deg"); tin.style.setProperty("--rx", rx.toFixed(2) + "deg"); };
       const loop = () => { if (!sc.isConnected) return; if (!drag && vis && !reduced) { ry += 0.18; draw(); } raf = requestAnimationFrame(loop); };
-      sc.addEventListener("pointerdown", (e) => { drag = { x: e.clientX, r: ry }; sc.setPointerCapture(e.pointerId); sc.classList.add("grab"); });
-      sc.addEventListener("pointermove", (e) => { if (drag) { ry = drag.r + (e.clientX - drag.x) * 0.5; draw(); } });
+      sc.addEventListener("pointerdown", (e) => { drag = { x: e.clientX, y: e.clientY, r: ry, t: rx }; sc.setPointerCapture(e.pointerId); sc.classList.add("grab"); });
+      sc.addEventListener("pointermove", (e) => { if (drag) { ry = drag.r + (e.clientX - drag.x) * 0.5; rx = Math.max(-70, Math.min(40, drag.t - (e.clientY - drag.y) * 0.4)); draw(); } });
       sc.addEventListener("pointerup", () => { drag = null; sc.classList.remove("grab"); });
       if ("IntersectionObserver" in window) { const io = new IntersectionObserver((en) => { vis = en[0].isIntersecting; }); io.observe(sc); cleanup.push(() => io.disconnect()); }
       draw(); raf = requestAnimationFrame(loop); cleanup.push(() => cancelAnimationFrame(raf));
@@ -3802,6 +4428,26 @@
       set(a); cleanup.push(() => cancelAnimationFrame(anim));
     });
   }
+  // The dark/light wipe on a phone (block "themewipe")
+  function themeWipes() {
+    $$("[data-tw2]").forEach((w) => {
+      const n = +w.dataset.n, a = $(".tw2-a", w), b2 = $(".tw2-b", w), txt = $(".tw2-text", w), rg = $(".tw2-range", w), scr = $(".dev-screen", w);
+      const items = [...$$("[data-tw2-i]", w)];
+      const set = (x) => { x = Math.max(0, Math.min(100, x)); w.style.setProperty("--x", x + "%"); rg.value = x; };
+      items.forEach((t, i) => t.addEventListener("click", () => {
+        items.forEach((o) => o.setAttribute("aria-selected", o === t ? "true" : "false"));
+        const px = n > 1 ? (i / (n - 1)) * 100 : 0; a.style.backgroundPosition = `${px}% 0%`; b2.style.backgroundPosition = `${px}% 100%`;
+        txt.innerHTML = `<b>${esc(t.textContent)}.</b> ${esc(t.dataset.d || "")}`; haptic("select");
+      }));
+      rg.addEventListener("input", () => set(+rg.value));
+      let drag = false;
+      const at = (e) => { const r = scr.getBoundingClientRect(); set(((e.clientX - r.left) / r.width) * 100); };
+      scr.addEventListener("pointerdown", (e) => { drag = true; scr.setPointerCapture(e.pointerId); at(e); w.classList.add("used"); });
+      scr.addEventListener("pointermove", (e) => { if (drag) at(e); });
+      scr.addEventListener("pointerup", () => { drag = false; });
+      set(50);
+    });
+  }
   function panos() {
     $$("[data-pano]").forEach((v) => {
       const fov = +v.dataset.pano || 140, zone = $(".pano-zone", v), view = $(".pd-view", v);
@@ -3815,13 +4461,34 @@
         v.setAttribute("aria-valuenow", Math.round(yaw)); v.setAttribute("aria-valuetext", `${d} degrees, ${z}`);
         if (last && z !== last) haptic("tick"); last = z;
       };
-      const tick = () => { if (drift && v.isConnected) { yaw += 0.06; draw(); raf = requestAnimationFrame(tick); } };
-      v.addEventListener("pointerdown", (e) => { drift = false; v.classList.add("grab", "used"); v.setPointerCapture(e.pointerId); x0 = e.clientX; y0 = yaw; });
-      v.addEventListener("pointermove", (e) => { if (!v.hasPointerCapture(e.pointerId)) return; yaw = y0 - (e.clientX - x0) * fov / v.clientWidth; draw(); });
+      // Sphere mode: a real 360° look-around (WebGL), drag in any direction. Falls back to the flat strip.
+      let pitch = 0, p0 = 0, gl = null, cv = null, uYaw, uPitch, uAsp, uFov;
+      if (v.dataset.sphere) {
+        cv = document.createElement("canvas"); cv.className = "pano-cv"; v.prepend(cv);
+        gl = cv.getContext("webgl", { antialias: false, preserveDrawingBuffer: false });
+        if (gl) {
+          const sh = (t, src) => { const o = gl.createShader(t); gl.shaderSource(o, src); gl.compileShader(o); return o; };
+          const pr = gl.createProgram();
+          gl.attachShader(pr, sh(gl.VERTEX_SHADER, "attribute vec2 p;varying vec2 v;void main(){v=p;gl_Position=vec4(p,0.,1.);}"));
+          gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, "precision highp float;varying vec2 v;uniform sampler2D t;uniform float yaw,pitch,asp,fov;void main(){float f=tan(fov*.5);vec3 d=normalize(vec3(v.x*f*asp,v.y*f,1.));float cp=cos(pitch),sp=sin(pitch);d=vec3(d.x,d.y*cp+d.z*sp,-d.y*sp+d.z*cp);float cy=cos(yaw),sy=sin(yaw);d=vec3(d.x*cy+d.z*sy,d.y,-d.x*sy+d.z*cy);float lon=atan(d.x,d.z);float lat=asin(clamp(d.y,-1.,1.));vec2 uv=vec2(fract(lon/6.2831853+.5),.5-lat/3.1415927);gl_FragColor=texture2D(t,uv);}"));
+          gl.linkProgram(pr); gl.useProgram(pr);
+          const bf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+          const loc = gl.getAttribLocation(pr, "p"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+          uYaw = gl.getUniformLocation(pr, "yaw"); uPitch = gl.getUniformLocation(pr, "pitch"); uAsp = gl.getUniformLocation(pr, "asp"); uFov = gl.getUniformLocation(pr, "fov");
+          const tx = gl.createTexture(), im = new Image();
+          im.onload = () => { gl.bindTexture(gl.TEXTURE_2D, tx); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im); v.classList.add("gl-on"); drawGL(); };
+          im.src = v.dataset.sphere;
+        }
+      }
+      const drawGL = () => { if (!gl || !v.classList.contains("gl-on")) return; const r = Math.min(2, devicePixelRatio || 1), W = v.clientWidth, H = v.clientHeight; if (cv.width !== Math.round(W * r) || cv.height !== Math.round(H * r)) { cv.width = Math.round(W * r); cv.height = Math.round(H * r); } gl.viewport(0, 0, cv.width, cv.height); gl.uniform1f(uYaw, yaw * Math.PI / 180); gl.uniform1f(uPitch, pitch * Math.PI / 180); gl.uniform1f(uAsp, W / H); gl.uniform1f(uFov, 1.25); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
+      const draw0 = draw; const drawAll = () => { draw0(); drawGL(); };
+      const tick = () => { if (drift && v.isConnected) { yaw += 0.06; drawAll(); raf = requestAnimationFrame(tick); } };
+      v.addEventListener("pointerdown", (e) => { drift = false; v.classList.add("grab", "used"); v.setPointerCapture(e.pointerId); x0 = e.clientX; y0 = yaw; v._y = e.clientY; p0 = pitch; });
+      v.addEventListener("pointermove", (e) => { if (!v.hasPointerCapture(e.pointerId)) return; yaw = y0 - (e.clientX - x0) * (gl ? 90 : fov) / v.clientWidth; if (gl) pitch = Math.max(-80, Math.min(80, p0 + (e.clientY - v._y) * 70 / v.clientHeight)); drawAll(); });
       v.addEventListener("pointerup", () => v.classList.remove("grab"));
-      v.addEventListener("keydown", (e) => { const k = { ArrowRight: 10, ArrowLeft: -10 }[e.key]; if (k) { e.preventDefault(); drift = false; v.classList.add("used"); yaw += k; draw(); } });
-      addEventListener("resize", draw); cleanup.push(() => { cancelAnimationFrame(raf); removeEventListener("resize", draw); });
-      draw(); raf = requestAnimationFrame(tick);
+      v.addEventListener("keydown", (e) => { const k = { ArrowRight: 10, ArrowLeft: -10 }[e.key]; if (k) { e.preventDefault(); drift = false; v.classList.add("used"); yaw += k; drawAll(); } });
+      addEventListener("resize", drawAll); cleanup.push(() => { cancelAnimationFrame(raf); removeEventListener("resize", drawAll); });
+      drawAll(); raf = requestAnimationFrame(tick);
     });
   }
   // Pictures open large: arrows, Esc and swipe
@@ -4291,10 +4958,13 @@
     const r = parse();
     const ar = areaOf(r.page);
     const body = r.page === "p" ? project(r.id) : r.page === "for" ? forPage(r.q) : ar ? areaPage(ar) : (PAGES[r.page] || notFound)();
-    if (r.page === "films") document.documentElement.dataset.page = "films"; else document.documentElement.removeAttribute("data-page");
+    if (r.page === "films" || r.page === "p") document.documentElement.dataset.page = r.page; else document.documentElement.removeAttribute("data-page");
     const tp = r.page === "p" && byId[r.id] ? byId[r.id] : null;
     const tone = tp && !tp.hidden ? (tp.tone || (S.caseStudies[tp.id] || {}).tone) : "";
     if (tone) document.documentElement.dataset.tone = tone; else document.documentElement.removeAttribute("data-tone");
+    // Some tones bring their own type: load it once, on first visit
+    const TONE_FONTS = { care: "family=Nunito:wght@400;600;700;800;900&family=DM+Serif+Display&family=Comfortaa:wght@400;600" };
+    if (TONE_FONTS[tone] && !document.getElementById("tf-" + tone)) { const l = document.createElement("link"); l.id = "tf-" + tone; l.rel = "stylesheet"; l.href = `https://fonts.googleapis.com/css2?${TONE_FONTS[tone]}&display=swap`; document.head.appendChild(l); }
     $("#app").innerHTML = shell(r) + body + footer();
     const p = r.page === "p" ? byId[r.id] : null;
     document.title = p ? `${p.title} · ${S.owner.name}` : ar ? `${ar.label} · ${S.owner.name}` : r.page === "for" ? `For you · ${S.owner.name}` : r.page === "home" ? `${S.owner.name} · Design archive` : `${(NAV.find(([k]) => k === r.page) || [0, r.page.charAt(0).toUpperCase() + r.page.slice(1)])[1]} · ${S.owner.name}`;
@@ -4307,8 +4977,9 @@
     if (r.page === "work") workPage();
     if (areaOf(r.page)) wkHand();
     if (r.page === "films") { dvd(); mapSync(); scenes(); const fp = $("[data-fl-play]"); if (fp) fp.addEventListener("click", () => { const tv = $("#tv"); goTo($(".dvd")); setTimeout(() => { if (tv) { tv.focus({ preventScroll: true }); const pa = $('[data-act="playall"]', tv); if (pa) pa.click(); } }, 700); }); }
-    footerFx(); howBoards(); xrRooms(); xrSpaceFx(); xrScroll(); revenFx(); filmLeader(); figCanvases(); acts(); heroFilms(); gestures(); comics(); if (r.page === "xr-design") xrBoot(); reveal(); countUp(); splitHeads(); scrubs(); screenStates(); tilts(); gaze(); roiDials(); panos();
-    pins(); charts(); compares(); cbsims(); tins(); boxes(); watches(); fgames(); rgames(); moos(); buildits(); pipelines(); flowmaps(); decks(); fiestaHero(); folios(); brailles(); reqmaps(); tgsuites(); rgxs(); rlvs(); ggxs(); geoplays(); mbps(); annots(); vrscenes(); bays(); lids(); nmviews(); shcs(); videos(); visualHero();
+    { const ln = $("#main .local-nav"); if (ln) { document.body.appendChild(ln); cleanup.push(() => ln.remove()); } }
+    footerFx(); howBoards(); uxRails(); uxLedger(); uxLab(); fcpins(); xrRooms(); xrSpaceFx(); xrScroll(); revenFx(); akaiFx(); filmLeader(); figCanvases(); acts(); heroFilms(); gestures(); comics(); if (r.page === "xr-design") xrBoot(); reveal(); countUp(); splitHeads(); scrubs(); screenStates(); tilts(); gaze(); roiDials(); panos(); themeWipes();
+    pins(); charts(); compares(); cbsims(); tins(); popCubes(); dragStrips(); screeningRooms(); p2pFrames(); boxes(); watches(); fgames(); rgames(); moos(); buildits(); pipelines(); flowmaps(); decks(); fiestaHero(); folios(); brailles(); reqmaps(); tgsuites(); rgxs(); rlvs(); ggxs(); geoplays(); mbps(); annots(); vrscenes(); bays(); lids(); nmviews(); shcs(); videos(); visualHero();
     if (r.page === "p") { const pr = S.projects.find((x) => x.id === r.id); if (pr) xrHero(pr); }
     if (r.page === "p") { const md = $(".local-nav .mode"); if (md && !reduced) { md.classList.add("nudge"); const tt = setTimeout(() => md.classList.remove("nudge"), 2600); cleanup.push(() => clearTimeout(tt)); } }
     if (r.page === "p") $$(LB, $("#main")).forEach((im) => { if (!im.closest("a")) { im.classList.add("lb-able"); im.setAttribute("tabindex", "0"); im.setAttribute("role", "button"); } });
@@ -4351,58 +5022,55 @@
     fxIntro = true;
     const root = document.documentElement;
     let seen = false; try { seen = sessionStorage.getItem("reel") === "1"; sessionStorage.setItem("reel", "1"); } catch (e) { /* private window */ }
-    const SP = seen ? 0.6 : 1;
-    const F = S.films, pics = [...new Set([...F.places, ...(F.trailers || []), ...(F.coursework || []), ...(F.extra || [])].map((x) => x.thumb).filter(Boolean))].slice(0, 9);
+    const SP = seen ? 0.65 : 1;
+    // One photograph from the road behind everything, the countdown and the word arriving together,
+    // then the set loses signal: static, colour bars, and the picture collapses to a line. The page is simply there.
+    const F = S.films, road = F.road ? F.road.cols.flat().map(([f]) => `assets/img/films/road/${f}.webp`) : [];
+    const bg = road.length ? road[Math.floor(Math.random() * road.length)] : (F.places[0] || {}).thumb;
     const fx = document.createElement("div");
-    fx.className = "cinefx"; fx.style.setProperty("--sp", SP);
+    fx.className = "cfx2"; fx.style.setProperty("--sp", SP);
     fx.setAttribute("role", "dialog"); fx.setAttribute("aria-label", "Opening the films");
-    fx.innerHTML = `<canvas class="cx-grain" width="192" height="108" aria-hidden="true"></canvas>
-      <div class="cx-cuts" aria-hidden="true">${pics.map((src, i) => `<img class="cx-cut" src="${esc(src)}" alt="" style="--i:${i}">`).join("")}</div>
-      <div class="cx-leader" aria-hidden="true"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="92"/><circle cx="100" cy="100" r="74"/><path d="M0 100h200M100 0v200"/></svg><i class="cx-sweep"></i><b id="cx-n">3</b></div>
-      <div class="cx-title"><span class="mono">Srijith D Raj</span><b>Films</b><span class="mono cx-sub">Travel · Trailers · Coursework</span></div>
-      <i class="cx-flash" aria-hidden="true"></i>
-      <i class="cx-bar t" aria-hidden="true"></i><i class="cx-bar b" aria-hidden="true"></i>
-      <span class="cx-tc mono" id="cx-tc" aria-hidden="true">00:00:00:00</span><span class="cx-rl mono" aria-hidden="true">REEL 01</span>
+    fx.innerHTML = `<div class="c2-screen">${bg ? `<img class="c2-photo" src="${esc(bg)}" alt="">` : ""}<i class="c2-tint" aria-hidden="true"></i>
+        <canvas class="c2-noise" width="240" height="135" aria-hidden="true"></canvas>
+        <div class="c2-leader" aria-hidden="true"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="92"/><circle cx="100" cy="100" r="74"/><path d="M0 100h200M100 0v200"/></svg><i class="c2-sweep"></i><b class="c2-n">3</b></div>
+        <div class="c2-word" aria-hidden="true"><span class="mono c2-pres">Srijith D Raj presents</span><b>${"FILMS".split("").map((l, i) => `<i style="--k:${i}">${l}</i>`).join("")}</b></div>
+        <div class="c2-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><span class="mono">No signal</span></div>
+        <i class="c2-scan" aria-hidden="true"></i></div>
       <button type="button" class="rf-skip mono">Skip intro</button>`;
     document.body.appendChild(fx);
     root.dataset.fx = "hold";
-    const timers = []; let raf = 0, graf = 0;
+    const timers = []; let graf = 0;
     const later = (ms, f) => timers.push(setTimeout(f, ms * SP));
     let rendered = false; const show = () => { if (!rendered) { rendered = true; render(); } };
     let done = false;
-    const finish = (quick) => {
+    const finish = () => {
       if (done) return; done = true;
-      timers.forEach(clearTimeout); cancelAnimationFrame(raf); cancelAnimationFrame(graf); show();
+      timers.forEach(clearTimeout); cancelAnimationFrame(graf); show();
       delete root.dataset.fx; fxIntro = false; fxEnd = null; removeEventListener("keydown", key);
-      fx.classList.add(quick ? "out" : "open"); setTimeout(() => fx.remove(), quick ? 260 : 900);
+      fx.remove();
     };
-    const key = (e) => { if (e.key === "Escape" || e.key === "Enter" || e.key === " ") { e.preventDefault(); finish(true); } };
+    const key = (e) => { if (e.key === "Escape" || e.key === "Enter" || e.key === " ") { e.preventDefault(); finish(); } };
     addEventListener("keydown", key);
-    fxEnd = () => finish(true);
-    $(".rf-skip", fx).addEventListener("click", () => finish(true));
+    fxEnd = finish;
+    $(".rf-skip", fx).addEventListener("click", finish);
     $(".rf-skip", fx).focus({ preventScroll: true });
-    // grey grain, redrawn a few times a second like film
-    const cv = $(".cx-grain", fx), cx = cv.getContext("2d"), img = cx.createImageData(192, 108); let gl = 0;
-    const grain = (now) => { if (now - gl > 55) { gl = now; const d = img.data; for (let i = 0; i < d.length; i += 4) { const v = 70 + ((Math.random() * 110) | 0); d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255; } cx.putImageData(img, 0, 0); } graf = requestAnimationFrame(grain); };
-    graf = requestAnimationFrame(grain);
-    const tc = $("#cx-tc", fx), t0 = performance.now();
-    const tick = (now) => { const fr = Math.floor((now - t0) / 41.7); tc.textContent = `00:00:${pad2(Math.floor(fr / 24) % 60)}:${pad2(fr % 24)}`; raf = requestAnimationFrame(tick); };
-    raf = requestAnimationFrame(tick);
-    const flash = (ms = 70) => { fx.classList.add("fl"); setTimeout(() => fx.classList.remove("fl"), ms); };
+    // TV static, drawn a few times a second; faint over the photo, full when the signal goes
+    const cv = $(".c2-noise", fx), cx = cv.getContext("2d"), img = cx.createImageData(240, 135); let gl = 0;
+    const noise = (now) => { if (now - gl > 45) { gl = now; const d = img.data; for (let i = 0; i < d.length; i += 4) { const v = (Math.random() * 255) | 0; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255; } cx.putImageData(img, 0, 0); } graf = requestAnimationFrame(noise); };
+    graf = requestAnimationFrame(noise);
     requestAnimationFrame(() => fx.classList.add("on")); haptic("tap");
-    later(380, show);
-    // hard cuts through the films
-    const cuts = $$(".cx-cut", fx), CUT = 200, C0 = 420;
-    cuts.forEach((c, k) => later(C0 + k * CUT, () => { cuts.forEach((x) => x.classList.toggle("on", x === c)); if (k % 3 === 2) flash(50); if (k % 2 === 0) haptic("tick"); }));
-    const cEnd = C0 + cuts.length * CUT;
-    // the leader: 3, 2, 1
-    const n = $("#cx-n", fx);
-    later(cEnd, () => { cuts.forEach((x) => x.classList.remove("on")); fx.classList.add("count"); n.textContent = "3"; haptic("tick"); });
-    later(cEnd + 340, () => { n.textContent = "2"; haptic("tick"); });
-    later(cEnd + 680, () => { n.textContent = "1"; haptic("tick"); });
-    // white frame, the title, then the letterbox opens
-    later(cEnd + 1020, () => { flash(90); fx.classList.remove("count"); fx.classList.add("titled"); haptic("heavy"); });
-    later(cEnd + 1700, () => finish(false));
+    later(400, show);
+    const n = $(".c2-n", fx), letters = $$(".c2-word i", fx);
+    // 3, 2, 1 and F, I, L, M, S at the same time: one number every three beats, one letter every beat
+    later(200, () => { fx.classList.add("count"); n.textContent = "3"; haptic("tick"); });
+    later(650, () => { n.textContent = "2"; haptic("tick"); });
+    later(1100, () => { n.textContent = "1"; haptic("tick"); });
+    letters.forEach((l, i) => later(260 + i * 210, () => l.classList.add("in")));
+    // the signal goes: full static, then colour bars, then the picture collapses and the page is there
+    later(1650, () => { fx.classList.add("static"); haptic("heavy"); });
+    later(1950, () => { fx.classList.add("bars"); });
+    later(2250, () => { fx.classList.add("off"); });
+    later(2560, finish);
   }
 
   /* ---------- global events ---------- */
@@ -4411,11 +5079,12 @@
     if (pic) { const list = $$("img.lb-able", $("#main")); haptic("tap"); lightbox(list, list.indexOf(pic)); return; }
     const t = e.target.closest("button, a");
     if (!t) return;
+    if (t.matches("[data-top]")) { haptic("tap"); if (lenis) lenis.scrollTo(0, { duration: 1.1 }); else scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" }); return; }
     if (t.matches("[data-goproto]")) { const sec = $("#sec-prototype"); if (sec) { goTo(sec); const b = $("[data-proto]", sec); b && setTimeout(() => b.click(), 500); } return; }
     if (t.matches("[data-proto]")) {
       const fr = t.closest("[data-figma]"), url = fr.dataset.figma;
-      fr.innerHTML = EMBED_OK ? `<iframe src="https://www.figma.com/embed?embed_host=share&url=${encodeURIComponent(url)}" title="Live prototype" allowfullscreen loading="lazy"></iframe>`
-        : `<div class="proto-cover"><span class="proto-cta"><span>The live prototype loads on the live site. Here, open it in Figma.</span><a class="btn" href="${esc(url)}" target="_blank" rel="noopener">Open in Figma ↗</a></span></div>`;
+      fr.innerHTML = EMBED_OK ? `<iframe src="${/^https:\/\/embed\.figma\.com\//.test(url) ? esc(url) : `https://www.figma.com/embed?embed_host=share&url=${encodeURIComponent(url)}`}" title="Live prototype" allowfullscreen loading="lazy"></iframe>`
+        : `<div class="proto-cover"><span class="proto-cta"><span>The live prototype loads on the live site. Here, open it in Figma.</span><a class="btn" href="${esc(fr.dataset.open || url)}" target="_blank" rel="noopener">Open in Figma ↗</a></span></div>`;
       haptic("open"); return;
     }
     // Every tap gets a feel that matches what it does (the DVD and the keycaps set their own)
@@ -4476,7 +5145,7 @@
       if (k) { const r = k.getBoundingClientRect(); if (r.top < innerHeight && r.bottom > 0) { e.preventDefault(); k.classList.add("pressed"); setTimeout(() => k.classList.remove("pressed"), 160); setTimeout(() => k.click(), 90); return; } }
     }
     const r = parse();
-    if (r.page === "p" && byId[r.id] && (e.key === "ArrowLeft" || e.key === "ArrowRight")) { const [prev, next] = neighbours(byId[r.id]); location.hash = href(e.key === "ArrowLeft" ? prev : next); }
+    if (r.page === "p" && byId[r.id] && (e.key === "ArrowLeft" || e.key === "ArrowRight")) { const pg = $$(".pager a"); const t = e.key === "ArrowLeft" ? pg[0] : pg[pg.length - 1]; if (t) location.hash = t.getAttribute("href"); }
   });
   let lastPage = parse().page;
   addEventListener("hashchange", () => {

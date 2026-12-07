@@ -2,7 +2,8 @@
    insights, hmw, scamper, stats, table, split, credits, screens, lists, survey,
    personas. See README.md. */
 SITE.caseStudies["internshala"] = {
-  style: "search",             // each section opens as a search in the app, and its title is the result
+  style: "search",
+  protoEnd: true,             // each section opens as a search in the app, and its title is the result
   phases: ["Context", "Research", "Define", "Ideate", "Design", "Compare"],
   headline: "The right internship, and one you can trust.",
   subhead: "A 2021 redesign of the Internshala app, from the student's side of the screen: how students look for internships, what they want from one, and where the app lets them down.",
@@ -30,20 +31,29 @@ SITE.caseStudies["internshala"] = {
       "With over 1.4 crore students and 1.5 lakh companies, it's a household name for internships in India. A user base that large means every student has something good and something frustrating to say about it. Studied properly, those complaints point to problems worth solving."
     ], quote: "",
       blocks: [
-        { type: "chips", title: "The process", items: ["01 Research", "02 Define", "03 Ideate", "04 Prototype", "05 Test"] },
-        { type: "chips", title: "What I did", items: ["Literature study", "Market research", "SWOT analysis", "User research", "Paper wireframes", "Low-fidelity wireframes", "Design system", "High-fidelity wireframes", "Prototype"] }
+        { type: "icards", title: "The process, and what I did in each step", items: [
+          { ic: "map", k: "01", title: "Research", text: "Literature study, market research, a SWOT analysis and user research." },
+          { ic: "field", k: "02", title: "Define", text: "A matrix to rank needs, then solution-neutral problem statements." },
+          { ic: "pencil", k: "03", title: "Ideate", text: "Brainstorming, mind maps, sketchstorming, card sorting and a new information architecture." },
+          { ic: "board", k: "04", title: "Prototype and test", text: "Paper and low-fidelity wireframes, a design system, then a high-fidelity prototype, benchmarked." } ] }
       ] },
 
     { key: "literature", phase: 1, nav: "Literature", kicker: "Research · Literature study", title: "Why internships matter, to everyone involved.", paras: [
       "Internships give students practical experience, teamwork, a stronger résumé, professional relationships and, often, their first income. Colleges use internship programmes to improve enrolment and shape the curriculum. Companies get trained, job-ready graduates and save on supervision and training.",
       "Internships are a student's first look at how real work and real teams run. But the move from student to professional is rarely simple, and students meet many challenges on the way. A platform that sits at that moment carries a lot of responsibility."
-    ], quote: "" },
+    ], quote: "",
+      blocks: [
+        { type: "icards", title: "Who an internship is for", items: [
+          { ic: "student", title: "Students", text: "Practical experience, teamwork, a stronger résumé, professional relationships and often their first income." },
+          { ic: "college", title: "Colleges", text: "Internship programmes improve enrolment and keep the curriculum close to industry." },
+          { ic: "company", title: "Companies", text: "Trained, job-ready graduates, and less to spend on supervision and training." } ] }
+      ] },
 
     { key: "market", phase: 1, nav: "Market", kicker: "Research · Market", title: "Strong reach, weak trust.", paras: [
       "A SWOT analysis of Internshala, then a look at the two platforms students compare it with. The pattern was clear: Internshala wins on reach and choice of employers, and loses on trust and on how hard it is to find the right role."
     ], quote: "",
       blocks: [
-        { type: "lists", title: "SWOT analysis", items: [
+        { type: "lists", swot: true, title: "SWOT analysis", items: [
           { tag: "S", title: "Strengths", points: ["Search and apply for internships and fresher jobs across fields", "Startups, corporates, SMEs, NGOs and big brands all hire on it", "Online trainings help students upskill and become industry-ready", "A well-known name for internships"] },
           { tag: "W", tone: "weak", title: "Weaknesses", points: ["Many unpaid internships", "A weak fraud protection policy", "Few categories and preferences to choose from", "Fraudulent companies, loosely monitored", "A buggy internship filter"] },
           { tag: "O", title: "Opportunities", points: ["The internship culture in India is on a huge rise", "The sector is growing fast", "With more exposure, Internshala could lead the whole internship market"] },
@@ -92,30 +102,22 @@ SITE.caseStudies["internshala"] = {
       "The three platforms compared on five measures, including the Single Ease Question: how easy a task felt, rated out of 7. Internshala matched LinkedIn on ease, but took longer and trailed it on satisfaction and retention."
     ], quote: "",
       blocks: [
-        { type: "table", hl: 1, cols: ["Metric", "Internshala", "LinkedIn", "Glassdoor"], rows: [
-          ["Time taken", "9 min", "7 min", "10 min"],
-          ["Feature usage", "Efficient features", "Efficient features", "Redirects to the host website"],
-          ["Satisfaction", "65%", "80%", "70%"],
-          ["Retention", "70%", "75%", "60%"],
-          ["Single Ease Question", "5.5", "5.5", "4"]
-        ] }
+        { type: "cmpbars", title: "Three platforms, four measures", names: ["Internshala", "LinkedIn", "Glassdoor"], caption: "Feature usage: Internshala and LinkedIn kept users in their own features; Glassdoor redirected to the host website.", rows: [
+          { l: "Time to finish the task", note: "shorter is better", v: [9, 7, 10], unit: " min", low: 1 },
+          { l: "Satisfaction", v: [65, 80, 70], unit: "%", max: 100 },
+          { l: "Retention", v: [70, 75, 60], unit: "%", max: 100 },
+          { l: "Single Ease Question", note: "out of 7", v: [5.5, 5.5, 4], max: 7 } ] }
       ] },
 
     { key: "define", phase: 2, nav: "Matrix", kicker: "Define · Matrix method", title: "Paid internships first, then fraud protection.", paras: [
       "Research left four needs. Comparing them against each other in a matrix gave each a score, and the scores set the order of the redesign."
     ], quote: "",
       blocks: [
-        { type: "table", cols: ["Rank", "Need", "Score"], rows: [
-          ["1", "More paid internships", "3.5"],
-          ["2", "Fraud protection", "2.5"],
-          ["3", "More ways to choose an internship", "2"],
-          ["4", "A better résumé section", "1.5"]
-        ] },
-        { type: "causes", title: "Three problems to solve", items: [
-          { title: "Finding the right role is complicated", text: "Too few categories and a buggy filter make it hard to find a role that suits your skills or qualification." },
-          { title: "Finding one in your field is tough", text: "Paid, part-time and remote internships in a specific field are buried among everything else." },
-          { title: "Finding a company you can trust is difficult", text: "Fraudulent companies are loosely monitored, and there's no clear way to report them." }
-        ] }
+        { type: "rankbars", title: "The four needs, ranked by the matrix", items: [ { l: "More paid internships", v: 3.5 }, { l: "Fraud protection", v: 2.5 }, { l: "More ways to choose an internship", v: 2 }, { l: "A better résumé section", v: 1.5 } ] },
+        { type: "icards", title: "Three problems to solve", items: [
+          { ic: "filter", title: "Finding the right role is complicated", text: "Too few categories and a buggy filter make it hard to find a role that suits your skills or qualification." },
+          { ic: "field", title: "Finding one in your field is tough", text: "Paid, part-time and remote internships in a specific field are buried among everything else." },
+          { ic: "shield", title: "Finding a company you can trust is difficult", text: "Fraudulent companies are loosely monitored, and there's no clear way to report them." } ] }
       ] },
 
     { key: "snps", phase: 2, nav: "Problem statements", kicker: "Define · Solution-neutral problem statements", title: "Two problems, stated before any solution.", paras: [
@@ -136,11 +138,11 @@ SITE.caseStudies["internshala"] = {
       "We ideated four different ways, each catching what the others missed. Brainstorming surfaced problems the research hadn't, mind mapping sorted everything under three umbrella terms, sketchstorming turned features into icons and logos, and brain dumping settled the look."
     ], quote: "",
       blocks: [
-        { type: "causes", items: [
-          { title: "Brainstorming", text: "An open session where everyone said every idea and suggestion. It tied the research to what the app already did, and found new problems nobody had listed." },
-          { title: "Mind mapping", text: "Everything collected so far, arranged around one topic. It split neatly under three umbrella terms: internships, training and fraud protection." },
-          { title: "Sketchstorming", text: "Ideating with pictures: quick sketches of logos, icons and screens for paid internships, a genuinity indicator, a leaderboard and location-based offers." },
-          { title: "Brain dumping", text: "Every visual idea for the brand on one board: logo marks, the purples that came before the cyan, and the app's main icons." }
+        { type: "icards", items: [
+          { ic: "bulb", title: "Brainstorming", text: "An open session where everyone said every idea and suggestion. It tied the research to what the app already did, and found new problems nobody had listed." },
+          { ic: "map", title: "Mind mapping", text: "Everything collected so far, arranged around one topic. It split neatly under three umbrella terms: internships, training and fraud protection." },
+          { ic: "pencil", title: "Sketchstorming", text: "Ideating with pictures: quick sketches of logos, icons and screens for paid internships, a genuinity indicator, a leaderboard and location-based offers." },
+          { ic: "board", title: "Brain dumping", text: "Every visual idea for the brand on one board: logo marks, the purples that came before the cyan, and the app's main icons." }
         ] },
         { type: "images", items: [ { src: "assets/img/projects/internshala/mindmaps.webp", caption: "Mind maps: internships and training on the left, fraud protection on the right" } ] },
         { type: "images", items: [ { src: "assets/img/projects/internshala/sketchstorm.webp", caption: "Sketchstorming: icons and screens for paid internships, a genuinity indicator, a leaderboard and location-based offers" } ] }
@@ -228,7 +230,6 @@ SITE.caseStudies["internshala"] = {
     ], quote: "",
       blocks: [
         { type: "split", items: [ { title: "Before and after", text: "Left, the 2021 home screen. Right, the redesign: the student's own plans first, then roles that fit them.", img: "assets/img/projects/internshala/before-after.webp" } ] },
-        { type: "images", items: [ { src: "assets/img/projects/internshala/hifi-2021.webp", caption: "The high-fidelity screens as submitted in 2021: splash, home, internships, skill-based browsing, training, a masterclass, a company page, help, profile and menu" } ] }
       ] }
   ],
   conclusion: {

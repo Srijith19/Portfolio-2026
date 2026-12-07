@@ -3,8 +3,8 @@
 SITE.caseStudies["reven-vr"] = {
   style: "level",              // sections open like a game's chapter cards
   custom: "reven",
-  trailerYt: "",               // YouTube id of the trailer, e.g. "dQw4w9WgXcQ"; until then the trailer plays from assets/video/reven/
-  gameplayYt: "",              // YouTube id of the gameplay walkthrough
+  trailerYt: "rq1FVaIfynw",               // YouTube id of the trailer, e.g. "dQw4w9WgXcQ"; until then the trailer plays from assets/video/reven/
+  gameplayYt: "jvN4pIej_OA",              // YouTube id of the gameplay walkthrough
   gameplay: "",                // the gameplay walkthrough, as a web-sized mp4 in assets/video/reven/, plays beside the trailer             // this one has its own game-style page (revenPage in app.js)
   // The story, told as subtitles over a clip from the trailer, one line per scroll step
   storyLines: [

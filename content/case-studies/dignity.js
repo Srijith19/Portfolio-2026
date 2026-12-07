@@ -6,7 +6,10 @@ SITE.caseStudies["dignity"] = {
   headline: "Let's talk about defecation.",
   subhead: "Product design and design research on defecation for bedridden patients. What we find awkward to even talk about is a harsh reality for many, with consequences that range from a loss of dignity to serious health risks.",
   // The opening lines, read out one by one as you scroll, before the story starts
-  opener: { type: "words", kicker: "Let's talk about defecation", text: "Uncomfortable, right? What if you had to do it right here? *Lying down. In front of everyone.* Nonsense, you must think." },
+  // The title slide of the project file: bold lines, with the asides in a hand
+  opener: { type: "dghook", kicker: "Let's talk about defecation.", lines: [ { t: "Uncomfortable, right?", hand: 1 }, { t: "What if you had to do it right here?" }, { t: "Lying down. In front of everyone." }, { t: "Nonsense, you must think.", hand: 1 } ],
+    sub: "What we find awkward to even talk about is a harsh reality for many. The consequences are severe, ranging from a loss of dignity to serious health risks.",
+    meta: [ ["Team", "Bhavika, Srijith D Raj, Kashish, Aakarsh, Vishakha and Sudhanshu"], ["Duration", "4 weeks"], ["Team size", "5 members"], ["Guided by", "Prof. Nishant Sharma"] ] },
   iterationsPhase: 3,
   tldr: [
     { label: "Problem", text: "Bedridden and semi-mobile patients defecate into a bedpan: unergonomic for them, unhygienic for their caregivers, with only a curtain between them and the rest of the ward." },
@@ -27,7 +30,7 @@ SITE.caseStudies["dignity"] = {
     "Five iterations, one final design under patent consideration."
   ],
   sections: [
-    { key: "method", phase: "all", show: [
+    { key: "method", band: "cream", phase: "all", show: [
         // Our methodology, redrawn for the web (was methodology.webp)
         { type: "ddiamond", phases: [
           { name: "Discover", items: ["Introduction", "Secondary research", "Field visit", "Interviews"] },
@@ -40,7 +43,7 @@ SITE.caseStudies["dignity"] = {
       "We worked through a double diamond. Discover: an introduction to the space, secondary research, a field visit and interviews. Define: affinity mapping, deriving key insights, an action priority matrix, a user persona and the problem statement. Ideate: brain dumping, brainstorming, SCAMPER, prototypes and iteration. Design: a high-fidelity prototype, demonstration and feedback."
     ], quote: "" },
 
-    { key: "discover", act: { n: "01", kind: "research", word: "Seeing it first.", line: "A ward, a curtain, and what bedridden patients and their caregivers go through every day." }, phase: 0, show: [
+    { key: "discover", band: "teal", act: { n: "01", kind: "research", word: "Seeing it first.", line: "A ward, a curtain, and what bedridden patients and their caregivers go through every day." }, phase: 0, show: [
         { type: "words", text: "Patients are conscious of every sound and smell, when *the only thing separating them* from other patients is a curtain." }
       ],
       kicker: "Understanding the problem", title: "Only a curtain between them and everyone else.", paras: [
@@ -56,18 +59,18 @@ SITE.caseStudies["dignity"] = {
         { type: "images", items: [ { src: "assets/img/projects/dignity/sensory.webp", caption: "Sensory mapping on a cube cut-out of the hospital" } ] }
       ] },
 
-    { key: "secondary", phase: 0, kicker: "Secondary research", title: "Why it happens, and why today's solutions fail.", paras: [
+    { key: "secondary", band: "char", phase: 0, kicker: "Secondary research", title: "Why it happens, and why today's solutions fail.", paras: [
       "Shame and embarrassment around defecation in hospitals lead to emotional distress, a higher risk of infection, pressure ulcers, physical discomfort and slower recovery. In the long term they affect patients' posture, bring shame to every hospital visit, and stigmatise the people who handle and dispose of faeces."
     ], quote: "",
       blocks: [
-        { type: "causes", items: [
+        { type: "dgflower", img: "assets/img/projects/dignity/flower.webp", alt: "Five overlapping circles, each with a photograph: distress, awareness, a bedridden patient, a caregiver and disposal", items: [
           { title: "Psychological and emotional causes", text: "Defecating, especially in shared spaces, causes mental distress through awareness of smell, sound and unhygienic conditions, and causes embarrassment." },
           { title: "Lack of mental health awareness", text: "A lack of privacy and dignity increases discomfort for the patient and is equally hard on the caregiver." },
           { title: "Disposal issues", text: "Handling and disposal can be a major hazard for those in charge." },
           { title: "Unergonomic positions and physical causes", text: "Bedpans in government facilities may be uncomfortable and cause posture-related issues. Generic bedpans may not suit special cases such as post-partum mothers." },
           { title: "Taboo and discomfort for caregivers", text: "Caregivers face social stigma and discrimination because of the nature of their job. They are vulnerable to infections and can become carriers too." }
         ] },
-        { type: "images", items: [ { src: "assets/img/projects/dignity/solutions.webp", caption: "Available solutions: bedpans, adult diapers, portable chairs, multifunctional beds and patient bidet systems" } ] },
+        { type: "objects", title: "Available solutions", items: [ { src: "assets/img/projects/dignity/solutions-set.webp#s=0,0,384,384,1920,384", t: "Bedpans" }, { src: "assets/img/projects/dignity/solutions-set.webp#s=384,0,384,384,1920,384", t: "Adult diapers" }, { src: "assets/img/projects/dignity/solutions-set.webp#s=768,0,384,384,1920,384", t: "Portable chairs" }, { src: "assets/img/projects/dignity/solutions-set.webp#s=1152,0,384,384,1920,384", t: "Multifunctional bed" }, { src: "assets/img/projects/dignity/solutions-set.webp#s=1536,0,384,384,1920,384", t: "Patient bidet system" } ] },
         { type: "text", title: "Why the solutions don't work", paras: [
           "They deal with cleaning the patient, but fail to protect the patient's shame and dignity. They also depend heavily on the caregiver's state of mind: cleaning someone else's excreta is a disturbing experience, and carrying it can spread disease and infection."
         ] },
@@ -77,7 +80,7 @@ SITE.caseStudies["dignity"] = {
         { type: "images", items: [ { src: "assets/img/projects/dignity/gaps-chart.webp", caption: "We consolidated key details into a chart to keep revisiting throughout the process" } ] }
       ] },
 
-    { key: "field", phase: 0, kicker: "Primary research", title: "What we saw at AIIMS Jodhpur.", paras: [
+    { key: "field", band: "char", phase: 0, kicker: "Primary research", title: "What we saw at AIIMS Jodhpur.", paras: [
       "To understand defecation among bedridden patients, we visited AIIMS Jodhpur. We saw the entire process, the struggles of patients in different departments and the tools in use, and noted how regulations and disparities affect care, especially in rural hospitals.",
       "Used bedpans were left open in shared bathrooms, and a single bedpan was often used by five or six patients. Protective kits were available for cleaning staff, but they admitted to rarely using them."
     ], quote: "",
@@ -85,16 +88,21 @@ SITE.caseStudies["dignity"] = {
         // The hospital, drawn: the departments we walked through
         { type: "images", items: [ { src: "assets/img/projects/dignity/departments.webp", caption: "Departments visited: gynaecology, neurology, paediatrics, oncology and psychiatry" } ] },
         // What we saw on the wards, in photographs
-        { type: "images", layout: "masonry", items: [
+        { type: "images", layout: "six", items: [
           { src: "assets/img/projects/dignity/aiims.webp", caption: "AIIMS Jodhpur" },
-          { src: "assets/img/projects/dignity/ward-commode.webp", caption: "A portable commode chair, for patients who can't reach the toilet" },
-          { src: "assets/img/projects/dignity/ward-bag.webp", caption: "A bedpan lined with a yellow bag, colour-coded under the Bio-Medical Waste Management and Handling Rules" },
-          { src: "assets/img/projects/dignity/ward-stack.webp", caption: "Bedpans stacked on a ward trolley" },
-          { src: "assets/img/projects/dignity/ward-cover.webp", caption: "A nurse covering a bedpan with a disposal bag" },
-          { src: "assets/img/projects/dignity/ward-urinepot.webp", caption: "A disposable urine pot, beside the bedpans" },
-          { src: "assets/img/projects/dignity/ward-floor.webp", caption: "Bedpans left on the floor of a shared bathroom" },
+          { src: "assets/img/projects/dignity/ward-floor.webp", caption: "Used bedpans are left open in shared bathrooms. One bedpan is often used by five or six patients." },
           { src: "assets/img/projects/dignity/ward-bathroom.webp", caption: "A shared ward bathroom" },
-          { src: "assets/img/projects/dignity/ward-supplies.webp", caption: "Gloves, gowns and pads, kept in a box on the trolley" }
+          { src: "assets/img/projects/dignity/ward-waste-1.webp", caption: "Protective kits were available for cleaning staff…" },
+          { src: "assets/img/projects/dignity/ward-waste-2.webp", caption: "…but they admitted to rarely using them" },
+          { src: "assets/img/projects/dignity/ward-urinepot.webp", caption: "A disposable urine pot, beside the bedpans" }
+        ] },
+        // The products, as the file shows them: circles, each with a note under a dashed arrow
+        { type: "objects", notes: true, title: "Products used to deal with defecation and its disposal", items: [
+          { src: "assets/img/projects/dignity/ward-commode.webp", d: "For mobile patients who can't reach the toilet, portable commode chairs are used." },
+          { src: "assets/img/projects/dignity/ward-stack.webp", d: "For bedridden patients with limited mobility, bedpans are used." },
+          { src: "assets/img/projects/dignity/ward-bag.webp", d: "Colour-coded waste bags for faecal matter, under the Bio-Medical Waste Management and Handling Rules, 2016." },
+          { src: "assets/img/projects/dignity/ward-cover.webp", d: "A nurse covering a bedpan with a disposal bag." },
+          { src: "assets/img/projects/dignity/ward-supplies.webp", d: "Pads and diapers, for patients who are completely immobile or unconscious." }
         ] },
         { type: "voices", title: "What we heard across the hospital", items: [
           { text: "I had to carry the used diaper bag across the nurse station from my ward to reach the dumpster to dispose it. There were no disposal bags provided to me.", who: "Attendant, oncology medicine" },
@@ -104,7 +112,7 @@ SITE.caseStudies["dignity"] = {
         ] }
       ] },
 
-    { key: "analysis", phase: 1, kicker: "Analysis", title: "From a wall of notes to six insights.", paras: [
+    { key: "analysis", band: "char", phase: 1, kicker: "Analysis", title: "From a wall of notes to six insights.", paras: [
       "We gathered and visually organised every observation, quote and finding. This unstructured clustering showed patterns and problem areas before we moved to structured affinity mapping.",
       "Building on those clusters, we sorted insights, quotes and observations under broader categories, and refined them into themes through several rounds of physical affinity mapping and discussion."
     ], quote: "",
@@ -116,9 +124,9 @@ SITE.caseStudies["dignity"] = {
           { title: "Hygiene measures for the caregivers", notes: ["No aprons", "Training given to nurses but not extended to housekeeping", "High risk of infection among caregivers", "Bad circulation for waste disposal", "No laundry services for housekeeping", "Caregivers go home in the same clothes, and may become victims or carriers of infection", "No mental preparation for caregivers"] },
           { title: "Special needs that are or aren't met during defecation", notes: ["A gap in communication", "The same bedpan, whatever the gender", "No dedicated space to keep sanitised bedpans after use, no separate wash areas", "No personal laundry for housekeeping", "Irregular response to regulations and safety standards across departments"] }
         ] },
-        { type: "images", items: [ { src: "assets/img/projects/dignity/affinity-wall.webp", caption: "Physical affinity mapping: the team sorting every observation at the table" } ] },
-        { type: "chips", title: "The themes", items: ["Psychological impact", "Limitations", "Secondary issues", "Social issues", "Total immobility: diapers", "Regulations and hospital management", "Limited mobility: bedpans", "Training and education", "Disposal", "Hygiene and health"] },
-        { type: "images", items: [ { src: "assets/img/projects/dignity/affinity-notes.webp", caption: "The affinity map: one note per observation, grouped and regrouped on the wall" }, { src: "assets/img/projects/dignity/affinity.webp", caption: "Connecting categories and clubbing insights" } ] },
+        { type: "images", layout: "small", items: [ { src: "assets/img/projects/dignity/affinity-wall.webp", caption: "Physical affinity mapping: the team sorting every observation at the table" } ] },
+        { type: "chips", wide: true, title: "The themes", items: ["Psychological impact", "Limitations", "Secondary issues", "Social issues", "Total immobility: diapers", "Regulations and hospital management", "Limited mobility: bedpans", "Training and education", "Disposal", "Hygiene and health"] },
+        { type: "images", layout: "row", items: [ { src: "assets/img/projects/dignity/affinity-notes.webp", ar: 0.75, caption: "The affinity map: one note per observation, grouped and regrouped on the wall" }, { src: "assets/img/projects/dignity/affinity.webp", ar: 1.374, caption: "Connecting categories and clubbing insights" } ] },
         { type: "insights", title: "Six key insights", items: [
           "Poor disposal methods and ignored protocols create environmental and health hazards, and risky, insanitary conditions.",
           "Gaps in the knowledge and training of attendants, caregivers and cleaning staff compromise patient care. Missed signs of infection lead to further complications.",
@@ -129,7 +137,7 @@ SITE.caseStudies["dignity"] = {
         ] }
       ] },
 
-    { key: "define", act: { n: "02", kind: "problem", word: "Naming the problem.", line: "A bedpan takes away a patient's comfort, a caregiver's hygiene, and both of their dignity.", from: "Six insights from AIIMS Jodhpur" }, phase: 1, kicker: "Defining the goal", title: "Who we were designing for, and what for.", paras: [
+    { key: "define", band: "cream", act: { n: "02", kind: "problem", word: "Naming the problem.", line: "A bedpan takes away a patient's comfort, a caregiver's hygiene, and both of their dignity.", from: "Six insights from AIIMS Jodhpur" }, phase: 1, kicker: "Defining the goal", title: "Who we were designing for, and what for.", paras: [
       "We turned the six insights into an action matrix of desired experiences, barriers and actions, then ranked the actions on an action priority matrix of urgency and importance.",
       "An empathy map and a persona kept us honest. Shanti is a 33-year-old construction worker who supports her family, values privacy and self-reliance, cannot afford expensive products and cannot read a user manual."
     ], quote: "Everyday is hard, but my strength is what keeps my family fed and sheltered.",
@@ -143,7 +151,7 @@ SITE.caseStudies["dignity"] = {
           ["Empathetic support systems and spaces that protect privacy and improve communication", "Interactive, engaging ways to learn and remember essential processes"]
         ] },
         // Empathy mapping and the persona, redrawn for the web (were empathy.webp and persona.webp)
-        { type: "empathy", title: "Empathy mapping: what does Shanti see, hear, do and think?", cols: [
+        { type: "empathy", title: "Empathy mapping", sub: "What does Shanti…", icons: [0, 1, 2, 3].map((i) => `assets/img/projects/dignity/empathy.webp#s=${i * 256},0,256,190,1024,190`), cols: [
           { k: "see", tags: ["A construction site", "Makeshift homes", "Cracks and lizards", "Local stalls", "TV serials and pamphlets"], title: "See", groups: [
             { t: "Immediate environment", d: "A construction site and machines. Children, cement, dirt and iron rods. Makeshift homes, lizards and cracks. A dingy environment, alcohol bottles, steel bars and torn clothes." },
             { t: "Marketplace", d: "Fights, plastic and tarps. What she has to buy, local stalls and shops, low-cost aluminium utensils and bangles." },
@@ -162,17 +170,29 @@ SITE.caseStudies["dignity"] = {
             { t: "About safety", d: "Worried about herself and her children, afraid of speaking up, vulnerable, no accessibility, fear of harassment, protective of her children, no protective gear; safety is not a priority." },
             { t: "Worries", d: "Will she be paid on time? She can't afford to fall sick. Stuck in a loop, bound to work for survival, trapped, and hopeful for her children." } ] }
         ] },
-        { type: "personas", items: [
-          { name: "Shanti", role: "Construction worker", img: "assets/img/projects/dignity/persona-photo.webp", meta: "33 · Married · Education: 6th pass",
-            bio: "Shanti, a construction worker, strives to support her family while valuing privacy, safety and affordable solutions amid daily challenges.",
-            quote: "Everyday is hard, but my strength is what keeps my family fed and sheltered.",
+      ] },
+
+    { key: "persona", band: "char", phase: 1, kicker: "User persona", title: "Shanti, who we were designing for.", paras: [
+      "Shanti brings the research together: a construction worker who supports her family, values privacy and self-reliance, cannot afford expensive products and cannot read a user manual."
+    ], quote: "",
+      blocks: [
+        { type: "personas", layout: "feature", items: [
+          { name: "Shanti", role: "Construction worker", img: "assets/img/projects/dignity/persona-photo.webp", meta: "33 · Married · Studied to 6th standard",
+            bio: "She works construction to support her family. Privacy, safety and products she can afford matter more to her than anything new.",
+            quote: "Every day is hard, but my strength is what keeps my family fed and sheltered.",
             groups: [
-              { title: "Goals", points: ["Better quality of life", "Cost-effective solutions", "Work-life balance", "Accessible government facilities", "Confidence going to work", "Quicker recovery", "Least dependence on others"] },
-              { title: "Frustrations", points: ["Getting daily wages", "Safety at work", "Doing her best to support her family", "Time with family", "Depending on others", "Can't read user manuals", "Can't afford expensive products"] },
-              { title: "Values", points: ["Honest", "Self-reliant", "Strong notions about privacy", "Hard-working"] },
-              { title: "Experience", points: ["Extreme poverty", "Many frauds and scams", "Social disparity at work"] }
+              { title: "Goals", points: ["Recover quickly and get back to work", "Depend less on others", "Affordable products", "Government facilities she can reach", "A better quality of life"] },
+              { title: "Frustrations", points: ["Daily wages that don't always come", "Unsafe work", "Too little time with family", "Manuals she can't read", "Products she can't afford"] },
+              { title: "Values", points: ["Honesty", "Self-reliance", "Privacy", "Hard work"] },
+              { title: "Experience", points: ["Extreme poverty", "Frauds and scams", "Social disparity at work"] }
             ] }
-        ] },
+        ] }
+      ] },
+
+    { key: "hmw", band: "cream", phase: 1, kicker: "How might we", title: "One question to design against.", paras: [
+      "The chosen action from the priority matrix, turned into a single how-might-we statement. This concluded the define half of the first diamond."
+    ], quote: "",
+      blocks: [
         { type: "hmw",
           chosen: "A product that caters to immobile and unconscious patients to defecate with minimal contact, mitigates infection risks, promotes hygiene and aids safe disposal while providing clear guidance on how it shall be used or disposed.",
           why: "Diapers are the only solution for immobile patients, posing risks of infection, bedsores and unsanitary disposal. Direct contact with fecal matter affects caregivers' health and emotional well-being, making care challenging for both patients and caregivers.",
@@ -185,19 +205,19 @@ SITE.caseStudies["dignity"] = {
           ] }
       ] },
 
-    { key: "ideate", act: { n: "03", kind: "solution", word: "Designing it out.", line: "From a wall of wild ideas to five iterations and a design now considered for a patent.", from: "One persona, one goal" }, phase: 2, kicker: "Ideate", title: "Brain dumping, then SCAMPER.", paras: [
+    { key: "ideate", band: "cream", act: { n: "03", kind: "solution", word: "Designing it out.", line: "From a wall of wild ideas to five iterations and a design now considered for a patent.", from: "One persona, one goal" }, phase: 2, kicker: "Ideate", title: "Brain dumping, then SCAMPER.", paras: [
       "Ideas first, freely and on paper. Then SCAMPER pushed each one further."
     ], quote: "",
       blocks: [
         { type: "images", items: [ { src: "assets/img/projects/dignity/brain-dump.webp", caption: "Brain dumping" } ] },
         { type: "scamper", items: [
-          { l: "S", w: "Substitute", d: "Replace a component, material or process with an alternative.", t: "Vacuum, pressure, gravity: other ways to move waste.", img: "assets/img/projects/dignity/scamper-s.webp" },
-          { l: "C", w: "Combine", d: "Merge two ideas, functions or elements to create something new.", t: "Underwear-like fit + vacuum pump + sealed container.", img: "assets/img/projects/dignity/scamper-c.webp" },
-          { l: "A", w: "Adapt", d: "Modify or adjust an existing idea to fit a new use or context.", t: "A non-invasive urinal instead of invasive methods.", img: "assets/img/projects/dignity/scamper-a.webp" },
-          { l: "M", w: "Modify", d: "Alter aspects like size, shape or function for improvement.", t: "Smaller pipe, detachable container, ergonomic shape.", img: "assets/img/projects/dignity/scamper-m.webp" },
-          { l: "P", w: "Put to another use", d: "Find a new purpose for an existing product or idea.", t: "Reused for leak management and other sanitary needs.", img: "assets/img/projects/dignity/scamper-p.webp" },
-          { l: "E", w: "Eliminate", d: "Remove redundant steps or barriers that make caregiving harder.", t: "Thigh straps instead of a full diaper: less skin contact.", img: "assets/img/projects/dignity/scamper-e.webp" },
-          { l: "R", w: "Reverse", d: "Restructure workflows or interactions to improve accessibility and dignity.", t: "Water flow instead of suction, cleaning as it carries.", img: "assets/img/projects/dignity/scamper-r.webp" }
+          { l: "S", w: "Substitute", d: "Replace a component, material or process with an alternative.", t: "Vacuum, pressure, gravity: other ways to move waste.", img: "assets/img/projects/dignity/scamper.webp#s=0,0,1100,600,1100,3608" },
+          { l: "C", w: "Combine", d: "Merge two ideas, functions or elements to create something new.", t: "Underwear-like fit + vacuum pump + sealed container.", img: "assets/img/projects/dignity/scamper.webp#s=0,602,1100,420,1100,3608" },
+          { l: "A", w: "Adapt", d: "Modify or adjust an existing idea to fit a new use or context.", t: "A non-invasive urinal instead of invasive methods.", img: "assets/img/projects/dignity/scamper.webp#s=0,1024,1100,540,1100,3608" },
+          { l: "M", w: "Modify", d: "Alter aspects like size, shape or function for improvement.", t: "Smaller pipe, detachable container, ergonomic shape.", img: "assets/img/projects/dignity/scamper.webp#s=0,1566,1100,710,1100,3608" },
+          { l: "P", w: "Put to another use", d: "Find a new purpose for an existing product or idea.", t: "Reused for leak management and other sanitary needs.", img: "assets/img/projects/dignity/scamper.webp#s=0,2278,1100,414,1100,3608" },
+          { l: "E", w: "Eliminate", d: "Remove redundant steps or barriers that make caregiving harder.", t: "Thigh straps instead of a full diaper: less skin contact.", img: "assets/img/projects/dignity/scamper.webp#s=0,2694,1100,360,1100,3608" },
+          { l: "R", w: "Reverse", d: "Restructure workflows or interactions to improve accessibility and dignity.", t: "Water flow instead of suction, cleaning as it carries.", img: "assets/img/projects/dignity/scamper.webp#s=0,3056,1100,550,1100,3608" }
         ] }
       ] }
   ],
@@ -209,5 +229,5 @@ SITE.caseStudies["dignity"] = {
     { title: "Iteration 4: multi-layer smart diaper", text: "A sealing layer, an absorbent layer and a detachable container.", pros: ["Leak-proof", "Secure fit with layered absorption"], cons: ["Hard to remove and dispose of", "Complicated to put on"], img: "assets/img/projects/dignity/iter-4.webp" },
     { title: "Iteration 5: stripped to the essentials", text: "Iteration 4 with the extra wearable parts removed.", pros: ["More cost-effective with less material"], cons: ["Hard to secure around the legs and while turning", "Builds up heat", "Hard to adapt for patients"], img: "assets/img/projects/dignity/iter-5.webp" }
   ],
-  finale: { title: "Final concept", text: "The final design brings together the best parts of every iteration and removes their drawbacks. It remains confidential while it is considered for a patent filing, so this page celebrates the messy journey and the wild what-ifs that shaped it.", image: "assets/img/projects/dignity/final.webp" }
+  finale: { title: "Final Concept", sub: "This final design integrates the best aspects from each iteration while eliminating the drawbacks.", text: "While the final design remains confidential, currently under consideration for a patent filing, this documentation celebrates the messy journey, and the ~~wild what-ifs~~ *that shaped it.*", image: "assets/img/projects/dignity/final.webp" }
 };

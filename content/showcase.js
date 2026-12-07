@@ -32,35 +32,26 @@ SITE.showcase = {
   ],
 
   jiosaavn: [
-    { type: "words", text: "A minimal redesign of the music app I use every day, *keeping its own brand guidelines*." },
-    { type: "story", device: "phone", title: "The redesign", steps: [
-      { label: "Screen 01", title: "Title to come", text: "One line on what changed.", img: "assets/img/projects/jiosaavn/screen-1.webp" },
-      { label: "Screen 02", title: "Title to come", text: "One line on what changed.", img: "assets/img/projects/jiosaavn/screen-2.webp" },
-      { label: "Screen 03", title: "Title to come", text: "One line on what changed.", img: "assets/img/projects/jiosaavn/screen-3.webp" }
-    ] }
+    { type: "themewipe", title: "Every screen, in dark and light", sheet: "assets/img/projects/jiosaavn/screens.webp", left: "Dark", leftNote: "Charcoal and teal, for the evenings most listening happens in.", right: "Light", rightNote: "The same screens on white, with the same teal accents.", items: [
+      { label: "Home", d: "Your music, podcasts and favourites first, then top charts and moods to pick from. The player and the tabs sit at the bottom." },
+      { label: "Explore", d: "Search moves to the bottom of the screen and opens on genres, so exploring starts with a feeling, not a name." },
+      { label: "Now playing", d: "Big artwork, the queue beneath it, lyrics in line, and every control in reach of a thumb." },
+      { label: "Notifications", d: "A plain list of what's new, on one card, without leaving the player behind." },
+      { label: "Settings", d: "Your profile, subscriptions, playback and styles in one short list, with log-out at the end." },
+      { label: "Pro rewards", d: "Offers from partner brands for Pro members, as big cards you can scroll through." } ] },
+    { type: "concl", why: "I used JioSaavn every day and wasn't happy with how it worked. Next to the other music apps, it fell short on how it worked and how it placed its content.", how: "New users pick their first content; controls, navigation and search move to the bottom; search leads with genres; and every screen comes in dark and light, keeping JioSaavn's teal.", ended: "As a clickable prototype, and as the first problem I solved on my own: the project that started all the rest." }
   ],
 
   cookr: [
-    { type: "hscroll", title: "Five products", items: [
-      { src: "assets/img/projects/cookr/product-1.webp", caption: "Product name to come", ar: "16 / 10" },
-      { src: "assets/img/projects/cookr/product-2.webp", caption: "Product name to come", ar: "16 / 10" },
-      { src: "assets/img/projects/cookr/product-3.webp", caption: "Product name to come", ar: "16 / 10" },
-      { src: "assets/img/projects/cookr/product-4.webp", caption: "Product name to come", ar: "16 / 10" },
-      { src: "assets/img/projects/cookr/product-5.webp", caption: "Product name to come", ar: "16 / 10" }
-    ] },
-    { type: "hscroll", title: "Content and campaigns", items: [
-      { src: "assets/img/projects/cookr/campaign-1.webp", caption: "Campaign to come", ar: "4 / 5" },
-      { src: "assets/img/projects/cookr/campaign-2.webp", caption: "Campaign to come", ar: "4 / 5" },
-      { src: "assets/img/projects/cookr/campaign-3.webp", caption: "Campaign to come", ar: "4 / 5" },
-      { src: "assets/img/projects/cookr/campaign-4.webp", caption: "Campaign to come", ar: "4 / 5" }
+    { type: "icards", items: [
+      { ic: "company", k: "Product", title: "UX across Cookr's own products", text: "I contributed UX design across five of Cookr's own products, improving usability and satisfaction." },
+      { ic: "board", k: "Content", title: "Instagram and YouTube", text: "I made content for the brand's Instagram and YouTube channels." },
+      { ic: "pencil", k: "Campaigns", title: "Posters and ads", text: "I worked with the marketing team on posters and ads, to keep the brand consistent and lift engagement." }
     ] }
   ],
 
   "gpay-wrist": [
-    { type: "act", n: "01", kind: "problem", word: "The phone is in the way.", line: "UPI is everywhere in India, but paying with it still means taking out your phone." },
-    { type: "words", text: "Pay with UPI from your wrist, over NFC, *with no phone needed*." },
-    { type: "note", entry: 0 },
-    { type: "act", n: "02", kind: "solution", word: "Pay from the wrist.", line: "NFC at the counter, a keypad you can hit, and a slide so nothing is paid by accident.", from: "One question" },
+    { type: "concl", title: "", labels: ["Why", "How", "The idea"], why: "UPI is everywhere in India, but paying with it still means taking out your phone. I wanted to see whether a watch could do it alone, on the go.", how: "The watch already speaks NFC, so it can pay at a counter the way a card does. On top of that: a PIN keypad sized for the wrist, a slide instead of a tap so nothing is paid by accident, and contacts and bank accounts one step from home.", ended: "Pay with UPI from your wrist, over NFC, with no phone needed. A concept and a clickable prototype, designed around the 45 mm Apple Watch screen." },
     { type: "figcanvas", title: "On the wrist", steps: [
       { label: "Unlock", title: "Press the side button.", points: ["Wakes straight into Google Pay"], text: "The watch opens on Google Pay. One press of the side button and you're in.", img: "assets/img/projects/gpay-wrist/w-01.webp" },
       { label: "PIN", title: "Your UPI PIN, on a keypad you can hit.", points: ["Large keys for a small screen"], text: "Big round keys sized for a fingertip on a 45 mm screen, with four dots that fill as you type.", img: "assets/img/projects/gpay-wrist/w-16.webp" },
@@ -71,14 +62,6 @@ SITE.showcase = {
       { label: "Bank", title: "Choose which account pays.", points: ["Switch accounts per payment"], text: "Switch the bank account behind a payment without picking up your phone.", img: "assets/img/projects/gpay-wrist/w-23.webp" },
       { label: "History", title: "What went in and out.", points: ["Glanceable amounts"], text: "Every payment, with a green or red amount you can read at a glance.", img: "assets/img/projects/gpay-wrist/w-15.webp" }
     ] },
-    { type: "note", entry: 1, side: "right" },
-    { type: "collage", title: "More screens", bg: "sky", items: [
-      { src: "assets/img/projects/gpay-wrist/w-09.webp", caption: "Cards" },
-      { src: "assets/img/projects/gpay-wrist/w-13.webp", caption: "Contacts" },
-      { src: "assets/img/projects/gpay-wrist/w-14.webp", caption: "Banks" },
-      { src: "assets/img/projects/gpay-wrist/w-24.webp", caption: "Settings" }
-    ] },
-    { type: "concl", why: "UPI is everywhere in India, but paying with it still means taking out your phone. I wanted to see whether a watch could do it alone.", how: "The watch already speaks NFC, so it can pay at a counter like a card. On top of that: a PIN keypad sized for the wrist, a slide instead of a tap so nothing is paid by accident, and contacts and bank accounts one step from home.", ended: "As a concept and a clickable prototype, designed around the 45 mm Apple Watch screen." }
   ],
 
   kalviexpert: [
@@ -196,50 +179,6 @@ SITE.showcase = {
 
   /* ---------- Graphics and Games ---------- */
 
-  "akai-tsuki": [
-    { type: "words", kicker: "The world", text: "The City of the Red Moon: a hidden mountain city, *frozen in time* under a crimson moon." },
-    { type: "note", entry: 0 },
-    { type: "act", n: "I", kind: "film", label: "Act one", word: "Painted first.", line: "Concept art set the moon, the palette and the architecture." },
-    { type: "contact", title: "Renders", items: [
-      { src: "assets/img/projects/akai-tsuki/render-gate.webp", caption: "The gate", ar: "1276 / 718" },
-      { src: "assets/img/projects/akai-tsuki/render-street.webp", caption: "The street", ar: "1276 / 694" },
-      { src: "assets/img/projects/akai-tsuki/render-hall.webp", caption: "The hall", ar: "1276 / 694" },
-      { src: "assets/img/projects/akai-tsuki/render-palace.webp", caption: "The palace", ar: "1276 / 694" },
-      { src: "assets/img/projects/akai-tsuki/render-throne.webp", caption: "The throne room", ar: "1276 / 694" },
-      { src: "assets/img/projects/akai-tsuki/render-wall.webp", caption: "The wall", ar: "1276 / 717" }
-    ] },
-    { type: "note", entry: 1, side: "right" },
-    { type: "compare", title: "Concept to render", ar: "1276 / 694", before: { src: "assets/img/projects/akai-tsuki/concept-street.webp", label: "Concept" }, after: { src: "assets/img/projects/akai-tsuki/render-street.webp", label: "Render" } },
-    { type: "note", entry: 3 },
-    { type: "images", items: [
-      { src: "assets/img/projects/akai-tsuki/board-gate.webp", caption: "The gate" },
-      { src: "assets/img/projects/akai-tsuki/board-courtyard.webp", caption: "The courtyard" },
-      { src: "assets/img/projects/akai-tsuki/board-plaza.webp", caption: "The plaza" },
-      { src: "assets/img/projects/akai-tsuki/board-storm.webp", caption: "The storm" }
-    ] },
-    { type: "note", entry: 4, side: "right" },
-    { type: "note", entry: 2 },
-    { type: "contact", title: "Concepts and stills", items: [
-      { src: "assets/img/projects/akai-tsuki/concept-torii.webp", caption: "Concept: the torii", ar: "645 / 429" },
-      { src: "assets/img/projects/akai-tsuki/concept-1.webp", caption: "Concept", ar: "385 / 342" },
-      { src: "assets/img/projects/akai-tsuki/concept-2.webp", caption: "Concept", ar: "411 / 333" },
-      { src: "assets/img/projects/akai-tsuki/concept-3.webp", caption: "Concept", ar: "377 / 350" },
-      { src: "assets/img/projects/akai-tsuki/still-2.webp", caption: "Still", ar: "1191 / 706" },
-      { src: "assets/img/projects/akai-tsuki/still-3.webp", caption: "Still", ar: "1191 / 680" }
-    ] },
-    { type: "act", n: "II", kind: "film", label: "Act two", word: "Then built.", line: "The city made walkable: streets, halls and the throne room, lit by the moon." },
-    { type: "contact", title: "Inside the city, from the build", items: [
-      { src: "assets/img/projects/akai-tsuki/shot-01.webp", caption: "Under the red moon", ar: "16 / 9" },
-      { src: "assets/img/projects/akai-tsuki/shot-05.webp", caption: "The street of pagodas", ar: "16 / 9" },
-      { src: "assets/img/projects/akai-tsuki/shot-08.webp", caption: "Dusk over the rooftops", ar: "16 / 9" },
-      { src: "assets/img/projects/akai-tsuki/shot-11.webp", caption: "The throne hall", ar: "16 / 9" },
-      { src: "assets/img/projects/akai-tsuki/shot-14.webp", caption: "Lanterns and pillars", ar: "16 / 9" },
-      { src: "assets/img/projects/akai-tsuki/shot-17.webp", caption: "Looking up into the eaves", ar: "16 / 9" },
-      { src: "assets/img/projects/akai-tsuki/shot-20.webp", caption: "The moon behind the gate", ar: "16 / 9" },
-      { src: "assets/img/projects/akai-tsuki/shot-22.webp", caption: "The palace, far away", ar: "16 / 9" }
-    ] }
-  ],
-
   "savoury-skies": [
     { type: "hscroll", title: "The brand", items: [
       { src: "assets/img/projects/savoury-skies/cover.webp", caption: "Savoury Skies Kitchen", ar: "1800 / 1300" },
@@ -293,7 +232,7 @@ SITE.showcase = {
     { type: "images", items: [
       { src: "assets/img/projects/rasta-la-vista/concept.webp", caption: "How do you teach the next generation about India's geography in a way that's engaging and fun?" }
     ] },
-    { type: "act", n: "01", kind: "research", word: "Study the games we love.", line: "A strategy, a process, nine days, and five board games taken apart." },
+    { type: "topic", text: "Study the games we love.", line: "A strategy, a process, nine days, and five board games taken apart." },
     { type: "rlv", kind: "strategy", title: "Design strategy", items: [
       { t: "Educational", d: "Demystify public transport for all ages through an intuitive game: route planning, resource management and the trade-offs between buses, trains and ferries, so a child feels like an empowered adventurer.", k: "Attention to detail" },
       { t: "Strategic", d: "A satisfying puzzle that scales with the player. A child should feel clever in their choices, while a seasoned gamer feels the weight of long-term decisions, all within the same framework.", k: "Satisfaction" },
@@ -314,11 +253,11 @@ SITE.showcase = {
       { t: "Scotland Yard", d: "Crossing paths adds tension and surprise; the chance of meeting others on the board keeps play social and unpredictable.", k: "routes that cross" },
       { t: "Monopoly", d: "Developing and owning spaces creates a sense of progression, so travel becomes a story of ownership and collection.", k: "claiming places" } ] },
     { type: "note", entry: 2, side: "right" },
-    { type: "act", n: "02", kind: "solution", word: "A board that changes.", line: "Hexagon tiles that rebuild India's map every game.", from: "Catan, Scotland Yard, Monopoly" },
-    { type: "rlv", kind: "boards", title: "Core mechanic: a board that changes", proof: "assets/img/projects/rasta-la-vista/board-proof.webp", final: "assets/img/projects/rasta-la-vista/map-final.webp" },
+    { type: "topic", text: "A board that changes.", line: "Hexagon tiles that rebuild India's map every game." },
+    { type: "rlv", kind: "boards", title: "From proof of concept to the final map", proof: "assets/img/projects/rasta-la-vista/board-proof.webp", final: "assets/img/projects/rasta-la-vista/map-final.webp" },
     { type: "images", items: [ { src: "assets/img/projects/rasta-la-vista/lofi.webp", caption: "Paper prototypes and the first playtests" } ] },
     { type: "note", entry: 3 },
-    { type: "act", n: "03", kind: "outcome", word: "Hand it to players.", line: "Paper prototypes, playtests, and what changed because of them." },
+    { type: "topic", text: "Hand it to players.", line: "Paper prototypes, playtests, and what changed because of them." },
     { type: "rlv", kind: "feedback", title: "What players told us", good: ["The game was engaging", "The rules were easy to understand", "The rearrangeable map was appreciated"], bad: ["Too few player-to-player conflicts early in the game", "Players kept making mistakes when rearranging the map, even with colour coding", "Unvisited places were hard to spot at a glance"] },
     { type: "rlv", kind: "iterations", title: "Iterations", items: [
       { t: "Adding action cards", d: "Action cards brought more player-to-player conflict. They can be drawn throughout the game and change its course at crucial moments.", img: "assets/img/projects/rasta-la-vista/deck/act-4.webp" },
@@ -379,7 +318,8 @@ SITE.showcase = {
     { type: "rlv", kind: "future", title: "Where it goes next", items: [
       { t: "Formal feedback analysis", d: "Review what we saw at the exhibition: where players were confused, made mistakes or got stuck, and refine the rules and pieces." },
       { t: "Rigorous balance testing", d: "It works, but is it balanced? Focused sessions with experienced players to find and remove dominant strategies." },
-      { t: "Rulebook optimisation", d: "A clearly illustrated rulebook, tested by people who have never seen the game learning it without any explanation." } ] }
+      { t: "Rulebook optimisation", d: "A clearly illustrated rulebook, tested by people who have never seen the game learning it without any explanation." } ] },
+    { type: "images", layout: "natural", items: [ { src: "assets/img/projects/rasta-la-vista/team.webp", caption: "The team, with the finished game" } ] }
   ],
 
   "shape-chase": [
@@ -433,12 +373,12 @@ SITE.showcase = {
     { type: "note", entry: 0 },
     { type: "note", entry: 1, side: "right" },
     // The first products came in round tins, so their labels wrap all the way round
-    { type: "shelf", title: "The first range, in tins", pick: "Pick a label", caption: "Drag the tin to turn it. The labels' contact details are left out here.", items: [
+    { type: "shelf", title: "The first range, in jars", pick: "Pick a label", caption: "Drag the jar in any direction to turn it. The labels' contact details are left out here.", items: [
       { src: "assets/img/projects/packaging/label-kongu.webp", name: "Kongu masala mundhiri" },
       { src: "assets/img/projects/packaging/label-murungai.webp", name: "Murungai masala mundhiri" },
-      { src: "assets/img/projects/packaging/label-uppu-kari.webp", name: "Uppu kari masala" },
-      { src: "assets/img/projects/packaging/label-65-masala.webp", name: "65 masala", ar: "2" },
-      { src: "assets/img/projects/packaging/label-ragi.webp", name: "Sprouted ragi mix" }
+      { src: "assets/img/projects/packaging/label-uppu-kari.webp", fill: "assets/img/projects/packaging/fill-uppu.webp", name: "Uppu kari masala" },
+      { src: "assets/img/projects/packaging/label-65-masala.webp", fill: "assets/img/projects/packaging/fill-65.webp", name: "65 masala", ar: "2" },
+      { src: "assets/img/projects/packaging/label-ragi.webp", fill: "assets/img/projects/packaging/fill-ragi.webp", name: "Sprouted ragi mix" }
     ] },
     { type: "note", entry: 2 },
     // Later ranges came in boxes: a sticker on the front, the grandmother on the lid, plain board everywhere else
@@ -451,10 +391,9 @@ SITE.showcase = {
       { src: "assets/img/projects/packaging/wrap-1-h.webp", caption: "Gift wrap: best wishes, in green" },
       { src: "assets/img/projects/packaging/wrap-2-h.webp", caption: "Gift wrap: best wishes, with hearts" }
     ] },
-    { type: "images", title: "Launch", items: [
-      { src: "assets/img/projects/packaging/lid.webp", caption: "The lid: the grandmother, and the village at work" },
-      { src: "assets/img/projects/packaging/poster-murungai.webp", caption: "A launch post" }
-    ] }
+    { type: "images", title: "The lid", layout: "natural", items: [ { src: "assets/img/projects/packaging/lid.webp", caption: "The lid: the grandmother, and the village at work" } ] },
+    { type: "images", title: "A launch post", layout: "natural", items: [ { src: "assets/img/projects/packaging/poster-murungai.webp", caption: "Announcing the murungai masala cashews" } ] },
+    { type: "text", paras: ["These are samples of the work I can show. Some of the designs aren't shown here for confidentiality reasons."] }
   ],
 
   "space-plan": [
@@ -531,8 +470,6 @@ SITE.showcase = {
       { t: "LOVE, found on a sports ground", m: "Typography", s: "Sem 3", img: ["assets/img/projects/graphic-design-days/love.webp"], d: "Letters hiding in the world, photographed where they stood: a goalpost for the L, a cart wheel for the O, a pitch marking for the V and a fence gate for the E." },
       { t: "Letter abstraction", m: "Typography", s: "Sem 4", img: ["assets/img/projects/graphic-design-days/letter-abstract.webp"], d: "Letterforms cut, rotated and recombined until they become pattern." },
       { t: "Signs for new places", m: "Signage", s: "Sem 4", img: ["assets/img/projects/graphic-design-days/road-signs.webp"], d: "Road signs for places that don't have them yet: a gaming zone, a VR zone, kite flying and EV charging." },
-      { t: "A cube of pop art", m: "Illustration", s: "Sem 3", img: ["assets/img/projects/graphic-design-days/pop.webp"], d: "Four faces for a graphic cube in the spirit of pop art: halftone dots, flat colour, bursts and patterns." },
-      { t: "One wardrobe, five styles", m: "Illustration", s: "2021–22", img: ["assets/img/projects/graphic-design-days/wardrobe-pop.webp", "assets/img/projects/graphic-design-days/wardrobe-psychedelic.webp", "assets/img/projects/graphic-design-days/wardrobe-kawaii.webp", "assets/img/projects/graphic-design-days/wardrobe-neon.webp", "assets/img/projects/graphic-design-days/wardrobe-pastel.webp"], d: "The same half-open wardrobe drawn five ways: pop art on a halftone burst, psychedelic marbling, ink hatching against manga speed lines, glowing neon line art, and pastel crayon over painted board." },
       { t: "Type on the beat", m: "Motion", s: "2021–22", vid: "assets/video/kinetic-type.mp4", img: [], d: "Kinetic typography for a song: every line gets its own face and colour on a crumpled-paper ground, then swings, stretches and snaps in time with the music. Open it to play with sound." },
       { t: "Squares under tension", m: "Composition", s: "Sem 3", img: ["assets/img/projects/graphic-design-days/shapes.webp"], d: "Squares turned, stacked and broken to show stability, chaos, tension and peace." },
       { t: "Silhouettes", m: "Illustration", s: "Sem 3", img: ["assets/img/projects/graphic-design-days/icons.webp"], d: "Everyday things cut down to black silhouettes." },
@@ -540,7 +477,18 @@ SITE.showcase = {
       { t: "Editorial spread", m: "Editorial", s: "Sem 3", img: ["assets/img/projects/graphic-design-days/editorial.webp"], d: "A two-page magazine spread: headline, standfirst, columns and pictures, set on a grid." },
       { t: "The fireworks box", m: "Packaging", s: "Sem 3", img: ["assets/img/projects/graphic-design-days/cracker-box.webp"], d: "Packaging for the same fireworks maker, as a box you'd find on a shop shelf." }
     ] },
-    { type: "moo", title: "An animal's sound, in type", word: "Moooo", text: "Motion, Sem 4: a sound turned into type that grows and bounces. Tap it to make it moo again.", stills: [ { src: "assets/img/projects/graphic-design-days/moo-1.webp", caption: "The first frame" }, { src: "assets/img/projects/graphic-design-days/moo-4.webp", caption: "The last frame" } ] }
+    { type: "moo", title: "An animal's sound, in type", word: "Moooo", text: "Motion, Sem 4: a sound turned into type that grows and bounces. Tap it to make it moo again.", stills: [ { src: "assets/img/projects/graphic-design-days/moo-1.webp", caption: "The first frame" }, { src: "assets/img/projects/graphic-design-days/moo-4.webp", caption: "The last frame" } ] },
+    { type: "popcube", title: "A cube of pop art", meta: "Illustration · Sem 3 · 2021", text: "Six faces for one graphic cube, in the spirit of pop art: halftone dots, flat colour, bursts, a dollar sign, a lettered grid and a famous face. Drag it to turn it, or open it flat.", faces: ["cube-1", "cube-2", "cube-3", "cube-4", "cube-5", "cube-6"] },
+    { type: "gdset", title: "One wardrobe, five styles", meta: "Illustration · IIT Jodhpur · 2024", text: "The same wardrobe drawn five times, each in a different art style, to see how much a style alone can change one object.", layout: "five", items: [
+      { src: "assets/img/projects/graphic-design-days/wardrobe-kawaii.webp", caption: "Kawaii" },
+      { src: "assets/img/projects/graphic-design-days/wardrobe-neon.webp", caption: "Neon line art" },
+      { src: "assets/img/projects/graphic-design-days/wardrobe-pastel.webp", caption: "Pastel" },
+      { src: "assets/img/projects/graphic-design-days/wardrobe-pop.webp", caption: "Pop art" },
+      { src: "assets/img/projects/graphic-design-days/wardrobe-psychedelic.webp", caption: "Psychedelic" } ] },
+    { type: "gdset", title: "Jodhpur, drawn over", meta: "Illustration · IIT Jodhpur · 2024", text: "Three photographs shot on the streets of Jodhpur, with an illustrated character drawn into each scene.", layout: "three", items: [
+      { src: "assets/img/projects/graphic-design-days/jodhpur-1.webp", caption: "The hair salon" },
+      { src: "assets/img/projects/graphic-design-days/jodhpur-2.webp", caption: "The blue doorway" },
+      { src: "assets/img/projects/graphic-design-days/jodhpur-3.webp", caption: "The shopkeeper" } ] }
   ],
 
   geometrica: [
@@ -574,34 +522,27 @@ SITE.showcase = {
     { type: "images", items: [ { src: "assets/img/projects/geometrica/board-flat.webp", caption: "The board, flat" } ] }
   ],
 
-  "spatial-design": [
-    { type: "note", entry: 0 },
-    { type: "note", entry: 1, side: "right" },
-    { type: "images", title: "Store front", items: [
-      { src: "assets/img/projects/spatial-design/facade.webp", caption: "Facade elevation: two windows either side of the entrance" },
-      { src: "assets/img/projects/spatial-design/plan.webp", caption: "Plan: the window depths and the entry" }
-    ] },
-    { type: "note", entry: 2 },
-    { type: "images", title: "Final renders", items: [
-      { src: "assets/img/projects/spatial-design/render-front.webp", caption: "Facade" },
-      { src: "assets/img/projects/spatial-design/render-side.webp", caption: "Side elevation" }
-    ] }
-  ],
-
   evoke: [
+    { type: "words", kicker: "The question", text: "What would a place to work feel like if it were *built the way a peanut shell is?*" },
     { type: "note", entry: 0 },
-    { type: "images", items: [ { src: "assets/img/projects/evoke/study.webp", caption: "Study of the groundnut: pod, seed coat, hull, kernel and skin" } ] },
+    { type: "images", items: [ { src: "assets/img/projects/evoke/study-sheet.webp", caption: "Study of the groundnut: shell geometry, texture, physical parameters, and what to borrow" } ] },
     { type: "note", entry: 1, side: "right" },
     { type: "causes", title: "Four things to borrow from a shell", items: [
       { title: "Lightweight", text: "A thin shell that is still strong, so the structure stays easy to build and move." },
       { title: "A closed pod", text: "Two halves that fit snugly make a protective enclosure, and a sense of privacy." },
       { title: "Texture", text: "Ridged and bumpy outside, soft and smooth inside, which feels like comfort." },
-      { title: "Insulation", text: "Air pockets within the walls: a double layer that keeps sound out." }
-    ] },
-    { type: "images", items: [ { src: "assets/img/projects/evoke/ideations.webp", caption: "Concepts and ideations, with the mood board" }, { src: "assets/img/projects/evoke/moodboard.webp", caption: "Shells, domes and timber" } ] },
+      { title: "Insulation", text: "Air pockets within the walls: a double layer that keeps sound out." } ] },
+    { type: "images", items: [ { src: "assets/img/projects/evoke/ideation-sheet.webp", caption: "Concepts and ideations: from a single shell to two joined pods, with the mood board" } ] },
     { type: "note", entry: 2 },
-    { type: "images", items: [ { src: "assets/img/projects/evoke/concept.webp", caption: "Concept sketches: the full structure, a single pod and the tables" } ] },
+    { type: "causes", title: "Drawn to size", items: [
+      { title: "Full structure", text: "27 feet long, 10 feet wide, 10 feet high." },
+      { title: "One pod", text: "12 feet long, 10 feet wide, 10 feet high." },
+      { title: "The tables", text: "6 feet by 4 feet, 30 inches high." } ] },
+    { type: "images", items: [ { src: "assets/img/projects/evoke/concept-sheet.webp", caption: "Concept sketches: the plan with its dimensions, a single pod, and the tables inside" } ] },
+    { type: "images", items: [ { src: "assets/img/projects/evoke/moodboard.webp", caption: "Mood board: shells, domes, timber and the warm browns of the kernel" } ] },
     { type: "note", entry: 3, side: "right" },
-    { type: "images", items: [ { src: "assets/img/projects/evoke/branding.webp", caption: "Logo, type, colour and mood" }, { src: "assets/img/projects/evoke/model.webp", caption: "The final model" } ] }
+    { type: "palette", title: "A palette from the shell, skin and kernel", items: [ { c: "#EDDDC2", n: "Kernel" }, { c: "#E3CAAC", n: "Skin" }, { c: "#DEBFA0", n: "Shell" }, { c: "#D9B88A", n: "Husk" }, { c: "#BE9674", n: "Roast" }, { c: "#A4715D", n: "Logo" } ] },
+    { type: "images", items: [ { src: "assets/img/projects/evoke/branding.webp", caption: "Branding: the ribbed arch logo, Eina for type, the palette and the mood" } ] },
+    { type: "images", items: [ { src: "assets/img/projects/evoke/model.webp", caption: "The final model" } ] }
   ]
 };
