@@ -54,7 +54,7 @@
   const ordered = P.slice().sort((a, b) => (b.sortYear || 0) - (a.sortYear || 0));
   const href = (p) => "#p-" + p.id;
   const yearLabel = (p) => p.year || "Undated";
-  const isCase = (p) => p.depth === "Case study";
+  const isCase = (p) => p.depth === "Case Study";
 
   /* ---------- small components ---------- */
   function cover(p, opts = {}) {
@@ -438,7 +438,7 @@
       <div class="meta"><span class="mono muted">${esc(p.acc)} · ${esc(p.year)} · ${esc(p.context)}</span>
       <h3>${esc(p.title)}</h3><p class="sum">${esc(p.summary)}</p>
       ${p.outcome ? `<p class="out">${esc(p.outcome)}</p>` : ""}
-      <div class="tags">${depthChip(p)}${chips(p)}${/^In (progress|development)$/.test(p.status || "") ? `<span class="chip blue">${esc(p.status)}</span>` : ""}</div>
+      <div class="tags">${depthChip(p)}${chips(p)}${/^In (progress|development)$/i.test(p.status || "") ? `<span class="chip blue">${esc(p.status)}</span>` : ""}</div>
       <span class="more">${isCase(p) ? "Read the case study" : "See the project"}${p.readMins ? ` · ${p.readMins} min` : ""}</span></div></a>`;
   }
 
@@ -704,7 +704,7 @@
     const rest = a.more === false ? [] : (a.more || []).map((id) => byId[id]).filter((p) => p && !p.hidden && !p.locked);
     const still = a.pagePoster || a.poster;
     const media = a.video ? `<video src="${esc(a.video)}" poster="${esc(still)}" muted loop playsinline autoplay></video>` : still ? `<img src="${esc(still)}" alt="">` : "";
-    const head = `<section class="area-hero"><div class="wrap area-hero-in">
+    const head = `<section class="area-hero">${a.key === "xr" ? `<div class="xr-bgv" aria-hidden="true"><video src="assets/video/xr/glimpse.mp4" poster="assets/video/xr/glimpse.webp" muted loop playsinline autoplay preload="auto"></video></div>` : ""}<div class="wrap area-hero-in">
         <div class="area-copy"><span class="dot-label">.${esc(a.label.toLowerCase())}</span><h1>${esc(a.label)}.</h1><p class="lead">${esc(a.line)}</p>
           ${a.process ? `<ol class="area-process">${a.process.map((x, i) => `<li><span class="mono">${pad2(i + 1)}</span>${esc(x)}</li>`).join("")}</ol>` : ""}</div>
         ${a.key === "ux" ? (a.how ? uxRail(a) : "") : a.how ? howBoard(a) : a.key === "xr" ? xrSpace(a, lead.filter((p) => (a.work || []).includes(p.id)).concat(lead.filter((p) => !(a.work || []).includes(p.id)))) : a.key === "gg" ? `<div class="area-hand">${wkGg(a, workList(a))}</div>` : media ? `<div class="area-media" aria-hidden="true">${media}</div>` : ""}
@@ -726,34 +726,21 @@
       const masters = (a.masters || []).map((id) => byId[id]).filter((p) => p && !p.hidden && !p.locked);
       const subs = (a.subs || []).map((id) => byId[id]).filter((p) => p && !p.hidden && !p.locked);
       const U = "assets/img/ux/";
-      // From problem to product: drag across one frame, from the real-world problem to what was designed for it
-      const P2P = {
-        texgenie: ["Orders tracked on paper and phone calls, across a factory floor.", "A phone app the floor updates by voice, in their own language.", "phone"],
-        shoetime: ["Shoppers who can't try the shoe on, and don't trust the photos.", "A product page that knows your size and proves the pair is genuine.", "phone"],
-        dignity: ["A hospital ward, where dignity is the first thing a bedridden patient loses.", "A redesigned attachment, iterated and modelled in 3D for testing.", "wide"],
-        internshala: ["The old app: a crowded home that buries the search.", "A calmer home: your next interview, your progress, your picks.", "phone"]
-      };
       const DID = {
         texgenie: ["Owner interviews", "Factory visits", "Competitor analysis", "Wireframes", "Think-aloud testing"],
         shoetime: ["Secondary research", "Survey", "Interviews", "Stakeholder study", "Morphological matrix"],
         dignity: ["AIIMS field visit", "Affinity mapping", "Persona", "SCAMPER", "Prototyping"],
         internshala: ["Literature review", "SWOT", "Benchmarking", "Ideation", "Prototype"]
       };
-      const p2p = masters.filter((p) => P2P[p.id]);
-      const frame = `<div class="p2p" data-p2p aria-label="From problem to product: drag across the frame">
-          <div class="p2p-tabs" role="tablist">${p2p.map((p, i) => `<button type="button" role="tab" aria-selected="${!i}" data-p2t="${i}"><span class="mono">${pad2(i + 1)}</span>${esc(p.title)}</button>`).join("")}</div>
-          <div class="p2p-frame" data-p2f style="--x:50%">${p2p.map((p, i) => { const [pb, pd, kind] = P2P[p.id]; return `<div class="p2p-set${i ? "" : " on"}" data-p2s="${i}">
-              <div class="p2p-prob"><img src="${U}p-${esc(p.id)}.webp" alt="Where it started: ${esc(pb)}" loading="${i ? "lazy" : "eager"}"><span class="p2p-tag mono">The problem</span><p>${esc(pb)}</p></div>
-              <div class="p2p-prod k-${kind}"><div class="p2p-dev"><img src="${U}s-${esc(p.id)}.webp" alt="What was designed: ${esc(pd)}" loading="lazy"></div><span class="p2p-tag mono">The product</span><p>${esc(pd)}</p></div></div>`; }).join("")}
-            <div class="p2p-handle" aria-hidden="true"><i></i><b><svg viewBox="0 0 24 24"><path d="M9 6l-5 6 5 6M15 6l5 6-5 6"/></svg></b></div>
-            <input class="p2p-range" type="range" min="0" max="100" value="50" aria-label="Slide between the problem and the product"></div>
-          <a class="p2p-go" data-p2go href="${p2p[0] ? href(p2p[0]) : "#archive"}">Read how it was solved <i aria-hidden="true">→</i></a></div>`;
-      const row = (p, i) => `<article class="uxr${i % 2 ? " flip" : ""}" data-reveal>
-          <a class="uxr-im" href="${href(p)}" tabindex="-1" aria-hidden="true"><img src="${esc(p.thumb || p.cover)}" alt="" loading="lazy"></a>
-          <div class="uxr-tx"><span class="uxr-n">${pad2(i + 1)}</span><span class="uxr-k mono">${esc(ux(p))} · ${esc(yearLabel(p))}</span><h3><a href="${href(p)}">${esc(p.title)}</a></h3>
-            <p class="uxr-p">${esc(prob(p))}</p>
-            ${DID[p.id] ? `<ul class="uxr-did" aria-label="What I did">${DID[p.id].map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
-            <a class="btn uxr-go" href="${href(p)}">Read the case study</a></div></article>`;
+      // Three of the apps, side by side on phones: ShoeTime, TexGenie in front, Internshala
+      const frame = `<div class="uxphones" role="img" aria-label="ShoeTime, TexGenie and Internshala on three phones">
+          ${[["assets/img/ux/s-shoetime.webp", "l"], ["assets/img/ux/s-texgenie.webp", "c"], ["assets/img/projects/internshala/n-home.webp", "r"]].map(([s, k]) => `<span class="uxp ${k}"><img src="${s}" alt="" decoding="async"></span>`).join("")}</div>`;
+      const row = (p, i) => `<article class="uxq" data-reveal style="--i:${i}">
+          <a class="uxq-im" href="${href(p)}" tabindex="-1" aria-hidden="true"><img src="assets/img/ux/sq-${esc(p.id)}.webp" alt="" loading="lazy"></a>
+          <div class="uxq-tx"><span class="uxq-k mono"><b>${pad2(i + 1)}</b> ${esc(ux(p))} · ${esc(yearLabel(p))}</span><h3><a href="${href(p)}">${esc(p.title)}</a></h3>
+            <p>${esc(prob(p))}</p>
+            ${DID[p.id] ? `<ul class="uxr-did" aria-label="What I did">${DID[p.id].slice(0, 4).map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
+            <a class="uxq-go" href="${href(p)}">Read the case study <i aria-hidden="true">→</i></a></div></article>`;
       const scard = (p) => `<a class="uxs" href="${href(p)}" data-reveal><span class="uxs-im"><img src="${esc(p.thumb || p.cover)}" alt="" loading="lazy"></span><span class="uxs-tx"><span class="mono">${esc(ux(p))} · ${esc(yearLabel(p))}</span><b>${esc(p.title)}</b><span>${esc(p.summary)}</span></span></a>`;
       const others2 = S.areas.filter((x) => x !== a);
       return `<main id="main" class="area-page area-ux ux-v3">
@@ -762,7 +749,7 @@
           <ol class="ux3-steps" aria-label="How I work">${["Research", "Define", "Ideate", "Prototype", "Test"].map((t, i) => `<li><span class="mono">${pad2(i + 1)}</span>${t}</li>`).join("")}</ol></div>
           ${frame}</section>
         <section class="wrap ux3-cases" aria-labelledby="ux3-h"><div class="ux3-head" data-reveal><span class="dot-label">.case studies</span><h2 id="ux3-h">Four problems, start to finish.</h2></div>
-          ${masters.map(row).join("")}</section>
+          <div class="uxq-grid">${masters.map(row).join("")}</div></section>
         ${subs.length ? `<section class="wrap ux3-others" aria-labelledby="ux3o-h"><div class="ux3-head" data-reveal><span class="dot-label">.check these out too</span><h2 id="ux3o-h">Other projects.</h2></div><div class="uxs-grid">${subs.map(scard).join("")}</div></section>` : ""}
         <section class="wrap area-next" data-reveal>
           <div><span class="dot-label">.keep exploring</span><h2>Want the whole list?</h2><p class="muted">Every project, newest first, with filters and search.</p></div>
@@ -785,9 +772,9 @@
   /* ---------- WORK: three rooms, one scroll each. UX on a design canvas, XR in a headset room,
      Graphics and Games as a hand of cards. Four projects in each; the rest live in the archive. ---------- */
   const workList = (a) => (a.work || a.projects || []).map((id) => byId[id]).filter((p) => p && !p.hidden && !p.locked).slice(0, 4);
-  function wkKind(p) { return p.kindLabel || { UX: "Case study", XR: "XR", Game: "Game", Film: "360° film", Visual: "Graphic design", Physical: "Board game" }[p.discipline] || p.discipline; }
+  function wkKind(p) { return p.kindLabel || { UX: "Case Study", XR: "XR", Game: "Game", Film: "360° Film", Visual: "Graphic Design", Physical: "Board Game" }[p.discipline] || p.discipline; }
   // Short labels for the home UX room: what kind of product, and the one line that says what it does
-  const UXR = { texgenie: ["ERP · Home textiles", "A factory's orders, looms and stock in one place"], dignity: ["Research · Public health", "Designing for a problem people find hard to say out loud"], shoetime: ["Mobile commerce", "Shoe shopping that gets the fit right first time"], "gpay-wrist": ["Wearables · Payments", "Paying with UPI from the wrist, no phone needed"] };
+  const UXR = { texgenie: ["ERP · Home Textiles", "A factory's orders, looms and stock in one place"], dignity: ["Research · Public Health", "Designing for a problem people find hard to say out loud"], shoetime: ["Mobile Commerce", "Shoe shopping that gets the fit right first time"], "gpay-wrist": ["Wearables · Payments", "Paying with UPI from the wrist, no phone needed"] };
   function wkUx(a, ps) {
     return `<div class="wk-ux2"><span class="wux-deco" aria-hidden="true">
         <span class="wux-note">real problems, real people</span>
@@ -1006,8 +993,8 @@
     { label: "Film and video", f: ["discipline", "Film"], page: "films", w: ["film", "films", "video", "videos", "edit", "editing", "editor", "cinematography", "documentary", "travel", "youtube", "shoot", "camera", "premiere", "after effects", "vfx", "trailer", "filmmaker", "movie"] },
     { label: "Visual design", f: ["discipline", "Visual"], page: "graphics-and-games", w: ["graphic", "graphics", "branding", "brand", "logo", "poster", "packaging", "visual", "illustration", "social media", "marketing", "campaign", "identity", "concept art", "worldbuilding", "environment", "food", "kitchen"] },
     { label: "Physical and play", f: ["discipline", "Physical"], w: ["physical", "industrial", "hardware", "arduino", "ergonomics", "board", "space", "toy", "kids"] },
-    { label: "Healthcare and access", f: ["theme", "Care and access"], w: ["health", "healthcare", "medical", "hospital", "patient", "patients", "care", "accessibility", "accessible", "inclusive", "colour blind", "color blind", "oncology", "doctor", "wellness", "fitness"] },
-    { label: "Systems and commerce", f: ["theme", "Systems and commerce"], w: ["ecommerce", "e-commerce", "shopping", "retail", "commerce", "manufacturing", "textile", "supply chain", "inventory", "erp", "b2b", "enterprise", "operations", "fashion", "store", "startup"] },
+    { label: "Healthcare and access", f: ["theme", "Care and Access"], w: ["health", "healthcare", "medical", "hospital", "patient", "patients", "care", "accessibility", "accessible", "inclusive", "colour blind", "color blind", "oncology", "doctor", "wellness", "fitness"] },
+    { label: "Systems and Commerce", f: ["theme", "Systems and Commerce"], w: ["ecommerce", "e-commerce", "shopping", "retail", "commerce", "manufacturing", "textile", "supply chain", "inventory", "erp", "b2b", "enterprise", "operations", "fashion", "store", "startup"] },
     { label: "Research", page: "writing", w: ["research", "researcher", "paper", "publication", "academic", "thesis", "study", "interviews", "survey", "insights"] },
     { label: "Hiring", page: "resume", w: ["hire", "hiring", "freelance", "available", "contact", "email", "collaborate", "job", "full time", "full-time", "resume", "cv", "experience"] }
   ];
@@ -1271,6 +1258,13 @@
       return `<div class="blk wide pcube-b"><div class="wrap pcube-grid"><div class="pcube-txt" data-reveal><span class="mono">${esc(b.meta || "")}</span><h3 class="blk-h">${esc(b.title)}</h3><p>${esc(b.text || "")}</p><button type="button" class="btn ghost" data-pc-flat aria-pressed="false">Open it flat</button></div>
         <div class="pcube-scene" data-pcube role="img" aria-label="${esc(b.title)}: a cube with six illustrated faces. Drag to turn it."><div class="pcube">${b.faces.map((f, i) => `<i class="pcf pcf${i + 1}" style="background-image:url('${G}cube.webp');background-size:600% 100%;background-position:${i * 20}% 0"></i>`).join("")}</div><i class="pcube-shadow" aria-hidden="true"></i></div></div></div>`; }
     if (b.type === "gdset") return `<div class="blk wide gdset-b"><div class="wrap"><div class="gdset-h" data-reveal><span class="mono">${esc(b.meta || "")}</span><h3 class="blk-h">${esc(b.title)}</h3>${b.text ? `<p>${esc(b.text)}</p>` : ""}</div><div class="gdset ${esc(b.layout || "")}">${b.items.map((x, i) => `<figure data-reveal style="--i:${i}"><img class="lb-able" src="${esc(x.src)}" alt="${esc(b.title)}: ${esc(x.caption || "")}" loading="lazy" decoding="async"><figcaption>${esc(x.caption || "")}</figcaption></figure>`).join("")}</div></div></div>`;
+    if (b.type === "mindmaps") { const MM = (m, k) => { const n = m.kids.length, R = 37;
+        const pos = m.kids.map((_, i) => { const a = (-90 + 360 * i / n + (k % 2 ? 180 / n : 0)) * Math.PI / 180; return [50 + R * Math.cos(a) * .9, 50 + R * Math.sin(a) * .95]; });
+        return `<figure class="mm" data-reveal style="--i:${k}"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${pos.map(([x, y]) => `<path d="M50 50 Q ${(50 + x) / 2 + (y - 50) * .18} ${(50 + y) / 2 - (x - 50) * .18} ${x} ${y}"/>`).join("")}</svg>
+          <b class="mm-root">${esc(m.root)}</b>${m.kids.map((t, i) => `<span class="mm-k" style="left:${pos[i][0].toFixed(1)}%;top:${pos[i][1].toFixed(1)}%">${esc(t)}</span>`).join("")}</figure>`; };
+      return `<div class="blk wide"><div class="wrap">${head}<div class="mms">${b.maps.map(MM).join("")}</div></div></div>`; }
+    if (b.type === "sketchboard") return `<div class="blk wide"><div class="wrap">${head}<div class="skb">${b.items.map((x, i) => `<figure class="skb-f${x.big ? " big" : ""}" data-reveal style="--i:${i}"><img class="lb-able" src="${esc(x.src)}" alt="${esc(x.caption)}" loading="lazy"><figcaption>${esc(x.caption)}</figcaption></figure>`).join("")}
+        ${b.notes ? `<div class="skb-n" data-reveal><span class="mono">What it gave us</span><ul>${b.notes.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></div>` : ""}</div></div></div>`;
     if (b.type === "palette") return `<div class="blk wide"><div class="wrap">${head}<div class="pal-row" style="--n:${b.items.length}">${b.items.map((x, i) => `<div class="pal-sw" data-reveal style="--c:${esc(x.c)};--i:${i}"><i></i><b>${esc(x.n)}</b>${x.d ? `<span>${esc(x.d)}</span>` : ""}<code class="mono">${esc(x.c)}</code></div>`).join("")}</div></div></div>`;
     if (b.type === "topic") return `<div class="blk wide topic-b"><div class="wrap"><h2 class="topic" data-reveal>${b.n ? `<span>${esc(b.n)}</span>` : ""}${esc(b.text)}</h2>${b.line ? `<p class="topic-l">${esc(b.line)}</p>` : ""}</div></div>`;
     if (b.type === "text") return `<div class="blk blk-text">${head}${b.paras.map((t) => `<p>${esc(t)}</p>`).join("")}</div>`;
@@ -1311,10 +1305,11 @@
     if (b.type === "fcp" && b.pin) { const HUE = ["#9B7BFF", "#5AA8FF", "#3DD6C6", "#FFB547", "#FF6FA8", "#7DE08A", "#FF7A59", "#B7A6FF"], n = b.items.length;
       // One frame that stays put while you scroll; the workspace inside it changes
       return `<div class="blk wide fcpin" data-fcpin style="--n:${n}"><div class="fcpin-in"><div class="wrap fcpin-grid">
-        <div class="fcpin-l"><ol class="fcpin-tabs">${b.items.map((x, i) => `<li><button type="button" data-fp="${i}" class="${i ? "" : "on"}" style="--h:${HUE[i % HUE.length]}"><i></i>${esc(x.label)}</button></li>`).join("")}</ol>
+        <div class="fcpin-l">
           <div class="fcpin-txt">${b.items.map((x, i) => `<div class="fcpin-t${i ? "" : " on"}" data-fpt="${i}" style="--h:${HUE[i % HUE.length]}"><span class="fcp-k">${pad2(i + 1)} · ${esc(x.label)}</span><h3>${esc(x.title)}</h3><p>${esc(x.text)}</p></div>`).join("")}</div>
           <span class="fcpin-bar" aria-hidden="true"><i></i></span></div>
-        <div class="fcpin-r"><figure class="fcp-scr"><span class="fcp-bez">${b.items.map((x, i) => { const sub = x.states ? x.states.slice(1).map((st) => st.img) : x.panels ? [x.panels.src] : []; return `<span class="fcpin-s${i ? "" : " on"}" data-fs="${i}"><img src="${esc(x.img || (x.states && x.states[0].img) || "")}" alt="${esc(x.label)}: ${esc(x.title)}" loading="${i ? "lazy" : "eager"}">${sub.length ? `<span class="fcpin-sub">${sub.map((u) => `<img src="${esc(u)}" alt="" loading="lazy">`).join("")}</span>` : ""}</span>`; }).join("")}</span></figure></div>
+        <div class="fcpin-r"><figure class="fcp-scr"><span class="fcp-bez">${b.items.map((x, i) => { const sub = x.states ? x.states.slice(1).map((st) => st.img) : x.panels ? [x.panels.src] : []; return `<span class="fcpin-s${i ? "" : " on"}" data-fs="${i}"><img src="${esc(x.img || (x.states && x.states[0].img) || "")}" alt="${esc(x.label)}: ${esc(x.title)}" loading="${i ? "lazy" : "eager"}">${sub.length ? `<span class="fcpin-sub">${sub.map((u) => `<img src="${esc(u)}" alt="" loading="lazy">`).join("")}</span>` : ""}</span>`; }).join("")}</span></figure>
+          <ol class="fcpin-tabs fcpin-dock" aria-label="Workspaces">${b.items.map((x, i) => `<li><button type="button" data-fp="${i}" class="${i ? "" : "on"}" style="--h:${HUE[i % HUE.length]}"><span class="mono">${pad2(i + 1)}</span>${esc(x.label)}</button></li>`).join("")}</ol></div>
       </div></div></div>`; }
     if (b.type === "fcp") { const HUE = ["#9B7BFF", "#5AA8FF", "#3DD6C6", "#FFB547", "#FF6FA8", "#7DE08A", "#FF7A59", "#B7A6FF"];
       return `<div class="blk wide fcp-b">${b.items.map((x, n) => { const det = x.states ? x.states.map((st) => ({ src: st.img, cap: st.label })) : x.panels ? [{ src: x.panels.src, cap: x.panels.caption }] : [];
@@ -2037,6 +2032,8 @@
   const kindOf = (p) => (p.discipline === "XR" || (p.also || []).includes("XR")) ? "xr" : ["Game", "Visual", "Physical"].includes(p.discipline) ? "visual" : "ux";
   // A live Figma prototype, loaded only when asked for (it's heavy), and only where embedding is allowed
   function protoBlock(p) {
+    // Live prototypes stay only on GPay for Apple Watch among the UX projects
+    if (p.discipline === "UX" && p.id !== "gpay-wrist") return "";
     if (!p.figma && p.protoFirst && (p.links || [])[0]) { const l = p.links[0];
       return `<section class="section wrap proto" id="sec-prototype" aria-labelledby="pr-h"><div class="section-head" data-reveal><div><span class="label">Prototype</span><h2 id="pr-h">Try it yourself.</h2></div></div>
         <a class="proto-frame proto-out" href="${esc(l.href)}" target="_blank" rel="noopener"><div class="proto-cover">${p.hero || p.cover ? `<img src="${esc(p.hero || p.cover)}" alt="" loading="lazy">` : ""}<span class="proto-cta"><span class="btn">Open the prototype ↗</span><span class="mono">Opens in Figma</span></span></div></a></section>`; }
@@ -2207,10 +2204,9 @@
         <div class="rv-bg">${rvVid("weapons", "rv-full")}</div><div class="rv-shade"></div>
         <div class="wrap rv-ars-in">
           <div class="rv-h"><span class="rv-slash">Summon</span><h2>Press X for the axe. A for the katana.</h2><p>${esc(((c.sections.find((s) => s.key === "mechanics") || {}).paras || [""])[0])}</p></div>
-          <div class="rv-hands" data-rv-hands aria-label="Two hands holding Quest controllers; the left becomes the axe, the right becomes the katana" role="img">
+          <div class="rv-hands" data-rv-hands aria-label="Two hands holding Quest controllers; tap to turn the left into the axe and the right into the katana" role="button" tabindex="0">
             ${["l", "r"].map((k) => `<div class="rv-hand ${k}">
-              <span class="rv-held"><img class="rv-ctl" src="${RVI}ctl-${k}.webp" alt=""><img class="rv-wpn" src="${RVI}${k === "l" ? "axe" : "katana"}.webp" alt=""><i class="rv-burst"></i></span>
-              <img class="rv-palm" src="${RVI}hand.webp" alt="" loading="lazy" decoding="async">
+              <span class="rv-grip"><img class="rv-g-ctl" src="${RVI}hold-${k}-ctl.webp" alt="" loading="lazy" decoding="async"><img class="rv-g-wpn" src="${RVI}hold-${k}-wpn.webp" alt="" loading="lazy" decoding="async"><i class="rv-burst"></i></span>
               <span class="rv-btn">${k === "l" ? "X" : "A"}</span></div>`).join("")}
           </div>
           <div class="rv-wstat"><span><b>Axe</b> heavy · slow · hits harder</span><span><b>Katana</b> light · fast · reaches further</span></div>
@@ -2230,15 +2226,19 @@
         <div class="rv-monitor" data-reveal><img src="${RVI}ui.webp" alt="Start menu and the controls screen" loading="lazy"></div>
       </section>
 
-      <section class="rv-watch wrap" id="rv-watch" aria-label="Trailer and gameplay" data-rv-watch>
-        <div class="rv-h"><span class="rv-slash">The films</span><h2>Trailer, then the walkthrough.</h2></div>
-        ${[["trailer", "Official trailer", c.trailerYt, `${RV}trailer.mp4`, `${RV}trailer.webp`, "0:57"], ["gameplay", "Gameplay walkthrough", c.gameplayYt, c.gameplay, `${RV}arena.webp`, ""]].map(([k, label, yt, mp4, poster, len], i) => `
-        <figure class="rv-film rv-f-${k}" data-reveal>
-          <figcaption class="rv-fhead"><span class="rv-k">${pad2(i + 1)} · ${k === "trailer" ? "Watch" : "Play"}</span><b>${esc(label)}</b>${len ? `<em>${len}</em>` : ""}</figcaption>
-          <div class="rv-screen">${yt ? `<button type="button" class="rv-yt" data-rv-yt="${esc(yt)}" aria-label="Play ${esc(label)}"><img src="https://i.ytimg.com/vi/${esc(yt)}/maxresdefault.jpg" alt="" loading="lazy" onload="if(this.naturalWidth<200&&!this.dataset.f){this.dataset.f=1;this.src='https://i.ytimg.com/vi/${esc(yt)}/hqdefault.jpg'}" onerror="if(!this.dataset.e){this.dataset.e=1;this.src='${esc(poster)}'}"><span class="rv-play" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M3 1.5v9l7.5-4.5z"/></svg></span></button>`
-            : mp4 ? `<video class="rv-pv" src="${esc(mp4)}" poster="${esc(poster)}" controls playsinline preload="metadata"></video>`
-            : `<div class="rv-pv-soon"><img src="${esc(poster)}" alt=""><span><b>${esc(label)}</b>Coming to YouTube.</span></div>`}</div>
-        </figure>`).join("")}
+      <section class="rv-cine" id="rv-watch" aria-label="Trailer and gameplay" data-rv-cine>
+        <div class="rv-bg">${rvVid("arena", "rv-full")}</div><div class="rv-shade"></div>
+        <div class="rv-cine-in wrap">
+          <div class="rv-cmenu" data-reveal>
+            <span class="rv-slash">The films</span><h2>Press play.</h2>
+            <ol class="rv-clist" role="list">${[["Official trailer", c.trailerYt, "0:57", "Watch"], ["Gameplay walkthrough", c.gameplayYt, "", "Play"]].filter(([, yt]) => yt).map(([label, yt, len, verb], i) => `
+              <li><button type="button" class="rv-ci${i ? "" : " on"}" data-cine="${esc(yt)}" data-label="${esc(label)}" aria-pressed="${!i}"><span class="rv-cn">${pad2(i + 1)}</span><span class="rv-ct"><b>${esc(label)}</b><em>${verb}${len ? " · " + len : ""}</em></span><i aria-hidden="true">▶</i></button></li>`).join("")}</ol>
+            <p class="rv-chint mono">Pick a film · press play on the screen</p>
+          </div>
+          <div class="rv-cscreen" data-reveal><i class="rv-ccorner tl"></i><i class="rv-ccorner tr"></i><i class="rv-ccorner bl"></i><i class="rv-ccorner br"></i>
+            <div class="rv-screen" data-cine-screen><button type="button" class="rv-yt" data-rv-yt="${esc(c.trailerYt)}" aria-label="Play Official trailer"><img src="https://i.ytimg.com/vi/${esc(c.trailerYt)}/maxresdefault.jpg" alt="" loading="lazy" onerror="this.onerror=null;this.src='${RV}trailer.webp'"><span class="rv-play" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M3 1.5v9l7.5-4.5z"/></svg></span></button></div>
+            <div class="rv-cbar"><span class="rv-crec"><i></i>REC</span><b data-cine-title>Official trailer</b><span class="mono">REVEN VR · 2025</span></div></div>
+        </div>
       </section>
 
 
@@ -2288,10 +2288,18 @@
     // pinned scenes: progress through subtitles and park locations
     // Each film plays in its own screen: a YouTube embed where the host allows it, YouTube itself where it doesn't
     const playYt = (b) => { const id = b.dataset.rvYt; if (EMBED_OK) b.outerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0&modestbranding=1" title="${esc(b.getAttribute("aria-label") || "Video")}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`; else window.open(`https://www.youtube.com/watch?v=${id}`, "_blank", "noopener"); haptic("press"); };
-    $$("[data-rv-yt]", root).forEach((b) => b.addEventListener("click", () => playYt(b)));
+    const bindYt = () => $$("[data-rv-yt]", root).forEach((b) => { if (!b._b) { b._b = 1; b.addEventListener("click", () => playYt(b)); } });
+    bindYt();
+    // The films: a game-style menu beside one big screen
+    { const cine = $("[data-rv-cine]", root); if (cine) { const scr = $("[data-cine-screen]", cine), tt = $("[data-cine-title]", cine), items = $$("[data-cine]", cine);
+      const load = (b) => { items.forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", String(x === b)); }); const id = b.dataset.cine; tt.textContent = b.dataset.label;
+        scr.innerHTML = `<button type="button" class="rv-yt" data-rv-yt="${esc(id)}" aria-label="Play ${esc(b.dataset.label)}"><img src="https://i.ytimg.com/vi/${esc(id)}/maxresdefault.jpg" alt="" onload="if(this.naturalWidth<200&&!this.dataset.f){this.dataset.f=1;this.src='https://i.ytimg.com/vi/${esc(id)}/hqdefault.jpg'}"><span class="rv-play" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M3 1.5v9l7.5-4.5z"/></svg></span></button>`; bindYt(); };
+      items.forEach((b) => { b.addEventListener("click", () => { if (b.classList.contains("on")) { const y = $("[data-rv-yt]", scr); if (y) playYt(y); } else { load(b); haptic("tick"); } }); b.addEventListener("mouseenter", () => { if (!$("iframe", scr)) load(b); }); }); } }
     const hands = $("[data-rv-hands]", root);
-    if (hands && "IntersectionObserver" in window) { let t1, t2; const cycle = () => { hands.classList.remove("armed"); t1 = setTimeout(() => hands.classList.add("armed"), 1600); t2 = setTimeout(cycle, 6400); };
-      const hio = new IntersectionObserver(([e]) => { clearTimeout(t1); clearTimeout(t2); if (e.isIntersecting) { hands.classList.add("up"); if (!reduced) cycle(); else hands.classList.add("armed"); } else hands.classList.remove("up", "armed"); }, { threshold: .35 });
+    if (hands && "IntersectionObserver" in window) { let t1, t2, manual = false; const cycle = () => { if (manual) return; hands.classList.remove("armed"); t1 = setTimeout(() => hands.classList.add("armed"), 1600); t2 = setTimeout(cycle, 6400); };
+      // tap either hand to switch between the controller and the weapon yourself
+      hands.addEventListener("click", () => { manual = true; clearTimeout(t1); clearTimeout(t2); hands.classList.toggle("armed"); haptic(hands.classList.contains("armed") ? "heavy" : "tick"); });
+      const hio = new IntersectionObserver(([e]) => { clearTimeout(t1); clearTimeout(t2); if (e.isIntersecting) { hands.classList.add("up"); if (!reduced && !manual) cycle(); else if (!manual) hands.classList.add("armed"); } else if (!manual) hands.classList.remove("up", "armed"); }, { threshold: .35 });
       hio.observe(hands); cleanup.push(() => { hio.disconnect(); clearTimeout(t1); clearTimeout(t2); }); }
     const story = $("[data-rv-story]", root), park = $("[data-rv-park]", root);
     const prog = (el) => { const r = el.getBoundingClientRect(); return Math.max(0, Math.min(.999, -r.top / Math.max(1, el.offsetHeight - innerHeight))); };
@@ -2425,8 +2433,15 @@
         <span class="progress" id="progress"></span>
       </div></div>
 
-      ${st === "slate" ? filmHero(p, c) : `<section class="wrap cs-hero${c.laptop ? " cs-mbp" : ""}" id="sec-overview">
-        <div class="eyebrow"><span class="mono" style="color:var(--blue-ink)">${esc(p.discipline)}</span><span class="mono muted">${esc(p.acc)}</span>${p.readMins ? `<span class="mono muted">${p.readMins} min read</span>` : ""}${/^In (progress|development)$/.test(p.status || "") ? `<span class="chip blue">${esc(p.status)}</span>` : ""}</div>
+      ${c.slideHero ? `<section class="cs-slide" id="sec-overview"><div class="cs-sl-bg" aria-hidden="true"><img src="${esc(c.slideHero.img)}" alt="" decoding="async"></div>
+        <div class="wrap cs-sl-in"><div class="cs-sl-txt">
+          <div class="eyebrow"><span class="mono">${esc(p.discipline)}</span><span class="mono">${esc(p.acc)}</span>${p.readMins ? `<span class="mono">${p.readMins} min read</span>` : ""}</div>
+          ${titleOf(p)}
+          <p class="lead">${esc(c.subhead)}</p>${c.heroMeta ? `<p class="cs-hero-meta mono">${esc(c.heroMeta)}</p>` : ""}
+          ${actions(p)}</div></div></section>
+      <section class="wrap" aria-label="At a glance"><div class="glance">${glanceRows(p)}</div>
+        <div class="tldr">${c.tldr.map((t) => `<div><span class="label">${esc(t.label)}</span><p>${esc(t.text)}</p></div>`).join("")}</div></section>` : st === "slate" ? filmHero(p, c) : `<section class="wrap cs-hero${c.laptop ? " cs-mbp" : ""}" id="sec-overview">
+        <div class="eyebrow"><span class="mono" style="color:var(--blue-ink)">${esc(p.discipline)}</span><span class="mono muted">${esc(p.acc)}</span>${p.readMins ? `<span class="mono muted">${p.readMins} min read</span>` : ""}${/^In (progress|development)$/i.test(p.status || "") ? `<span class="chip blue">${esc(p.status)}</span>` : ""}</div>
         ${titleOf(p)}
         <p class="lead">${esc(c.subhead)}</p>${c.heroMeta ? `<p class="cs-hero-meta mono">${esc(c.heroMeta)}</p>` : ""}
         ${actions(p)}
@@ -2498,7 +2513,7 @@
         ${akBg(trl, 0, "shot-20")}<div class="ak-veil"></div><i class="ak-moon" aria-hidden="true"></i>
         <span class="ak-tate" aria-hidden="true">赤月の都</span>
         <div class="ak-hero-in">
-          <span class="ak-k">${esc(p.kindLabel || "Environment design")} · ${esc(p.year)} · ${esc(p.context)}</span>
+          <span class="ak-k">${esc(p.kindLabel || "Environment Design")} · ${esc(p.year)} · ${esc(p.context)}</span>
           <h1 class="ak-mark"><img src="${esc(p.wordmark)}" alt="${esc(p.title)}"></h1>
           <p class="ak-sub">${esc(p.summary)}</p>
           <div class="ak-cta"><button type="button" class="ak-btn" data-ak-go="trailer"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7.5-4.5z"/></svg>Watch the trailer</button><button type="button" class="ak-btn ghost" data-ak-go="walk">Walk the city · 3:42</button></div>
@@ -2613,28 +2628,6 @@
     : v.q ? S.films.channel + "/search?query=" + encodeURIComponent(v.q) : S.films.channel;
   // From the projects, as a cinema programme: number, still, title and what it is, runtime, the project
   // From the projects, as a headset's world-select screen: a perspective grid floor, HUD brackets, a level number on each
-  // From the projects: a screening room. One big screen, a playlist beside it; pick a film and it loads.
-  function screeningRoom(list) {
-    const it = (f, i) => { const proj = f.project && byId[f.project], id = f.id || f.film || "";
-      return `<li><button type="button" class="sr-i${i ? "" : " on"}" data-sr="${i}" data-id="${esc(id)}" data-title="${esc(f.title)}" data-kind="${esc(f.kind || "")}" data-year="${esc(f.year || "")}" data-thumb="${esc(f.thumb || "")}" data-proj="${proj ? esc(href(proj)) : ""}" aria-pressed="${!i}">
-        <span class="sr-th">${f.thumb ? `<img src="${esc(f.thumb)}" alt="" loading="lazy">` : ""}${f.runtime ? `<em class="mono">${esc(f.runtime)}</em>` : ""}</span>
-        <span class="sr-tx"><b>${esc(f.title)}</b><span>${esc(f.kind || "")}</span></span></button></li>`; };
-    const f0 = list[0], p0 = f0.project && byId[f0.project];
-    return `<div class="sroom" data-sroom>
-      <div class="sr-stage"><div class="sr-screen"><button type="button" class="sr-play" data-sr-play aria-label="Play ${esc(f0.title)}"><img src="${esc(f0.thumb || "")}" alt=""><span class="rv-play" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M3 1.5v9l7.5-4.5z"/></svg></span></button></div>
-        <div class="sr-cap"><div><span class="mono sr-k">${esc(f0.kind || "")}${f0.year ? " · " + esc(f0.year) : ""}</span><b class="sr-t">${esc(f0.title)}</b></div><a class="more sr-p" href="${p0 ? esc(href(p0)) : "#archive"}"${p0 ? "" : " hidden"}>See the project</a></div></div>
-      <ol class="sr-list" role="list">${list.map(it).join("")}</ol></div>`;
-  }
-  function screeningRooms() {
-    $$("[data-sroom]").forEach((r) => {
-      const scr = $(".sr-screen", r), items = $$(".sr-i", r), k = $(".sr-k", r), t = $(".sr-t", r), pj = $(".sr-p", r); let cur = items[0];
-      const poster = (b) => { scr.innerHTML = `<button type="button" class="sr-play" data-sr-play aria-label="Play ${esc(b.dataset.title)}"><img src="${esc(b.dataset.thumb)}" alt=""><span class="rv-play" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M3 1.5v9l7.5-4.5z"/></svg></span></button>`; };
-      const play = () => { const id = cur.dataset.id; if (!id) return; haptic("press"); if (EMBED_OK) scr.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0&modestbranding=1" title="${esc(cur.dataset.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`; else window.open("https://www.youtube.com/watch?v=" + id, "_blank", "noopener"); };
-      r.addEventListener("click", (e) => { if (e.target.closest("[data-sr-play]")) return play();
-        const b = e.target.closest(".sr-i"); if (!b) return; cur = b; items.forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", String(x === b)); });
-        k.textContent = b.dataset.kind + (b.dataset.year ? " · " + b.dataset.year : ""); t.textContent = b.dataset.title; if (b.dataset.proj) { pj.href = b.dataset.proj; pj.hidden = false; } else pj.hidden = true; poster(b); haptic("tick"); });
-    });
-  }
   function worldSelect(list) {
     return `<div class="wsel"><div class="wsl-floor" aria-hidden="true"></div><div class="wsl-hud mono" aria-hidden="true"><span>● Select a world</span><span>${pad2(list.length)} worlds · Ⓐ play · Ⓑ project</span></div>
       <div class="wsl-grid">${list.map((f, i) => { const proj = f.project && byId[f.project], id = f.id || f.film || "";
@@ -2781,7 +2774,7 @@
         <div class="fl-in"><h1 id="fl-h">${esc(R.title)}</h1></div>
       </section>` : "";
     return `<main id="main" class="films-page${fxIntro ? " fx-enter" : ""}">
-      ${roadHero}
+      <div class="fl-stage">${roadHero}
       <section class="dvd" aria-label="Films, played on a DVD player"><div class="wrap">
         <div class="dvd-head"><span class="dot-label"><i class="rec" aria-hidden="true"></i> .films · reel 01</span></div>
 
@@ -2828,7 +2821,7 @@
           <span class="case-disc" aria-hidden="true"><img src="${esc(d.items[0].thumb)}" alt=""></span>
           <span class="case-cover">${d.items[0].thumb ? `<img src="${esc(d.items[0].thumb)}" alt="">` : ""}<span class="case-top mono">SDR FILMS · DISC ${d.no}</span><span class="case-t"><span class="mono">${esc(d.kind)}</span><b>${esc(d.title)}</b></span></span>
           <span class="case-tag mono">In the player</span></button></div>`).join("")}</div>
-      </div></section>
+      </div></section></div>
 
       <div class="scene-raj" data-scene="rajasthan">${rajIntro()}
       <section class="section wrap series-card" id="series" data-reveal>
@@ -2865,7 +2858,7 @@
         ${heartFilm(F.extra.find((x) => x.feature))}<div class="tix">${F.extra.filter((x) => !x.feature).map((f, i) => ticket(f, i)).join("")}</div></section>` : ""}
 
       ${(F.trailers || []).length ? `<section class="section wrap" id="trailers" aria-labelledby="tr-h"><div class="section-head" data-reveal><div><span class="dot-label">.from the projects</span><h2 id="tr-h">From the projects.</h2></div></div>
-        ${screeningRoom(F.trailers)}</section>` : ""}
+        ${worldSelect(F.trailers)}</section>` : ""}
 
       <section class="section wrap next-stops" id="next" data-reveal><span class="dot-label">.next stops</span><h2>More places soon.</h2>
         <p class="lead">${F.planned.length ? "Planned: " + F.planned.map((x) => esc(x.name)).join(", ") + "." : "This page grows with every trip."}</p></section>
@@ -4295,22 +4288,6 @@
       measure(); raf = requestAnimationFrame(loop);
     });
   }
-  // UX page: the problem-to-product frame. Drag (or use the slider) to wipe across; tabs switch the project, and it moves on by itself until touched.
-  function p2pFrames() {
-    $$("[data-p2p]").forEach((w) => {
-      const f = $("[data-p2f]", w), rg = $(".p2p-range", w), tabs = $$("[data-p2t]", w), sets = $$("[data-p2s]", w), go = $("[data-p2go]", w); let k = 0, touched = false, tm = 0, sweep = 0;
-      const hrefs = tabs.map((t) => (byId[(S.areas.find((a) => a.key === "ux") || {}).masters[+t.dataset.p2t]] || {}));
-      const setX = (v) => { f.style.setProperty("--x", v + "%"); rg.value = v; };
-      const pick = (i) => { k = i; tabs.forEach((t, j) => t.setAttribute("aria-selected", String(j === i))); sets.forEach((s, j) => s.classList.toggle("on", j === i)); const p = hrefs[i]; if (p && p.id) go.href = href(p); };
-      // a slow wipe from problem to product, then the next project
-      const auto = () => { if (touched || reduced || !w.isConnected) return; let t0 = 0; cancelAnimationFrame(sweep); const run = (t) => { if (touched || !w.isConnected) return; t0 = t0 || t; const q = Math.min(1, (t - t0) / 2600), e = q < .5 ? 2 * q * q : 1 - Math.pow(-2 * q + 2, 2) / 2; setX(88 - e * 76); if (q < 1) sweep = requestAnimationFrame(run); else tm = setTimeout(() => { pick((k + 1) % sets.length); setX(88); tm = setTimeout(auto, 700); }, 1700); }; sweep = requestAnimationFrame(run); };
-      const stop = () => { touched = true; clearTimeout(tm); cancelAnimationFrame(sweep); };
-      rg.addEventListener("input", () => { stop(); setX(+rg.value); });
-      f.addEventListener("pointerdown", (e) => { if (e.target === rg) return; stop(); const r = f.getBoundingClientRect(); const mv = (ev) => setX(Math.max(0, Math.min(100, (ev.clientX - r.left) / r.width * 100))); mv(e); f.setPointerCapture(e.pointerId); const up = () => { f.removeEventListener("pointermove", mv); f.removeEventListener("pointerup", up); }; f.addEventListener("pointermove", mv); f.addEventListener("pointerup", up); });
-      tabs.forEach((t) => t.addEventListener("click", () => { stop(); pick(+t.dataset.p2t); setX(50); haptic("tick"); }));
-      setX(88); tm = setTimeout(auto, 900); cleanup.push(() => { clearTimeout(tm); cancelAnimationFrame(sweep); });
-    });
-  }
   function tins() {
     $$("[data-tin]").forEach((sc) => {
       const tin = $(".tin", sc), src = sc.dataset.tin; let ry = 0, raf = 0, drag = null, vis = true;
@@ -4542,9 +4519,11 @@
     const root = document.documentElement;
     const cur = root.dataset.theme || "dark";
     const next = cur === "dark" ? "light" : "dark";
-    root.dataset.theme = next; store.set("theme", next); document.dispatchEvent(new Event("themechange"));
+    root.dataset.theme = next; userTheme = next; document.dispatchEvent(new Event("themechange"));
   }
-  (function initTheme() { const t = store.get("theme", null); document.documentElement.dataset.theme = t || "dark"; })();
+  // Every visit opens in dark mode; the toggle holds for the visit. The UX Design page is always bright.
+  let userTheme = "dark";
+  (function initTheme() { document.documentElement.dataset.theme = "dark"; })();
 
   /* ---------- motion ---------- */
   function startOrbit() {
@@ -4959,6 +4938,7 @@
     const ar = areaOf(r.page);
     const body = r.page === "p" ? project(r.id) : r.page === "for" ? forPage(r.q) : ar ? areaPage(ar) : (PAGES[r.page] || notFound)();
     if (r.page === "films" || r.page === "p") document.documentElement.dataset.page = r.page; else document.documentElement.removeAttribute("data-page");
+    { const forceLight = ar && ar.key === "ux"; document.documentElement.dataset.theme = forceLight ? "light" : userTheme; document.documentElement.toggleAttribute("data-theme-lock", !!forceLight); }
     const tp = r.page === "p" && byId[r.id] ? byId[r.id] : null;
     const tone = tp && !tp.hidden ? (tp.tone || (S.caseStudies[tp.id] || {}).tone) : "";
     if (tone) document.documentElement.dataset.tone = tone; else document.documentElement.removeAttribute("data-tone");
@@ -4979,7 +4959,7 @@
     if (r.page === "films") { dvd(); mapSync(); scenes(); const fp = $("[data-fl-play]"); if (fp) fp.addEventListener("click", () => { const tv = $("#tv"); goTo($(".dvd")); setTimeout(() => { if (tv) { tv.focus({ preventScroll: true }); const pa = $('[data-act="playall"]', tv); if (pa) pa.click(); } }, 700); }); }
     { const ln = $("#main .local-nav"); if (ln) { document.body.appendChild(ln); cleanup.push(() => ln.remove()); } }
     footerFx(); howBoards(); uxRails(); uxLedger(); uxLab(); fcpins(); xrRooms(); xrSpaceFx(); xrScroll(); revenFx(); akaiFx(); filmLeader(); figCanvases(); acts(); heroFilms(); gestures(); comics(); if (r.page === "xr-design") xrBoot(); reveal(); countUp(); splitHeads(); scrubs(); screenStates(); tilts(); gaze(); roiDials(); panos(); themeWipes();
-    pins(); charts(); compares(); cbsims(); tins(); popCubes(); dragStrips(); screeningRooms(); p2pFrames(); boxes(); watches(); fgames(); rgames(); moos(); buildits(); pipelines(); flowmaps(); decks(); fiestaHero(); folios(); brailles(); reqmaps(); tgsuites(); rgxs(); rlvs(); ggxs(); geoplays(); mbps(); annots(); vrscenes(); bays(); lids(); nmviews(); shcs(); videos(); visualHero();
+    pins(); charts(); compares(); cbsims(); tins(); popCubes(); dragStrips(); boxes(); watches(); fgames(); rgames(); moos(); buildits(); pipelines(); flowmaps(); decks(); fiestaHero(); folios(); brailles(); reqmaps(); tgsuites(); rgxs(); rlvs(); ggxs(); geoplays(); mbps(); annots(); vrscenes(); bays(); lids(); nmviews(); shcs(); videos(); visualHero();
     if (r.page === "p") { const pr = S.projects.find((x) => x.id === r.id); if (pr) xrHero(pr); }
     if (r.page === "p") { const md = $(".local-nav .mode"); if (md && !reduced) { md.classList.add("nudge"); const tt = setTimeout(() => md.classList.remove("nudge"), 2600); cleanup.push(() => clearTimeout(tt)); } }
     if (r.page === "p") $$(LB, $("#main")).forEach((im) => { if (!im.closest("a")) { im.classList.add("lb-able"); im.setAttribute("tabindex", "0"); im.setAttribute("role", "button"); } });
@@ -5026,14 +5006,19 @@
     // One photograph from the road behind everything, the countdown and the word arriving together,
     // then the set loses signal: static, colour bars, and the picture collapses to a line. The page is simply there.
     const F = S.films, road = F.road ? F.road.cols.flat().map(([f]) => `assets/img/films/road/${f}.webp`) : [];
-    const bg = road.length ? road[Math.floor(Math.random() * road.length)] : (F.places[0] || {}).thumb;
+    const shuf = (a) => a.map((x) => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map((x) => x[1]);
+    const pics = shuf(road.length ? road : F.places.map((x) => x.thumb).filter(Boolean));
+    const rowOf = (k) => { const r = pics.slice(k * 5).concat(pics).slice(0, 7); return r.concat(r).map((s) => `<img src="${esc(s)}" alt="" decoding="async">`).join(""); };
     const fx = document.createElement("div");
     fx.className = "cfx2"; fx.style.setProperty("--sp", SP);
     fx.setAttribute("role", "dialog"); fx.setAttribute("aria-label", "Opening the films");
-    fx.innerHTML = `<div class="c2-screen">${bg ? `<img class="c2-photo" src="${esc(bg)}" alt="">` : ""}<i class="c2-tint" aria-hidden="true"></i>
+    fx.innerHTML = `<div class="c2-screen">
+        <div class="c2-wall" aria-hidden="true"><div class="c2-row r0">${rowOf(0)}</div><div class="c2-row r1">${rowOf(1)}</div><div class="c2-row r2">${rowOf(2)}</div></div>
+        <i class="c2-flash" aria-hidden="true"></i><div class="c2-gate" aria-hidden="true">${pics.slice(0, 14).map((s, i) => `<img class="c2-photo${i ? "" : " on"}" src="${esc(s)}" alt="">`).join("")}</div>
+        <i class="c2-tint" aria-hidden="true"></i>
         <canvas class="c2-noise" width="240" height="135" aria-hidden="true"></canvas>
         <div class="c2-leader" aria-hidden="true"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="92"/><circle cx="100" cy="100" r="74"/><path d="M0 100h200M100 0v200"/></svg><i class="c2-sweep"></i><b class="c2-n">3</b></div>
-        <div class="c2-word" aria-hidden="true"><span class="mono c2-pres">Srijith D Raj presents</span><b>${"FILMS".split("").map((l, i) => `<i style="--k:${i}">${l}</i>`).join("")}</b></div>
+        <div class="c2-word" aria-hidden="true"><span class="mono c2-pres">Srijith D Raj presents</span><b>${"FILMS".split("").map((l, i) => `<i style="--k:${i}">${l}</i>`).join("")}</b><span class="mono c2-sub">From the road, from school, from the projects</span></div>
         <div class="c2-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><span class="mono">No signal</span></div>
         <i class="c2-scan" aria-hidden="true"></i></div>
       <button type="button" class="rf-skip mono">Skip intro</button>`;
@@ -5059,18 +5044,26 @@
     const noise = (now) => { if (now - gl > 45) { gl = now; const d = img.data; for (let i = 0; i < d.length; i += 4) { const v = (Math.random() * 255) | 0; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255; } cx.putImageData(img, 0, 0); } graf = requestAnimationFrame(noise); };
     graf = requestAnimationFrame(noise);
     requestAnimationFrame(() => fx.classList.add("on")); haptic("tap");
-    later(400, show);
-    const n = $(".c2-n", fx), letters = $$(".c2-word i", fx);
-    // 3, 2, 1 and F, I, L, M, S at the same time: one number every three beats, one letter every beat
-    later(200, () => { fx.classList.add("count"); n.textContent = "3"; haptic("tick"); });
-    later(650, () => { n.textContent = "2"; haptic("tick"); });
-    later(1100, () => { n.textContent = "1"; haptic("tick"); });
-    letters.forEach((l, i) => later(260 + i * 210, () => l.classList.add("in")));
-    // the signal goes: full static, then colour bars, then the picture collapses and the page is there
-    later(1650, () => { fx.classList.add("static"); haptic("heavy"); });
-    later(1950, () => { fx.classList.add("bars"); });
-    later(2250, () => { fx.classList.add("off"); });
-    later(2560, finish);
+    later(600, show);
+    const n = $(".c2-n", fx), letters = $$(".c2-word i", fx), gate = $$(".c2-photo", fx);
+    // about four and a half seconds: the road drifts past in three rows while a window in the middle flicks between
+    // places; 3-2-1 and F-I-L-M-S land together; then the camera dives through the window, the signal goes, the set clicks off
+    // the gate flicks slowly at first, then the rush: the world starts pulling past faster and faster
+    const flick = (i) => gate.forEach((x, j) => x.classList.toggle("on", j === i % gate.length));
+    [520, 1040, 1560, 2080, 2600].forEach((t, i) => later(t, () => flick(i + 1)));
+    let rt = 3000, gap = 260, k = 6; while (rt < 5150) { const kk = k++; later(rt, () => flick(kk)); rt += gap; gap = Math.max(70, gap * 0.86); }
+    later(300, () => { fx.classList.add("count"); n.textContent = "3"; haptic("tick"); });
+    later(1050, () => { n.textContent = "2"; haptic("tick"); });
+    later(1800, () => { n.textContent = "1"; haptic("tick"); });
+    letters.forEach((l, i) => later(500 + i * 380, () => l.classList.add("in")));
+    later(2500, () => fx.classList.add("sub"));
+    later(3000, () => { fx.classList.add("rush"); haptic("press"); });
+    later(5200, () => { fx.classList.add("flash"); haptic("heavy"); });
+    later(5400, () => { fx.classList.add("dive"); });
+    later(6050, () => { fx.classList.add("static"); haptic("heavy"); });
+    later(6350, () => { fx.classList.add("bars"); });
+    later(6650, () => { fx.classList.add("off"); });
+    later(6980, finish);
   }
 
   /* ---------- global events ---------- */

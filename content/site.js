@@ -6,7 +6,7 @@
 window.SITE = {
   owner: {
     name: "Srijith D Raj",
-    role: "Interaction designer",
+    role: "Interaction Designer",
     base: "",
     email: "srijithkarur@gmail.com",
     links: [
@@ -61,13 +61,13 @@ window.SITE = {
     },
     theme: {
       label: "Theme",
-      values: ["Systems and commerce", "Care and access", "Moving image and space", "Play and worlds", "Everyday interfaces"]
+      values: ["Systems and Commerce", "Care and Access", "Moving Image and Space", "Play and Worlds", "Everyday Interfaces"]
     },
     depth: {
       label: "Depth",
-      values: ["Case study", "Entry", "Glimpse"],
+      values: ["Case Study", "Entry", "Glimpse"],
       notes: {
-        "Case study": "The full story: research, decisions, outcome",
+        "Case Study": "The full story: research, decisions, outcome",
         "Entry": "A short page: what, how, what I learned",
         "Glimpse": "One image and a caption"
       }
@@ -82,15 +82,15 @@ window.SITE = {
 
   // Current role, shown under the UX case studies. When Oncopilot can go public,
   // set `project: "oncopilot"` and un-hide it; this slot becomes its case study row.
-  current: { org: "i3 Digital Health", role: "Interaction designer", line: "Designing AI-supported tools for oncologists. The work is under wraps for now.", project: "" },
+  current: { org: "i3 Digital Health", role: "Interaction Designer", line: "Designing AI-supported tools for oncologists. The work is under wraps for now.", project: "" },
 
   // One project from every flavour, shown in the home accordion.
   flavours: [
-    { label: "XR", name: "Extended reality", id: "immerse-editor-pro" },
+    { label: "XR", name: "Extended Reality", id: "immerse-editor-pro" },
     { label: "Games", name: "Games", id: "reven-vr" },
-    { label: "Film", name: "360° film", id: "who-vr" },
-    { label: "Visual", name: "Visual media", id: "akai-tsuki" },
-    { label: "Physical", name: "Physical play", id: "rasta-la-vista" }
+    { label: "Film", name: "360° Film", id: "who-vr" },
+    { label: "Visual", name: "Visual Media", id: "akai-tsuki" },
+    { label: "Physical", name: "Physical Play", id: "rasta-la-vista" }
   ],
 
   // Home page tabs, and the three discipline pages. `projects` are the ones shown, in this order; `more` are named in one small line under them.
@@ -114,7 +114,7 @@ window.SITE = {
         { step: "Test", line: "Put it in front of people, then go round again.", ev: [
           { p: "shoetime", t: "Validated with stakeholders, reviewed by faculty from IISc Bengaluru" }, { p: "internshala", t: "Benchmarked against LinkedIn and Glassdoor" }, { p: "texgenie", t: "Think-aloud tests with business owners" } ] }
       ],
-      video: "", poster: "assets/img/projects/gpay-wrist/cover.webp", pagePoster: "assets/img/projects/internshala/hero.webp",
+      video: "", poster: "assets/img/projects/gpay-wrist/cover.webp", pagePoster: "assets/img/projects/internshala/hero-new.webp",
  },
     { key: "xr", slug: "xr-design", label: "XR Design", short: "XR", disciplines: ["XR"], tone: "deep", projects: ["atelier-xr", "immerse-editor-pro", "reven-vr", "who-vr", "uxplore"], work: ["immerse-editor-pro", "who-vr", "atelier-xr", "uxplore"], more: ["vannavision"],
       line: "Immersive experiences exploring interaction, narrative, and presence through XR design.",
@@ -246,7 +246,7 @@ SITE.thumbPics = {
   "reading-room": ["switch.webp", "desk.webp*", "env-lake.webp"],
   "3d-visualization": ["acrylic-1.webp", "render-bend.webp", "studio-wall.webp"],
   "shoetime": ["persona-photo.webp", "thumb-card.webp*", "hero.webp"],
-  "internshala": ["n-home.webp", "thumb-card.webp*", "sketchstorm.webp"],
+  "internshala": ["n-home.webp", "thumb-card.webp*", "ss-icons.webp"],
   "jiosaavn": ["phones.webp", null, "section.webp"],
   "dignity": ["brain-dump.webp", "final.webp", "departments.webp"],
   "savoury-skies": ["board.webp", null, null],

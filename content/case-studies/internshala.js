@@ -144,8 +144,23 @@ SITE.caseStudies["internshala"] = {
           { ic: "pencil", title: "Sketchstorming", text: "Ideating with pictures: quick sketches of logos, icons and screens for paid internships, a genuinity indicator, a leaderboard and location-based offers." },
           { ic: "board", title: "Brain dumping", text: "Every visual idea for the brand on one board: logo marks, the purples that came before the cyan, and the app's main icons." }
         ] },
-        { type: "images", items: [ { src: "assets/img/projects/internshala/mindmaps.webp", caption: "Mind maps: internships and training on the left, fraud protection on the right" } ] },
-        { type: "images", items: [ { src: "assets/img/projects/internshala/sketchstorm.webp", caption: "Sketchstorming: icons and screens for paid internships, a genuinity indicator, a leaderboard and location-based offers" } ] }
+        { type: "mindmaps", title: "Mind maps: everything sorted under three umbrella terms", maps: [
+          { root: "Internship", kids: ["Location based", "Part / full time", "Apprenticeship", "Qualification based", "Skill based", "Recommended"] },
+          { root: "Training", kids: ["Workshops", "Online / offline", "Paid / unpaid", "Recommended training"] },
+          { root: "Fraud protection", kids: ["Client and employee protection", "Account blocking", "Spam detection", "Profile privacy", "Report a complaint", "Server protection", "Firewall protection"] }
+        ] },
+        { type: "sketchboard", title: "Sketchstorming: quick pen sketches for icons and features", items: [
+          { src: "assets/img/projects/internshala/ss-icons.webp", caption: "Category icons: work from home, engineering, part-time, science, design, media, MBA", big: true },
+          { src: "assets/img/projects/internshala/ss-paid.webp", caption: "Paid internships" },
+          { src: "assets/img/projects/internshala/ss-genuine.webp", caption: "A genuinity indicator" },
+          { src: "assets/img/projects/internshala/ss-leader.webp", caption: "A leaderboard" },
+          { src: "assets/img/projects/internshala/ss-location.webp", caption: "Location-based offers" }
+        ], notes: [
+          "Rough ideas for logos and icons that fed straight into the wireframes.",
+          "Sketched for icons, logos, loading animations and other actions.",
+          "Several options for every icon already on the market, which helped us draw our own.",
+          "It also showed what could change in the icons already in use."
+        ] }
       ] },
 
     { key: "cardsort", phase: 3, nav: "Card sorting", kicker: "Ideate · Card sorting", title: "Students sorted the features. Fraud protection won everywhere.", paras: [
