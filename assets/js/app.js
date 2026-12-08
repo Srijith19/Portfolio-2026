@@ -633,37 +633,52 @@
   /* XR page opener: a passthrough room you can look around. The pointer is your head (the room turns with it) and
      your eyes (a soft gaze ring; whatever it rests on lifts toward you). Click to pinch, and the window opens. */
   const XR_SLOTS = [[-33, 2, -220, 16], [-11, 10, -40, 6], [11, 0, -40, -6], [33, 8, -220, -16], [0, -46, -560, 0]];
+  // The XR projects on a ring around you: drag it round, or use the arrows; the one in front opens
   function xrSpace(a, ps) {
-    return `<div class="xs" data-xs style="--n:${ps.length}">
-      <div class="xs-room" aria-hidden="true"><i class="xs-floor"></i><i class="xs-wall"></i><i class="xs-win-l"></i><i class="xs-sofa"></i><i class="xs-lamp"></i></div>
-      <div class="xs-stage">${ps.map((p, i) => { const [x, y, z, r] = XR_SLOTS[i % XR_SLOTS.length], im = p.cover || p.hero;
-        return `<a class="xs-w" href="${href(p)}" style="--x:${x}vw;--y:${y}%;--z:${z}px;--r:${r}deg;--i:${i}" data-xs-w>
-          <span class="xs-v">${im ? `<img src="${esc(im)}" alt="" loading="lazy" style="object-position:${esc(p.focus || "50% 50%")}">` : `<span class="xs-none mono">Images coming</span>`}</span>
-          <span class="xs-bar"><b>${esc(p.title)}</b><em>${esc(p.discipline === "Film" ? "360° film" : p.discipline === "Game" ? "VR game" : "Mixed reality")}</em></span>
-          <span class="xs-grab" aria-hidden="true"></span></a>`; }).join("")}</div>
-      <span class="xs-gaze" aria-hidden="true"></span>
-      <div class="xs-hint mono" aria-hidden="true"><span class="xs-h-look">Move to look around</span><span class="xs-h-pinch">Click to pinch open</span></div>
+    const n = ps.length;
+    return `<div class="xrr" data-xs style="--n:${n}">
+      <div class="xrr-scene"><i class="xrr-floor" aria-hidden="true"></i><div class="xrr-stage" data-xrr-stage>${ps.map((p, i) => { const im = p.cover || p.hero;
+        return `<a class="xrr-w" href="${href(p)}" data-xs-w data-i="${i}" style="--a:${(i * 360 / n).toFixed(3)}deg" aria-label="${esc(p.title)}">
+          <span class="xrr-face"><span class="xrr-v">${im ? `<img src="${esc(im)}" alt="" loading="lazy" draggable="false" style="object-position:${esc(p.focus || "50% 50%")}">` : `<span class="xs-none mono">Images coming</span>`}</span>
+            <span class="xrr-bar"><b>${esc(p.title)}</b><em>${esc(p.discipline === "Film" ? "360° film" : p.discipline === "Game" ? "VR game" : "Mixed reality")}</em></span></span>
+          <span class="xrr-back" aria-hidden="true"><b>${esc(p.title)}</b></span></a>`; }).join("")}</div></div>
+      <div class="xrr-ctl"><button type="button" class="xrr-btn" data-xrr-prev aria-label="Turn left">‹</button><span class="xrr-hint mono" data-xrr-now>Drag to turn · click to open</span><button type="button" class="xrr-btn" data-xrr-next aria-label="Turn right">›</button></div>
     </div>`;
   }
   function xrSpaceFx() {
     const r = $("[data-xs]"); if (!r) return;
-    const st = $(".xs-stage", r), gz = $(".xs-gaze", r), ws = $$("[data-xs-w]", r);
-    let tx = 0, ty = 0, x = 0, y = 0, gx = -999, gy = -999, raf = 0, on = true, live = false, t0 = performance.now(), cur = null;
-    const mv = (e) => { const b = r.getBoundingClientRect(); tx = (e.clientX - b.left) / b.width - .5; ty = (e.clientY - b.top) / b.height - .5; gx = e.clientX - b.left; gy = e.clientY - b.top; live = true; r.classList.add("live"); };
-    const lv = () => { live = false; r.classList.remove("live"); if (cur) cur.classList.remove("gaze"); cur = null; };
-    r.addEventListener("pointermove", mv); r.addEventListener("pointerleave", lv);
-    const loop = (now) => { raf = requestAnimationFrame(loop); if (!on) return;
-      const ix = live ? tx : Math.sin((now - t0) / 4200) * .22, iy = live ? ty : Math.cos((now - t0) / 5200) * .1;
-      x += (ix - x) * .07; y += (iy - y) * .07;
-      st.style.transform = `rotateY(${(x * 16).toFixed(2)}deg) rotateX(${(-y * 8).toFixed(2)}deg)`;
-      r.style.setProperty("--px", x.toFixed(3)); r.style.setProperty("--py", y.toFixed(3));
-      if (live) { gz.style.transform = `translate(${gx}px, ${gy}px)`; const el = document.elementFromPoint(r.getBoundingClientRect().left + gx, r.getBoundingClientRect().top + gy), w = el && el.closest("[data-xs-w]");
-        if (w !== cur) { if (cur) cur.classList.remove("gaze"); cur = w; if (cur) { cur.classList.add("gaze"); haptic("tick"); } } } };
-    ws.forEach((w) => w.addEventListener("click", (e) => { if (reduced) return; e.preventDefault(); const h = w.getAttribute("href"); w.classList.add("pinch"); r.classList.add("pinched"); setTimeout(() => { location.hash = h; }, 520); }));
+    const st = $("[data-xrr-stage]", r), ws = $$("[data-xs-w]", r), n = ws.length, step = 360 / n, now = $("[data-xrr-now]", r);
+    let rot = 0, target = 0, vel = 0, drag = null, moved = 0, raf = 0, on = true, idle = 0, R = 300;
+    let Rx = 400, Ry = 70;
+    const size = () => { const W = Math.min(innerWidth, 1400), w = ws[0].offsetWidth || 300; Rx = Math.min(W * .32, w * 1.55 + 40); Ry = Math.max(36, Rx * .24); r.style.setProperty("--rx", Rx.toFixed(0) + "px"); r.style.setProperty("--ry", Ry.toFixed(0) + "px"); };
+    const front = () => { let best = 0, bd = 999; ws.forEach((w, i) => { const d = Math.abs(((i * step + rot) % 360 + 540) % 360 - 180); if (d < bd) { bd = d; best = i; } }); return best; };
+    let lastF = -1;
+    // Every window faces you as it travels round the ellipse: smaller, dimmer and higher as it goes to the back
+    const paint = () => { ws.forEach((w, i) => { const d = ((i * step + rot) % 360 + 540) % 360 - 180, th = d * Math.PI / 180, c = Math.cos(th), k = (1 + c) / 2;
+        const x = Math.sin(th) * Rx, y = -(1 - c) * Ry, s = .5 + .5 * k;
+        w.style.transform = `translate(-50%, 0) translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${s.toFixed(3)})`; w.style.zIndex = String(Math.round(k * 100)); w.style.setProperty("--f", k.toFixed(3)); w.classList.toggle("front", Math.abs(d) < step / 2); });
+      const f = front(); if (f !== lastF) { lastF = f; const t = ws[f].querySelector(".xrr-bar b"); if (now) now.textContent = (t ? t.textContent : "") + " · click to open"; } };
+    const loop = () => { raf = requestAnimationFrame(loop); if (!on) return;
+      if (!drag) { if (Math.abs(vel) > .05) { target += vel; vel *= .92; if (Math.abs(vel) <= .05) target = Math.round(target / step) * step; }
+        idle++; if (!reduced && idle > 260) { idle = 0; target -= step; } }
+      rot += (target - rot) * (drag ? .5 : .085); paint(); };
+    const turn = (k) => { idle = 0; vel = 0; target = Math.round(target / step) * step - k * step; haptic("tick"); };
+    $("[data-xrr-prev]", r).addEventListener("click", () => turn(-1)); $("[data-xrr-next]", r).addEventListener("click", () => turn(1));
+    const scene = $(".xrr-scene", r);
+    scene.addEventListener("pointerdown", (e) => { drag = { x: e.clientX, t: target, last: e.clientX, lt: performance.now() }; moved = 0; vel = 0; idle = 0; r.classList.add("dragging"); });
+    const pm = (e) => { if (!drag) return; const dx = e.clientX - drag.x; moved = Math.max(moved, Math.abs(dx)); target = drag.t + dx * .32; const t = performance.now(); vel = (e.clientX - drag.last) * .32 * 16 / Math.max(8, t - drag.lt); drag.last = e.clientX; drag.lt = t; };
+    addEventListener("pointermove", pm);
+    const up = () => { if (!drag) return; drag = null; r.classList.remove("dragging"); if (Math.abs(vel) < .4) { vel = 0; target = Math.round(target / step) * step; } };
+    addEventListener("pointerup", up); addEventListener("pointercancel", up);
+    ws.forEach((w, i) => { w.addEventListener("click", (e) => { e.preventDefault(); if (moved > 6) return; idle = 0;
+      if (!w.classList.contains("front")) { const d = ((i * step + rot) % 360 + 540) % 360 - 180; vel = 0; target = rot - d; target = Math.round(target / step) * step; haptic("tick"); return; }
+      const h = w.getAttribute("href"); if (reduced) { location.hash = h; return; } w.classList.add("pinch"); r.classList.add("pinched"); setTimeout(() => { location.hash = h; }, 480); });
+      w.addEventListener("dragstart", (e) => e.preventDefault()); });
+    r.addEventListener("keydown", (e) => { if (e.key === "ArrowLeft") turn(-1); if (e.key === "ArrowRight") turn(1); });
     const io = "IntersectionObserver" in window ? new IntersectionObserver(([en]) => { on = en.isIntersecting; }) : null; io && io.observe(r);
-    if (!reduced) raf = requestAnimationFrame(loop);
-    requestAnimationFrame(() => r.classList.add("in"));
-    cleanup.push(() => { cancelAnimationFrame(raf); io && io.disconnect(); });
+    size(); paint(); addEventListener("resize", size);
+    raf = requestAnimationFrame(loop); requestAnimationFrame(() => r.classList.add("in"));
+    cleanup.push(() => { cancelAnimationFrame(raf); io && io.disconnect(); removeEventListener("resize", size); removeEventListener("pointerup", up); removeEventListener("pointercancel", up); removeEventListener("pointermove", pm); });
   }
   function xrPage(a, lead) {
     const ch = lead.map((p, i) => { const b = (S.bento || {})[p.id] || {}, im = p.wide || p.cover || p.hero;
@@ -735,12 +750,14 @@
       // Three of the apps, side by side on phones: ShoeTime, TexGenie in front, Internshala
       const frame = `<div class="uxphones" role="img" aria-label="ShoeTime, TexGenie and Internshala on three phones">
           ${[["assets/img/ux/s-shoetime.webp", "l"], ["assets/img/ux/s-texgenie.webp", "c"], ["assets/img/projects/internshala/n-home.webp", "r"]].map(([s, k]) => `<span class="uxp ${k}"><img src="${s}" alt="" decoding="async"></span>`).join("")}</div>`;
-      const row = (p, i) => `<article class="uxq" data-reveal style="--i:${i}">
-          <a class="uxq-im" href="${href(p)}" tabindex="-1" aria-hidden="true"><img src="assets/img/ux/sq-${esc(p.id)}.webp" alt="" loading="lazy"></a>
-          <div class="uxq-tx"><span class="uxq-k mono"><b>${pad2(i + 1)}</b> ${esc(ux(p))} · ${esc(yearLabel(p))}</span><h3><a href="${href(p)}">${esc(p.title)}</a></h3>
-            <p>${esc(prob(p))}</p>
-            ${DID[p.id] ? `<ul class="uxr-did" aria-label="What I did">${DID[p.id].slice(0, 4).map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
-            <a class="uxq-go" href="${href(p)}">Read the case study <i aria-hidden="true">→</i></a></div></article>`;
+      // The same cards as the home page: the project's own thumbnail, then what it is, the problem, and what I did
+      const row = (p, i) => { const k = UXR[p.id] || [ux(p), p.summary]; return `<a class="uxc" href="${href(p)}" data-reveal style="--i:${i}">
+          <span class="uxc-im">${p.cover ? `<img src="${esc(p.cover)}" alt="" loading="lazy" style="object-position:${esc(p.focus || "50% 50%")}">` : ""}</span>
+          <span class="uxc-tx"><span class="uxc-k mono"><b>${pad2(i + 1)}</b>${esc(k[0])} · ${esc(yearLabel(p))}</span>
+            <span class="uxc-t">${esc(p.title)}</span><span class="uxc-l">${esc(k[1])}</span>
+            <span class="uxc-p">${esc(prob(p))}</span>
+            ${DID[p.id] ? `<span class="uxc-did" aria-label="What I did">${DID[p.id].slice(0, 4).map((t) => `<i>${esc(t)}</i>`).join("")}</span>` : ""}
+            <span class="uxc-go">Read the case study <i aria-hidden="true">→</i></span></span></a>`; };
       const scard = (p) => `<a class="uxs" href="${href(p)}" data-reveal><span class="uxs-im"><img src="${esc(p.thumb || p.cover)}" alt="" loading="lazy"></span><span class="uxs-tx"><span class="mono">${esc(ux(p))} · ${esc(yearLabel(p))}</span><b>${esc(p.title)}</b><span>${esc(p.summary)}</span></span></a>`;
       const others2 = S.areas.filter((x) => x !== a);
       return `<main id="main" class="area-page area-ux ux-v3">
@@ -749,7 +766,7 @@
           <ol class="ux3-steps" aria-label="How I work">${["Research", "Define", "Ideate", "Prototype", "Test"].map((t, i) => `<li><span class="mono">${pad2(i + 1)}</span>${t}</li>`).join("")}</ol></div>
           ${frame}</section>
         <section class="wrap ux3-cases" aria-labelledby="ux3-h"><div class="ux3-head" data-reveal><span class="dot-label">.case studies</span><h2 id="ux3-h">Four problems, start to finish.</h2></div>
-          <div class="uxq-grid">${masters.map(row).join("")}</div></section>
+          <div class="uxc-grid">${masters.map(row).join("")}</div></section>
         ${subs.length ? `<section class="wrap ux3-others" aria-labelledby="ux3o-h"><div class="ux3-head" data-reveal><span class="dot-label">.check these out too</span><h2 id="ux3o-h">Other projects.</h2></div><div class="uxs-grid">${subs.map(scard).join("")}</div></section>` : ""}
         <section class="wrap area-next" data-reveal>
           <div><span class="dot-label">.keep exploring</span><h2>Want the whole list?</h2><p class="muted">Every project, newest first, with filters and search.</p></div>
@@ -1223,9 +1240,10 @@
     const next = i >= 0 && i < seq.length - 1 ? `<a href="${href(seq[i + 1])}"><span class="label">Next in ${esc(a.label)} →</span><b>${esc(seq[i + 1].title)}</b></a>` : `<a href="#${esc(na.slug)}" class="pg-area"><span class="label">You've seen every ${esc(a.label)} project. Next →</span><b>Explore ${esc(na.label)}</b></a>`;
     return `<div class="wrap"><nav class="pager" aria-label="More projects">${prev}${next}</nav></div>`;
   }
-  function glanceRows(p) {
-    return [["Role", p.role], ["Timeline", p.year], ["Duration", p.duration], ["Context", p.context + (p.note ? " · " + p.note : "")], ["Guided by", p.guide], ["Team", p.team], ["Tools", p.tools], ["Status", p.status]]
-      .filter(([, v]) => v).map(([l, v]) => `<div><span class="label">${l}</span><span class="v">${esc(v)}</span></div>`).join("");
+  function glanceRows(p, c) {
+    const omit = (c && c.glanceOmit) || [];
+    return [["Role", p.role], ["Timeline", p.year], ["Duration", p.duration], ["Context", p.context + (p.note && !omit.length ? " · " + p.note : "")], ["Guided by", p.guide], ["Team", p.team], ["Tools", p.tools], ["Status", p.status]]
+      .filter(([l, v]) => v && !omit.includes(l)).map(([l, v]) => `<div><span class="label">${l}</span><span class="v">${esc(v)}</span></div>`).join("");
   }
   function project(id) {
     const p = byId[id];
@@ -1302,6 +1320,23 @@
     // states = several versions of one screen behind tabs; panels = a strip of detail panels under it.
     // Workspaces shown the way a pro app's product page shows them: a coloured kicker, a big line, the screen whole, details beside it
     if (b.type === "act") return actBand(b);
+    // Workspaces as alternating rows. Click a screen and it opens up large, with every feature numbered on it and explained below; click again and it folds back.
+    if (b.type === "fcp" && b.rows) { const HUE = ["#9B7BFF", "#5AA8FF", "#3DD6C6", "#FFB547", "#FF6FA8", "#7DE08A", "#FF7A59", "#B7A6FF"];
+      return `<div class="blk wide wsr-b" data-wsr>${b.items.map((x, i) => { const sub = x.states ? x.states.map((st) => ({ src: st.img, cap: st.label })) : x.panels ? [{ src: x.panels.src, cap: x.panels.caption }] : [], f = x.feats || [];
+        return `<section class="wsr${i % 2 ? " flip" : ""}" style="--h:${HUE[i % HUE.length]}" data-reveal data-wsr-i="${i}">
+          <div class="wrap wsr-g">
+            <div class="wsr-t"><span class="fcp-k">${pad2(i + 1)} · ${esc(x.label)}</span><h3>${esc(x.title)}</h3><p>${esc(x.text)}</p>
+              ${f.length ? `<button type="button" class="wsr-go" data-wsr-tog><span class="wsr-go-o">See the ${f.length} features</span><span class="wsr-go-c">Close</span></button>` : ""}</div>
+            <figure class="wsr-f"><button type="button" class="wsr-scr" data-wsr-tog aria-expanded="false" aria-label="${esc(x.label)}: show the features">
+              <span class="fcp-bez"><img src="${esc(x.img || (x.states && x.states[0].img) || "")}" alt="${esc(x.label)}: ${esc(x.title)}" loading="lazy">
+                <span class="wsr-pins" aria-hidden="true">${f.map((d, j) => `<i class="wsr-pin" data-j="${j}" style="left:${d.x}%;top:${d.y}%"><b>${j + 1}</b></i>`).join("")}</span></span>
+              <span class="wsr-hint mono" aria-hidden="true"><span class="o">Click to see the features</span><span class="c">Click to close</span></span></button></figure>
+          </div>
+          <div class="wsr-x" aria-hidden="true"><div class="wrap">
+            <ol class="wsr-feats">${f.map((d, j) => `<li data-j="${j}"><b>${j + 1}</b><div><h4>${esc(d.t)}</h4><p>${esc(d.d)}</p></div></li>`).join("")}</ol>
+            ${sub.length ? `<div class="wsr-sub n${sub.length}">${sub.map((d) => `<figure><img src="${esc(d.src)}" alt="${esc(d.cap)}" loading="lazy"><figcaption>${esc(d.cap)}</figcaption></figure>`).join("")}</div>` : ""}
+          </div></div>
+        </section>`; }).join("")}</div>`; }
     if (b.type === "fcp" && b.pin) { const HUE = ["#9B7BFF", "#5AA8FF", "#3DD6C6", "#FFB547", "#FF6FA8", "#7DE08A", "#FF7A59", "#B7A6FF"], n = b.items.length;
       // One frame that stays put while you scroll; the workspace inside it changes
       return `<div class="blk wide fcpin" data-fcpin style="--n:${n}"><div class="fcpin-in"><div class="wrap fcpin-grid">
@@ -1358,6 +1393,14 @@
     // Survey answers as horizontal bars. approx = values read off a chart; multi = more than one answer allowed
     if (b.type === "survey") return `<div class="blk wide"><div class="wrap">${head}${b.note ? `<p class="sv-note">${esc(b.note)}</p>` : ""}<div class="sv-grid">${b.items.map((q) => { const max = Math.max(...q.rows.map((r) => r.v)); return `<figure class="sv-q" data-reveal><figcaption>${esc(q.q)}${q.multi ? ' <span class="sv-multi">more than one answer</span>' : ""}</figcaption><ul>${q.rows.map((r) => `<li class="${r.v === max ? "top" : ""}"><span class="sv-l">${esc(r.l)}</span><span class="sv-bar"><i style="--w:${r.v}%"></i></span><span class="sv-v">${q.approx ? "≈" : ""}${esc(String(r.v))}%</span></li>`).join("")}</ul></figure>`; }).join("")}</div></div></div>`;
     // Persona cards: who they are, in their words, and what they want and hate
+    // One persona as a profile: the photo on its own, the name and role in plain text beside it, then her goals, frustrations and what helps
+    if (b.type === "personas" && b.layout === "profile") return `<div class="blk wide"><div class="wrap">${head}${b.items.map((x) => { const meta = (x.meta || "").split(" · ").filter((t) => t !== x.role).join(" · ");
+      return `<article class="pp" data-reveal>
+        ${x.img ? `<figure class="pp-img">${SPR.test(x.img) ? spr(x.img, x.name) : `<img src="${esc(x.img)}" alt="${esc(x.name)}" loading="lazy">`}</figure>` : ""}
+        <div class="pp-body"><span class="pp-k mono">Persona</span><h4 class="pp-name">${esc(x.name)}</h4>${x.role ? `<p class="pp-role">${esc(x.role)}</p>` : ""}${meta ? `<p class="pp-meta mono">${esc(meta)}</p>` : ""}
+          ${x.bio ? `<p class="pp-bio">${esc(x.bio)}</p>` : ""}${x.quote ? `<blockquote class="pp-q">“${esc(x.quote)}”</blockquote>` : ""}</div>
+        <div class="pp-cols">${(x.groups || []).map((g, i) => `<div class="pp-g g${i}"><span class="pp-h mono">${esc(g.title)}</span><ul>${g.points.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></div>`).join("")}</div>
+      </article>`; }).join("")}</div></div>`;
     if (b.type === "personas") return `<div class="blk wide"><div class="wrap">${head}<div class="pe-grid${b.items.some((x) => x.img) ? " pe-photo" : ""}${b.layout === "feature" ? " pe-feature" : ""}">${b.items.map((x) => `<article class="pe-card${x.img ? " has-img" : ""}" data-reveal>
         ${x.img ? `<figure class="pe-img">${SPR.test(x.img) ? spr(x.img, x.name) : `<img src="${esc(x.img)}" alt="${esc(x.name)}" loading="lazy">`}<figcaption><b>${esc(x.name)}</b><span>${esc(x.role || "")}</span></figcaption></figure>` : ""}
         <header>${x.img ? "" : `<span class="pe-av" aria-hidden="true">${esc(x.name.slice(0, 1))}</span>`}<div>${x.img ? "" : `<h4>${esc(x.name)}</h4>`}<p>${esc(x.meta)}</p>${x.bio ? `<p class="pe-bio">${esc(x.bio)}</p>` : ""}</div></header>
@@ -2200,18 +2243,21 @@
         </div>
       </section>
 
+      <section class="rv-vision wrap" aria-label="The high-fidelity vision">
+        <div class="rv-h"><span class="rv-slash">The vision</span><h2>Built in Unity. Imagined in Unreal.</h2><p>The playable chapter is built in Unity. These are AI concept renders of the same world at the fidelity a full production would aim for: wet asphalt, neon, and the mafia's men everywhere you look.</p></div>
+        <div class="rv-vgrid">${[["render-park", "The park at night", "Rides, tents and the circus arena, held by the mafia"], ["render-plaza", "The plaza", "Where the first wave closes in"], ["render-street", "The midway strip", "Bars and cafés, every doorway watched"], ["render-lair", "The boss's tower", "The last stop, and the boss's men at the door"]].map(([f, t, d], i) => `<figure class="rv-vr v${i}" data-reveal style="--i:${i}"><img src="${RVI}${f}.webp" alt="AI concept render: ${esc(t)}" loading="lazy"><figcaption><span class="rv-vr-tag">AI concept render</span><b>${esc(t)}</b><span>${esc(d)}</span></figcaption></figure>`).join("")}</div>
+      </section>
+
       <section class="rv-arsenal" aria-label="Weapons">
         <div class="rv-bg">${rvVid("weapons", "rv-full")}</div><div class="rv-shade"></div>
-        <div class="wrap rv-ars-in">
-          <div class="rv-h"><span class="rv-slash">Summon</span><h2>Press X for the axe. A for the katana.</h2><p>${esc(((c.sections.find((s) => s.key === "mechanics") || {}).paras || [""])[0])}</p></div>
-          <div class="rv-hands" data-rv-hands aria-label="Two hands holding Quest controllers; tap to turn the left into the axe and the right into the katana" role="button" tabindex="0">
-            ${["l", "r"].map((k) => `<div class="rv-hand ${k}">
-              <span class="rv-grip"><img class="rv-g-ctl" src="${RVI}hold-${k}-ctl.webp" alt="" loading="lazy" decoding="async"><img class="rv-g-wpn" src="${RVI}hold-${k}-wpn.webp" alt="" loading="lazy" decoding="async"><i class="rv-burst"></i></span>
-              <span class="rv-btn">${k === "l" ? "X" : "A"}</span></div>`).join("")}
-          </div>
-          <div class="rv-wstat"><span><b>Axe</b> heavy · slow · hits harder</span><span><b>Katana</b> light · fast · reaches further</span></div>
-          <figure class="rv-inhand" data-reveal><img src="${RVI}mechanics.webp" alt="Katana and axe in hand" loading="lazy"><figcaption>In hand, in the headset</figcaption></figure>
+        <div class="wrap rv-ars-head"><div class="rv-h"><span class="rv-slash">Summon</span><h2>Press X for the axe. A for the katana.</h2><p>${esc(((c.sections.find((s) => s.key === "mechanics") || {}).paras || [""])[0])}</p></div></div>
+        <div class="rv-hands2" data-rv-hands role="button" tabindex="0" aria-pressed="false" aria-label="Your hands, holding Quest controllers. Press to summon the axe and the katana.">
+          ${[["l", 39.4, 71.4, "Axe", "heavy · slow · hits harder"], ["r", 67, 78.5, "Katana", "light · fast · reaches further"]].map(([k, gx, gy, w, d]) => `<div class="rv-h2 ${k}" style="--gx:${gx}%;--gy:${gy}%">
+            <img class="rv-l-blade" src="${RVI}hold-${k}-blade.webp" alt="" loading="lazy" decoding="async"><img class="rv-l-arm" src="${RVI}hold-${k}-arm.webp" alt="" loading="lazy" decoding="async"><img class="rv-l-ctl" src="${RVI}hold-${k}-ctl.webp" alt="" loading="lazy" decoding="async">
+            <span class="rv-h2-tag"><b>${w}</b>${d}</span></div>`).join("")}
+          <span class="rv-h2-cue" aria-hidden="true"><span class="o"><i>X</i><i>A</i>Tap to summon</span><span class="c">Tap to put them away</span></span>
         </div>
+        <div class="wrap rv-ars-foot"><figure class="rv-inhand" data-reveal><img src="${RVI}mechanics.webp" alt="Katana and axe in hand" loading="lazy"><figcaption>In hand, in the headset</figcaption></figure></div>
       </section>
 
       <section class="rv-horde" aria-label="Enemies">
@@ -2296,11 +2342,13 @@
         scr.innerHTML = `<button type="button" class="rv-yt" data-rv-yt="${esc(id)}" aria-label="Play ${esc(b.dataset.label)}"><img src="https://i.ytimg.com/vi/${esc(id)}/maxresdefault.jpg" alt="" onload="if(this.naturalWidth<200&&!this.dataset.f){this.dataset.f=1;this.src='https://i.ytimg.com/vi/${esc(id)}/hqdefault.jpg'}"><span class="rv-play" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M3 1.5v9l7.5-4.5z"/></svg></span></button>`; bindYt(); };
       items.forEach((b) => { b.addEventListener("click", () => { if (b.classList.contains("on")) { const y = $("[data-rv-yt]", scr); if (y) playYt(y); } else { load(b); haptic("tick"); } }); b.addEventListener("mouseenter", () => { if (!$("iframe", scr)) load(b); }); }); } }
     const hands = $("[data-rv-hands]", root);
-    if (hands && "IntersectionObserver" in window) { let t1, t2, manual = false; const cycle = () => { if (manual) return; hands.classList.remove("armed"); t1 = setTimeout(() => hands.classList.add("armed"), 1600); t2 = setTimeout(cycle, 6400); };
-      // tap either hand to switch between the controller and the weapon yourself
-      hands.addEventListener("click", () => { manual = true; clearTimeout(t1); clearTimeout(t2); hands.classList.toggle("armed"); haptic(hands.classList.contains("armed") ? "heavy" : "tick"); });
-      const hio = new IntersectionObserver(([e]) => { clearTimeout(t1); clearTimeout(t2); if (e.isIntersecting) { hands.classList.add("up"); if (!reduced && !manual) cycle(); else if (!manual) hands.classList.add("armed"); } else if (!manual) hands.classList.remove("up", "armed"); }, { threshold: .35 });
-      hio.observe(hands); cleanup.push(() => { hio.disconnect(); clearTimeout(t1); clearTimeout(t2); }); }
+    if (hands) {
+      // The hands come up holding the controllers; press, and the controllers give way to the axe and the katana
+      const flip = () => { const on = !hands.classList.contains("armed"); hands.classList.toggle("armed", on); hands.setAttribute("aria-pressed", on ? "true" : "false"); haptic(on ? "heavy" : "tick"); };
+      hands.addEventListener("click", flip);
+      hands.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } });
+      if ("IntersectionObserver" in window) { const hio = new IntersectionObserver(([e]) => { if (e.isIntersecting) hands.classList.add("up"); }, { threshold: .3 }); hio.observe(hands); cleanup.push(() => hio.disconnect()); } else hands.classList.add("up");
+    }
     const story = $("[data-rv-story]", root), park = $("[data-rv-park]", root);
     const prog = (el) => { const r = el.getBoundingClientRect(); return Math.max(0, Math.min(.999, -r.top / Math.max(1, el.offsetHeight - innerHeight))); };
     const upd = () => {
@@ -2439,7 +2487,7 @@
           ${titleOf(p)}
           <p class="lead">${esc(c.subhead)}</p>${c.heroMeta ? `<p class="cs-hero-meta mono">${esc(c.heroMeta)}</p>` : ""}
           ${actions(p)}</div></div></section>
-      <section class="wrap" aria-label="At a glance"><div class="glance">${glanceRows(p)}</div>
+      <section class="wrap" aria-label="At a glance"><div class="glance">${glanceRows(p, c)}</div>
         <div class="tldr">${c.tldr.map((t) => `<div><span class="label">${esc(t.label)}</span><p>${esc(t.text)}</p></div>`).join("")}</div></section>` : st === "slate" ? filmHero(p, c) : `<section class="wrap cs-hero${c.laptop ? " cs-mbp" : ""}" id="sec-overview">
         <div class="eyebrow"><span class="mono" style="color:var(--blue-ink)">${esc(p.discipline)}</span><span class="mono muted">${esc(p.acc)}</span>${p.readMins ? `<span class="mono muted">${p.readMins} min read</span>` : ""}${/^In (progress|development)$/i.test(p.status || "") ? `<span class="chip blue">${esc(p.status)}</span>` : ""}</div>
         ${titleOf(p)}
@@ -2449,7 +2497,7 @@
       </section>
 
       <section class="wrap" aria-label="At a glance">
-        <div class="glance">${glanceRows(p)}</div>
+        <div class="glance">${glanceRows(p, c)}</div>
         <div class="tldr">${c.tldr.map((t) => `<div><span class="label">${esc(t.label)}</span><p>${esc(t.text)}</p></div>`).join("")}</div>
       </section>`}
       ${c.numbers ? `<section class="wrap" aria-label="In numbers"><div class="numbers">${c.numbers.map((n) => `<div data-reveal><span class="num" data-to="${esc(n.n)}">${esc(n.n)}</span><span class="muted">${esc(n.l)}</span></div>`).join("")}</div>
@@ -2481,7 +2529,7 @@
           return c.iterations.some((it) => it.img) ? `<div class="iters with-img cols2"><ol class="iter-col" start="1">${items.map((it, i) => i % 2 ? "" : one(it, i)).join("")}</ol><ol class="iter-col">${items.map((it, i) => i % 2 ? one(it, i) : "").join("")}</ol></div>` : `<ol class="iters">${items.map(one).join("")}</ol>`; })(c.iterations)}
       </section>` : ""}
 
-      ${c.finale ? `<section class="section wrap finale" id="sec-final" aria-labelledby="fn-h"><span class="label">Outcome</span><h2 id="fn-h">${esc(c.finale.title)}${c.finale.sub ? "" : "."}</h2>${c.finale.sub ? `<p class="fn-sub">${esc(c.finale.sub)}</p>` : ""}${c.finale.image ? `<img src="${esc(c.finale.image)}" alt="Sketches of the final concept" loading="lazy">` : ""}<p class="lead">${esc(c.finale.text).replace(/~~(.+?)~~/g, "<s>$1</s>").replace(/\*(.+?)\*/g, "<em>$1</em>")}</p></section>` : ""}
+      ${c.finale ? `<section class="section wrap finale" id="sec-final" aria-labelledby="fn-h"><span class="label">Outcome</span><h2 id="fn-h">${esc(c.finale.title)}${c.finale.sub ? "" : "."}</h2>${c.finale.sub ? `<p class="fn-sub">${esc(c.finale.sub)}</p>` : ""}${c.finale.image ? `<img src="${esc(c.finale.image)}" alt="Sketches of the final concept" loading="lazy">` : ""}<p class="lead">${esc(c.finale.text).replace(/~~(.+?)~~/g, "<s>$1</s>").replace(/\*(.+?)\*/g, "<em>$1</em>")}</p>${c.finale.paper ? `<aside class="fn-paper"><span class="label">${esc(c.finale.paper.label)}</span><div class="fn-pp-doc" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><div><h3>${esc(c.finale.paper.title)}</h3><p class="fn-pp-venue mono">${esc(c.finale.paper.venue)}</p><p>${esc(c.finale.paper.text)}</p></div></aside>` : ""}</section>` : ""}
 
       ${c.steps ? `<section class="section" id="sec-walkthrough" aria-labelledby="wt-h"><div class="wrap"><div class="section-head"><div><span class="label">Walkthrough</span><h2 id="wt-h">${esc(c.stepsTitle || "One update, step by step.")}</h2></div></div></div>
         ${block({ type: "story", device: c.device || "phone", steps: c.steps.map((x) => ({ title: x.title, text: x.caption, img: x.img || "" })) }, p)}</section>` : ""}
@@ -3093,6 +3141,31 @@
     words: (el, r, vh) => clamp01((vh * 0.88 - r.top) / (r.height + vh * 0.38)),
     tl: (el, r, vh) => clamp01((vh * 0.72 - r.top) / Math.max(1, r.height))
   };
+  // Workspace rows: one open at a time; the open one grows to full width and shows its numbered features
+  function wsRows() {
+    $$("[data-wsr]").forEach((w) => {
+      if (w.dataset.wsrOn) return; w.dataset.wsrOn = "1";
+      const rows = [...w.querySelectorAll(".wsr")];
+      const set = (row, open) => {
+        row.classList.toggle("open", open);
+        row.querySelectorAll("[data-wsr-tog].wsr-scr").forEach((b) => b.setAttribute("aria-expanded", open ? "true" : "false"));
+        const x = row.querySelector(".wsr-x"); if (x) x.setAttribute("aria-hidden", open ? "false" : "true");
+      };
+      const toggle = (row) => {
+        const open = !row.classList.contains("open");
+        const run = () => { rows.forEach((r) => set(r, r === row && open)); };
+        if (document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.startViewTransition(run); else run();
+        setTimeout(() => { const top = row.getBoundingClientRect().top; if (top < 60 || top > innerHeight * 0.5) scrollTo({ top: scrollY + top - 90, behavior: "smooth" }); }, open ? 420 : 380);
+      };
+      rows.forEach((row, i) => {
+        row.style.viewTransitionName = "wsr-" + i;
+        row.querySelectorAll("[data-wsr-tog]").forEach((b) => b.addEventListener("click", () => toggle(row)));
+        const hl = (j) => row.querySelectorAll("[data-j]").forEach((el) => el.classList.toggle("hl", el.dataset.j === j));
+        row.querySelectorAll(".wsr-feats li, .wsr-pin").forEach((el) => { el.addEventListener("mouseenter", () => hl(el.dataset.j)); el.addEventListener("mouseleave", () => hl(null)); });
+      });
+      addEventListener("keydown", (e) => { if (e.key === "Escape") rows.forEach((r) => r.classList.contains("open") && set(r, false)); });
+    });
+  }
   function pins() {
     const list = [
       ...$$("[data-pin]").map((el) => ({ el, up: PIN[el.dataset.pin] && !reduced ? PIN[el.dataset.pin](el) : null, pin: true, last: -1 })),
@@ -4959,7 +5032,7 @@
     if (r.page === "films") { dvd(); mapSync(); scenes(); const fp = $("[data-fl-play]"); if (fp) fp.addEventListener("click", () => { const tv = $("#tv"); goTo($(".dvd")); setTimeout(() => { if (tv) { tv.focus({ preventScroll: true }); const pa = $('[data-act="playall"]', tv); if (pa) pa.click(); } }, 700); }); }
     { const ln = $("#main .local-nav"); if (ln) { document.body.appendChild(ln); cleanup.push(() => ln.remove()); } }
     footerFx(); howBoards(); uxRails(); uxLedger(); uxLab(); fcpins(); xrRooms(); xrSpaceFx(); xrScroll(); revenFx(); akaiFx(); filmLeader(); figCanvases(); acts(); heroFilms(); gestures(); comics(); if (r.page === "xr-design") xrBoot(); reveal(); countUp(); splitHeads(); scrubs(); screenStates(); tilts(); gaze(); roiDials(); panos(); themeWipes();
-    pins(); charts(); compares(); cbsims(); tins(); popCubes(); dragStrips(); boxes(); watches(); fgames(); rgames(); moos(); buildits(); pipelines(); flowmaps(); decks(); fiestaHero(); folios(); brailles(); reqmaps(); tgsuites(); rgxs(); rlvs(); ggxs(); geoplays(); mbps(); annots(); vrscenes(); bays(); lids(); nmviews(); shcs(); videos(); visualHero();
+    wsRows(); pins(); charts(); compares(); cbsims(); tins(); popCubes(); dragStrips(); boxes(); watches(); fgames(); rgames(); moos(); buildits(); pipelines(); flowmaps(); decks(); fiestaHero(); folios(); brailles(); reqmaps(); tgsuites(); rgxs(); rlvs(); ggxs(); geoplays(); mbps(); annots(); vrscenes(); bays(); lids(); nmviews(); shcs(); videos(); visualHero();
     if (r.page === "p") { const pr = S.projects.find((x) => x.id === r.id); if (pr) xrHero(pr); }
     if (r.page === "p") { const md = $(".local-nav .mode"); if (md && !reduced) { md.classList.add("nudge"); const tt = setTimeout(() => md.classList.remove("nudge"), 2600); cleanup.push(() => clearTimeout(tt)); } }
     if (r.page === "p") $$(LB, $("#main")).forEach((im) => { if (!im.closest("a")) { im.classList.add("lb-able"); im.setAttribute("tabindex", "0"); im.setAttribute("role", "button"); } });

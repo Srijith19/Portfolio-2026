@@ -48,7 +48,7 @@ SITE.caseStudies["atelier-xr"] = {
           "Carts were abandoned at the last step: people couldn't picture the piece in their own room, so they didn't commit.",
           "Too many options with too little context. Shoppers wanted fewer, better choices, shown where they would live."
         ] },
-        { type: "personas", title: "Who it's for", items: [
+        { type: "personas", layout: "profile", title: "Who it's for", items: [
           { name: "Nimisha", img: "assets/img/projects/atelier-xr/sheet.webp#s=1322,3604,490,816,1920,4429", role: "Homemaker and interior enthusiast", meta: "30 · Homemaker and interior enthusiast · Comfortable with phones and online shopping",
             bio: "Since moving into a new apartment she's wanted the right blend of colour and texture, but online textiles keep arriving in the wrong shade, and returns eat her time. She'd rather see a fabric in her own space before paying for it.",
             quote: "With two young kids at home, visiting multiple stores is very inconvenient.",

@@ -31,11 +31,11 @@ SITE.caseStudies["reven-vr"] = {
   ],
   tone: "night",
   headline: "Peace was never meant for men like him.",
-  subhead: "A hand-tracked VR action game: katana and axe combat, cinematic cutscenes, and an amusement park taken over by the mafia.",
+  subhead: "A VR combat game built for the adrenaline rush most VR games leave out: hand-tracked katana and axe fights in an amusement park taken over by the mafia.",
   tldr: [
-    { label: "Problem", text: "Most VR games focus on slow puzzles or casual interaction. Raw, adrenaline-fuelled action is still rare in VR." },
-    { label: "Approach", text: "A story-led level in an eerie amusement park, melee weapons held with hand tracking, enemies that surround the player, and haptics tied to every hit." },
-    { label: "Outcome", text: "Chapter 1: a playable level with a cinematic trailer and a gameplay glimpse." }
+    { label: "Problem", text: "Most VR games are arcade-style: wave shooters, light puzzles, casual swings at targets. Combat with real weight and an adrenaline rush is still rare." },
+    { label: "Approach", text: "Bridge that gap: a story-led level where you fight up close, a katana and an axe held in your own hands, enemies that charge and surround you, and haptics on every hit." },
+    { label: "Outcome", text: "Chapter 1 is playable, with a cinematic trailer, a gameplay walkthrough, and concept renders of the high-fidelity world it is built toward." }
   ],
   highlights: [
     "Katana and axe, held with your own hands. No controllers.",
@@ -45,7 +45,7 @@ SITE.caseStudies["reven-vr"] = {
   ],
   sections: [
     { key: "overview-r", kicker: "Overview", title: "Make the player feel powerful.", paras: [
-      "Reven VR is designed with one clear purpose: a raw, adrenaline-fuelled action experience in VR. Many titles focus on slow puzzles or casual interaction; this one puts the player in the middle of intense, cinematic combat, with hand-tracked melee weapons like a katana and an axe.",
+      "Reven VR is designed with one clear purpose: a raw, adrenaline-fuelled combat experience in VR. Most VR games are still arcade-style, built on wave shooters, light puzzles and casual interaction. Reven tries to bridge that gap, putting the player in the middle of intense, cinematic combat with hand-tracked melee weapons: a katana and an axe.",
       "It's set in a story-rich, eerie amusement park overrun by a mafia gang, with fast encounters, rides to interact with, and explosive moments of violence and revenge. It doesn't aim to be subtle. It aims to make the player feel powerful, reactive and fully immersed in a world where every move and every strike matters."
     ], quote: "" },
 

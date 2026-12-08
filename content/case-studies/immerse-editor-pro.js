@@ -4,13 +4,14 @@ SITE.caseStudies["immerse-editor-pro"] = {
   style: "timeline",           // sections open on an editor's ruler: each one is a clip, and a playhead moves through it
   tone: "deep",
   headline: "The future of storytelling will not be watched. It will be inhabited.",
-  subhead: "Designing a spatial-first multimedia editing framework for XR-based content production. One system across desktop and VR, so immersive films are edited where they're watched.",
-  heroMeta: "M.Des thesis · School of Design, IIT Jodhpur · 2026",
-  slideHero: { img: "assets/img/projects/immerse-editor-pro/slide-hero.webp", kicker: "Immerse Editor Pro · M.Des thesis · IIT Jodhpur · 2026", title: "Designing a Spatial-First Multimedia Editing Framework", sub: "for XR-Based Content Production", by: ["Srijith D Raj", "Supervisor: Dr. Pranjal Protim Borah"] },
+  subhead: "A video editor for 360° and VR films that works on a desktop and inside the headset, so immersive films are edited where they're watched.",
+  heroMeta: "",
+  glanceOmit: ["Guided by", "Status"],
+  slideHero: { img: "assets/img/projects/immerse-editor-pro/slide-hero.webp", kicker: "Immerse Editor Pro · 2026", title: "Designing a Spatial-First Multimedia Editing Framework", sub: "for XR-Based Content Production", by: ["Srijith D Raj", "Supervisor: Dr. Pranjal Protim Borah"] },
   tldr: [
     { label: "Problem", text: "We create three-dimensional experiences with two-dimensional tools. Every decision is made on a flat, distorted frame, the pipeline is spread across five or six apps, and creators lose 30–50% of production time managing it." },
     { label: "Approach", text: "Triangulated research: a literature review, interviews with 16 people across 7 immersive filmmaking teams, an evaluation of 7 tools, and lessons from producing the 360° film WHO VR. Then six design principles, a full system design across desktop and VR, and a validation study." },
-    { label: "Outcome", text: "The Spatial-First Editing Framework and Immerse Editor Pro: 16 screens across two platforms. Three practitioners confirmed the direction, and the work became an ICoRD 2027 paper." }
+    { label: "Outcome", text: "Immerse Editor Pro: one editor across a desktop and a headset, 16 screens in all, built on six spatial-first principles. Three practitioners walked through both and confirmed the direction." }
   ],
   numbers: [
     { n: "16", l: "interview participants" },
@@ -162,22 +163,30 @@ SITE.caseStudies["immerse-editor-pro"] = {
     ], quote: "",
       blocks: [
         // Each workspace in turn, presented like a pro app's product page: kicker, headline, the whole screen, then its panels
-        { type: "fcp", pin: true, wide: true, title: "Six workspaces", app: "Immerse Editor Pro", items: [
+        { type: "fcp", rows: true, wide: true, title: "Six workspaces", app: "Immerse Editor Pro", items: [
           { label: "Start", title: "Pick up where you left off.", text: "The home dashboard opens on recent projects, with Import Media and New Project one click away. A side rail shows the GPU, storage, cloud sync and licence, and which headset, 360° camera and microphone are connected.",
+            feats: [{ x: 7, y: 22, t: "Workspace rail", d: "Recent, starred, cloud, shared and templates, always on the left." }, { x: 50, y: 16, t: "Search everything", d: "Projects, assets and media from one bar." }, { x: 54, y: 25, t: "Import or start", d: "Import Media and New Project, one click from launch." }, { x: 48, y: 52, t: "Recent projects", d: "Each card shows resolution, the 360° tag, length, size and who is working on it." }, { x: 91, y: 19, t: "Platform status", d: "GPU, storage, cloud sync and licence at a glance." }, { x: 91, y: 38, t: "Connected devices", d: "The headset, 360° camera and microphone, ready before you start." }],
             img: "assets/img/projects/immerse-editor-pro/home.webp" },
           { label: "Media", title: "Every clip, with the metadata 360° needs.", text: "Bins for 360° footage, audio, effects and AI assets, a pool of clips to search, a source monitor, and a metadata inspector showing projection, resolution, frame rate, codec, proxy, colour space, bit depth and audio channels before a clip reaches the timeline.",
+            feats: [{ x: 8, y: 22, t: "Bins", d: "My media, stock, 360° footage, audio, effects and AI assets." }, { x: 34, y: 28, t: "Clip pool", d: "Thumbnails tagged 360°, with codec, size and length." }, { x: 12, y: 52, t: "Everything imported", d: "A list view of every file in the project." }, { x: 69, y: 36, t: "Source monitor", d: "Preview a clip flat or as a sphere before it goes on the timeline." }, { x: 93, y: 36, t: "Metadata inspector", d: "Projection, resolution, frame rate, codec, proxy, colour space, bit depth and audio channels." }],
             img: "assets/img/projects/immerse-editor-pro/media.webp" },
           { label: "Edit", title: "Edit the experience.", text: "Source and playback monitors sit side by side, in flat, 360° sphere or split view, over a timeline coloured by track: video, graphics and spatial audio. A modular inspector puts stabilisation, orientation, speed, crop and metadata in dedicated panels, so immersive footage is handled directly.",
+            feats: [{ x: 20, y: 9, t: "View modes", d: "Flat, 360° sphere or split, for both monitors at once." }, { x: 35, y: 36, t: "Source and playback", d: "The clip you're choosing and the cut you're making, side by side." }, { x: 73, y: 9, t: "Overlays", d: "The region of interest, a grid and safe zones, toggled over the picture." }, { x: 90, y: 27, t: "Modular inspector", d: "Transform, 360° orientation, speed, crop, stabilisation and clip info." }, { x: 30, y: 73, t: "Colour-coded timeline", d: "Video, graphics and spatial audio, each on its own coloured track." }, { x: 90, y: 68, t: "Audio mixer", d: "Main, ambience, effects, music and narration, always in reach." }],
             img: "assets/img/projects/immerse-editor-pro/edit.webp", panels: { src: "assets/img/projects/immerse-editor-pro/edit-panels.webp", caption: "The inspector's six tabs: transform, 360° orientation, speed, crop and reframe to flat, stabilisation, and clip info" } },
           { label: "Spatial continuity", title: "Every cut, evaluated spatially. In real time.", text: "The ROI alignment system compares where the viewer is looking as one clip ends with where the next clip's region of interest begins. 0–30° is safe to cut, 30–90° needs a review, and over 90° is a vestibular violation to fix before rendering. Auto Align fixes a cut in one click; Jump Cut Analysis scans the whole timeline for a risk report.",
+            feats: [{ x: 30, y: 25, t: "Exit gaze", d: "Where the viewer is looking as the outgoing clip ends." }, { x: 64, y: 23, t: "Entry ROI", d: "Where the action of the incoming clip begins." }, { x: 90, y: 25, t: "Displacement meter", d: "0–30° is safe, 30–90° needs a review, over 90° risks motion sickness." }, { x: 90, y: 33, t: "Auto Align", d: "Turns the incoming clip so the two regions line up." }, { x: 90, y: 46, t: "Cut report", d: "Every cut in the sequence, scored green, amber or red." }, { x: 21, y: 70, t: "Cuts on the timeline", d: "Clips take the colour of how safe their cut is." }],
             img: "assets/img/projects/immerse-editor-pro/roi.webp" },
           { label: "Colour", title: "Grade the sphere, not the frame.", text: "Every correction is aware of spherical geometry, accounting for pole distortion and stitching seams instead of the flat equirectangular frame: lift, gamma, gain and offset wheels, per-channel curves, VR-optimised LUTs, HSL secondaries and a non-destructive node pipeline.",
+            feats: [{ x: 88, y: 9, t: "Five ways to grade", d: "Wheels, curves, LUTs, HSL and nodes, as tabs on one panel." }, { x: 88, y: 25, t: "Colour wheels", d: "Lift, gamma, gain and offset, with a slider under each." }, { x: 60, y: 36, t: "Graded on the sphere", d: "Corrections account for the poles and stitch seams, not a flat frame." }, { x: 90, y: 82, t: "Scopes", d: "A live histogram, with waveform, parade and vectorscope a click away." }],
             img: "assets/img/projects/immerse-editor-pro/colour.webp", panels: { src: "assets/img/projects/immerse-editor-pro/colour-panels.webp", caption: "Wheels, curves, LUTs and nodes" } },
           { label: "Audio", title: "Listener-centric spatial audio.", text: "Drag. Place. Hear it immediately. Every sound is a point on a top-down map around the listener, not an azimuth typed into a box. Pick one and the spatial inspector shows its ambisonic order, 3D position, falloff, and world-locked, head-locked, Doppler and auto-correct behaviours. No estimation. No voice drift.",
+            feats: [{ x: 9, y: 21, t: "FX chain", d: "Parametric EQ, compressor, reverb and a loudness meter." }, { x: 9, y: 48, t: "Channel mixer", d: "A fader for every stem." }, { x: 50, y: 35, t: "Spatial map", d: "Every sound is a point around the listener. Drag it to where it should come from." }, { x: 55, y: 26, t: "Sound objects", d: "Narration, wind, crowd and score, each its own coloured object." }, { x: 92, y: 27, t: "Spatial inspector", d: "Ambisonic order, azimuth, elevation and distance for the selected sound." }, { x: 92, y: 52, t: "Behaviour", d: "World-locked or head-locked, Doppler, and auto-correct." }],
             states: [ { label: "Ambisonics", img: "assets/img/projects/immerse-editor-pro/audio.webp" }, { label: "Wind SFX", img: "assets/img/projects/immerse-editor-pro/audio-wind.webp" }, { label: "Narration", img: "assets/img/projects/immerse-editor-pro/audio-narration.webp" } ] },
           { label: "Graphics & FX", title: "Titles that live inside the scene.", text: "Text and graphics are authored directly in 360° space, positioned by yaw, pitch and distance rather than x and y, with video and audio effects, transitions like dip to black, film burn and spatial warp, and title animations.",
+            feats: [{ x: 88, y: 15, t: "Four tabs", d: "Titles, effects, transitions and graphics in one panel." }, { x: 88, y: 47, t: "360° placement", d: "Titles are placed by yaw, pitch and distance, not x and y." }, { x: 88, y: 71, t: "Animation presets", d: "Fade, slide, typewriter, scale up and cross process." }, { x: 22, y: 78, t: "Graphics track", d: "Title and end cards live on their own track." }, { x: 88, y: 86, t: "Add to timeline", d: "One click drops the title where the playhead is." }],
             img: "assets/img/projects/immerse-editor-pro/graphics.webp", panels: { src: "assets/img/projects/immerse-editor-pro/graphics-panels.webp", caption: "Title, effects, transitions and graphics" } },
           { label: "Export", title: "One click. Ready to publish.", text: "Platform presets fill in codec, resolution, bitrate and spatial metadata for Meta Quest 3, Apple Vision Pro, YouTube VR 360°, Meta Horizon, Instagram 360°, TikTok and cinema DCP. 360° metadata is embedded on the way out, and a render queue tracks every export.",
+            feats: [{ x: 9, y: 30, t: "Preset library", d: "Meta Quest 3, Apple Vision Pro, YouTube VR, Horizon, Instagram 360°, TikTok and Cinema DCP." }, { x: 36, y: 30, t: "Video and audio", d: "Codec, container, resolution, frame rate and bitrate, filled in by the preset." }, { x: 64, y: 25, t: "360° metadata", d: "Spherical metadata, YouTube 360° tags, spatial audio mapping, GPS and creator info." }, { x: 77, y: 10, t: "Quick Export", d: "Export now, or add the job to the render queue." }, { x: 90, y: 22, t: "Render queue", d: "Progress, time left and file size for every job." }],
             img: "assets/img/projects/immerse-editor-pro/export.webp" }
         ] },
         // Try it: the same thresholds the ROI alignment system uses
@@ -225,7 +234,7 @@ SITE.caseStudies["immerse-editor-pro"] = {
         ] }
       ] },
 
-    { key: "contribution", kicker: "Contribution", title: "An unoccupied product category.", paras: [], quote: "",
+    { key: "contribution", kicker: "What it adds", title: "An unoccupied product category.", paras: [], quote: "",
       blocks: [
         { type: "table", hl: 7, cols: ["", "Premiere", "DaVinci", "FCP", "After Effects", "Insta360", "Reaper", "Immerse Pro"], rows: [
           ["Native 360° sphere preview", "✕", "✕", "✕", "✕", "✕", "✕", "✓"],
@@ -237,7 +246,7 @@ SITE.caseStudies["immerse-editor-pro"] = {
           ["Unified pipeline", "✕", "~", "✕", "✕", "✕", "✕", "✓"],
           ["Spatial-first from the ground up", "✕", "✕", "✕", "✕", "✕", "✕", "✓"]
         ] },
-        { type: "causes", title: "Three contributions", items: [
+        { type: "causes", title: "Three things it brings", items: [
           { title: "01 · A design framework", text: "The Spatial-First Editing Framework: six empirically grounded principles from triangulated research, each tracing to a validated failure. 6 principles, 6 workflow stages." },
           { title: "02 · A system design", text: "Immerse Editor Pro, designed across desktop and VR, with every principle turned into a feature: Media, Edit, Colour, Audio, Graphics and Effects, Export, and a full headset workspace. 16 screens, two platforms." },
           { title: "03 · A new paradigm", text: "Listener-centric spatial audio: a production tool built around a reference frame that moves. It applies beyond 360° video to all immersive media with a moving listener." }
@@ -257,5 +266,6 @@ SITE.caseStudies["immerse-editor-pro"] = {
         ] }
       ] }
   ],
-  finale: { title: "To build that future, creation itself must become immersive, intuitive and spatial-first", text: "M.Des thesis, XR Design, IIT Jodhpur, April 2026, supervised by Dr Pranjal Protim Borah. The research became the paper “From 2D Timelines to Immersive Spaces”, conditionally accepted at ICoRD 2027." }
+  finale: { title: "To build that future, creation itself must become immersive, intuitive and spatial-first", text: "Immersive films deserve tools that think in space. Immerse Editor Pro is a first step: one editor, two environments, and every cut judged where the viewer will stand.",
+    paper: { label: "Behind the project", title: "From 2D Timelines to Immersive Spaces", venue: "Paper, conditionally accepted at ICoRD 2027", text: "Immerse Editor Pro was my M.Des thesis in XR Design at IIT Jodhpur (April 2026), supervised by Dr Pranjal Protim Borah. The research behind it became a paper." } }
 };

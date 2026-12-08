@@ -11,13 +11,13 @@ SITE.projects = [
     role: "", team: "", tools: "Figma, Illustrator", readMins: 8,
     summary: "A production manager for home-textile factories that makes people faster, not fewer: a desktop for the office, a phone app for the floor.",
     outcome: "One live record of every order, shared by the office desktop and the floor phone app.",
-    thumb: "assets/img/projects/texgenie/thumb.webp", cover: "assets/img/projects/texgenie/cover.webp", focus: "50% 50%", hero: "assets/img/projects/texgenie/cover.webp", gallery: [] },
+    thumb: "assets/img/projects/texgenie/thumb.webp", cover: "assets/img/projects/texgenie/cover.webp", focus: "0% 50%", hero: "assets/img/projects/texgenie/cover.webp", gallery: [] },
 
   { id: "immerse-editor-pro", title: "Immerse Editor Pro", year: "2026", sortYear: 2026, context: "IIT Jodhpur", chapter: "IIT Jodhpur", note: "M.Des Thesis",
     discipline: "XR", also: ["UX", "Film"], theme: "Moving Image and Space", depth: "Case Study", status: "Thesis",
     role: "Researcher and Designer", team: "Solo", guide: "Dr Pranjal Protim Borah", tools: "Figma, Unity", readMins: 10,
-    summary: "A spatial-first editing framework for immersive films, across desktop and VR, grounded in interviews with 7 production teams.",
-    outcome: "16 screens across desktop and VR, built on 16 interviews across 7 teams and confirmed by 3 practitioners. Became an ICoRD 2027 paper.",
+    summary: "A video editor for 360° and VR films that works on a desktop and inside the headset.",
+    outcome: "16 screens across desktop and VR, built on 16 interviews across 7 teams and confirmed by 3 practitioners.",
     cover: "assets/img/projects/immerse-editor-pro/cover.webp", focus: "66% 56%", hero: "assets/img/projects/immerse-editor-pro/hero.webp",
     thumbs: ["assets/img/projects/immerse-editor-pro/roi.webp", "assets/img/projects/immerse-editor-pro/vr-audio.webp"], gallery: [] },
 
@@ -49,7 +49,7 @@ SITE.projects = [
     videos: [{ label: "Watch the trailer", runtime: "0:57", id: "rq1FVaIfynw" }, { label: "Watch a gameplay glimpse", id: "jvN4pIej_OA" }],
     discipline: "Game", also: ["XR"], theme: "Play and Worlds", depth: "Case Study", status: "Coursework", readMins: 5, tone: "night",
     role: "Game Designer and Developer", team: "Solo", tools: "Unity, Blender, hand tracking",
-    summary: "A hand-tracked VR action game with katana combat, set in an abandoned amusement park.",
+    summary: "A hand-tracked VR combat game, built for the adrenaline most arcade-style VR games leave out.",
     outcome: "Chapter 1: a playable level with hand-tracked katana and axe combat, enemy AI and cinematic cutscenes.",
     cover: "assets/img/projects/reven-vr/cover.webp", focus: "42% 50%", hero: "assets/img/projects/reven-vr/hero.webp", gallery: [], video: "" },
 
